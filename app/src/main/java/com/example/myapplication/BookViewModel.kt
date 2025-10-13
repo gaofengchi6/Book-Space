@@ -12,6 +12,9 @@ class BookViewModel() : ViewModel(){
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
 
+    init {
+        loadMockBooks()
+    }
 
     private fun loadMockBooks() {
         val sampleChapters = listOf(

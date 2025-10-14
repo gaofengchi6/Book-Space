@@ -6,6 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
+import android.app.DownloadManager
+import android.net.Uri
+import com.example.myapplication.navigation.NavRoutes
 
 class BookViewModel() : ViewModel(){
     var books by mutableStateOf<List<Book>>(emptyList())
@@ -50,6 +53,17 @@ class BookViewModel() : ViewModel(){
 
         fun selectChapter(chapter: Chapter) {
             currentChapter = chapter
+        }
+
+        fun addBook(book: Book){
+            books += book
+        }
+
+        fun downloadBook(url: String ){
+            https://www.geeksforgeeks.org/android/how-to-download-file-from-url-in-android-programmatically-using-download-manager/
+            manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            Uri link = Uri.parse(url)
+            DownloadManager.Request request = new DownloadManager.Request(link)
         }
     }
 

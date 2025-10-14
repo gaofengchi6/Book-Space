@@ -1,4 +1,4 @@
-package com.example.myapplication.navigation
+package com.example.myapplication.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
+import com.example.myapplication.navigation.NavRoutes
 import java.time.LocalDate
 
 

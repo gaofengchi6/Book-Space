@@ -13,10 +13,11 @@ import com.example.myapplication.navigation.NavRoutes
 import androidx.core.net.toUri
 
 
-class BookViewModel() : ViewModel(){
+class BookViewModel() : ViewModel() {
     var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
+
     // Stores the date since the book was last accessed
     var lastAccessed by mutableStateOf("")
 
@@ -55,24 +56,21 @@ class BookViewModel() : ViewModel(){
         )
 
     }
+
     fun selectBook(book: Book) {
         currentBook = book
     }
 
-        fun selectChapter(chapter: Chapter) {
-            currentChapter = chapter
-        }
-
-
-
-
+    fun selectChapter(chapter: Chapter) {
+        currentChapter = chapter
     }
 
-    fun addBook(book: Book){
+
+    fun addBook(book: Book) {
         books += book
     }
 
-    fun downloadBook(context: Context, url: String ){
+    fun downloadBook(context: Context, url: String) {
         // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
         // https://developer.android.com/reference/android/app/DownloadManager
         //
@@ -103,14 +101,12 @@ class BookViewModel() : ViewModel(){
             // add to library
             addBook(newBook)
 
-
-
-
-        }catch(e: Exception){
+        } catch (e: Exception) {
             // failure message or something
         }
-    fun selectChapter(chapter: Chapter) {
-        currentChapter = chapter
     }
-
 }
+
+
+
+

@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 
 // very basic for now
@@ -15,7 +16,7 @@ fun DownloadScreen( bookViewModel: BookViewModel){
     var inputText by remember { mutableStateOf("") }
 
     Column{
-        Text("Download Book")
+        Text(text = stringResource(R.string.download_book))
         TextField(
             value = inputText,
             onValueChange = { inputText = it },
@@ -29,7 +30,7 @@ fun DownloadScreen( bookViewModel: BookViewModel){
                 }
             }
         ) {
-            Text("Download")
+            Text(text = stringResource(R.string.download_button))
         }
     }
 

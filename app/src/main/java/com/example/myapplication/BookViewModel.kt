@@ -68,14 +68,39 @@ class BookViewModel() : ViewModel(){
     }
 
     fun downloadBook(context: Context, url: String ){
-        // https://www.geeksforgeeks.org/android/how-to-download-file-from-url-in-android-programmatically-using-download-manager/
+        // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
+        // https://developer.android.com/reference/android/app/DownloadManager
+        //
         try {
             var link = url.toUri()
             val request = DownloadManager.Request(link)
+            // once we decided where to store book, uncomment below
+            //    .setDestinationInExternalFilesDir( context, String dirType, String subPath)
 
             val downloadManager =
                 context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            downloadManager.enqueue(request)
+
+            // download
+            val downloadResult = downloadManager.enqueue(request)
+
+            //create book, parameters are tempo
+            val newBook = Book(
+                id = downloadResult.toString(),
+                title = "placeholder",
+                author = "placeholder",
+                coverImageUrl = "placeholder",
+                lastAccessed = "placeholder",
+                chapters = emptyList(),
+                totalPages = 0,
+                currentPage = 0
+            )
+
+            // add to library
+            addBook(newBook)
+
+
+
+
         }catch(e: Exception){
             // failure message or something
         }

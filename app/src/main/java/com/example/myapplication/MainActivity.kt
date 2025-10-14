@@ -14,12 +14,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.navigation.NavRoutes
 import com.example.myapplication.ui.theme.MyApplicationTheme
-
+import com.example.myapplication.navigation.Home
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +47,12 @@ class MainActivity : ComponentActivity() {
 fun BookReadingApp(modifier: Modifier = Modifier){
     val verticalScrollState = rememberScrollState()
     val navController = rememberNavController()
+
+    val factory = viewModelFactory {
+        initializer { BookViewModel() }
+    }
+    val viewModel: BookViewModel = viewModel(factory = factory)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -58,6 +67,9 @@ fun BookReadingApp(modifier: Modifier = Modifier){
                 startDestination = NavRoutes.Home.route,
                 modifier = Modifier
             ) {
+                composable(NavRoutes.Home.route){
+                    Home(navController = navController, viewModel)
+                }
                 composable(NavRoutes.Download.route){
 
                 }

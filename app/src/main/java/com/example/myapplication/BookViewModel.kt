@@ -8,7 +8,10 @@ import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
 import android.app.DownloadManager
 import android.net.Uri
+import android.content.Context;
 import com.example.myapplication.navigation.NavRoutes
+import androidx.core.net.toUri
+
 
 class BookViewModel() : ViewModel(){
     var books by mutableStateOf<List<Book>>(emptyList())
@@ -55,15 +58,26 @@ class BookViewModel() : ViewModel(){
             currentChapter = chapter
         }
 
-        fun addBook(book: Book){
-            books += book
-        }
 
-        fun downloadBook(url: String ){
-            https://www.geeksforgeeks.org/android/how-to-download-file-from-url-in-android-programmatically-using-download-manager/
-            manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-            Uri link = Uri.parse(url)
-            DownloadManager.Request request = new DownloadManager.Request(link)
+
+
+    }
+
+    fun addBook(book: Book){
+        books += book
+    }
+
+    fun downloadBook(context: Context, url: String ){
+        // https://www.geeksforgeeks.org/android/how-to-download-file-from-url-in-android-programmatically-using-download-manager/
+        try {
+            var link = url.toUri()
+            val request = DownloadManager.Request(link)
+
+            val downloadManager =
+                context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            downloadManager.enqueue(request)
+        }catch(e: Exception){
+            // failure message or something
         }
     }
 

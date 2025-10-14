@@ -5,7 +5,7 @@ data class Book(
     val title: String,
     val author: String,
     val coverImageUrl: String,
-    val lastAccessed: String,
+    var lastAccessed: String,
     val chapters: List<Chapter> = emptyList(),
     val totalPages: Int = 0,
     val currentPage: Int = 0

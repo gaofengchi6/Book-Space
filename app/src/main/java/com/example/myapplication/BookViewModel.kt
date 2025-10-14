@@ -6,11 +6,18 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
+import android.app.DownloadManager
+import android.net.Uri
+import android.content.Context;
+import com.example.myapplication.navigation.NavRoutes
+import androidx.core.net.toUri
 
-class BookViewModel() : ViewModel(){
+
+class BookViewModel() : ViewModel() {
     var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
+
     // Stores the date since the book was last accessed
     var lastAccessed by mutableStateOf("")
 
@@ -29,16 +36,6 @@ class BookViewModel() : ViewModel(){
                 id = "1",
                 title = "Book 1",
                 author = "Author 1",
-                coverImageUrl = "https://tse2.mm.bing.net/th/id/OIP.b3nR4Vfw9CwHGSW400ACpgHaE8?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3",
-                lastAccessed = lastAccessed,
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-            Book(
-                id = "2",
-                title = "Book 2",
-                author = "Author 2",
                 coverImageUrl = "url",
                 lastAccessed = lastAccessed,
                 chapters = sampleChapters,
@@ -59,6 +56,7 @@ class BookViewModel() : ViewModel(){
         )
 
     }
+
     fun selectBook(book: Book) {
         currentBook = book
     }
@@ -67,4 +65,48 @@ class BookViewModel() : ViewModel(){
         currentChapter = chapter
     }
 
+
+    fun addBook(book: Book) {
+        books += book
+    }
+
+    fun downloadBook(context: Context, url: String) {
+        // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
+        // https://developer.android.com/reference/android/app/DownloadManager
+        //
+        try {
+            var link = url.toUri()
+            val request = DownloadManager.Request(link)
+            // once we decided where to store book, uncomment below
+            //    .setDestinationInExternalFilesDir( context, String dirType, String subPath)
+
+            val downloadManager =
+                context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+
+            // download
+            val downloadResult = downloadManager.enqueue(request)
+
+            //create book, parameters are tempo
+            val newBook = Book(
+                id = downloadResult.toString(),
+                title = "placeholder",
+                author = "placeholder",
+                coverImageUrl = "placeholder",
+                lastAccessed = "placeholder",
+                chapters = emptyList(),
+                totalPages = 0,
+                currentPage = 0
+            )
+
+            // add to library
+            addBook(newBook)
+
+        } catch (e: Exception) {
+            // failure message or something
+        }
+    }
 }
+
+
+
+

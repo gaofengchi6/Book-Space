@@ -1,6 +1,5 @@
 package com.example.myapplication.navigation
 
-import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -8,16 +7,25 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.BookViewModel
+import androidx.compose.ui.Modifier
+import com.example.myapplication.screens.DownloadScreen
+import com.example.myapplication.screens.Home
 import com.example.myapplication.screens.TableOfContentsScreen
 
 
 @Composable
-fun AppNavigation (){
+fun AppNavigation (modifier: Modifier = Modifier){
     val navController = rememberNavController()
     val bookViewModel : BookViewModel = viewModel ()
     NavHost(navController = navController, startDestination = NavRoutes.Home.route){
         composable(NavRoutes.TableOfContents.route) {
             TableOfContentsScreen(navController = navController, viewModel = bookViewModel)
+        }
+        composable(NavRoutes.Home.route) {
+            Home(navController = navController, viewModel = bookViewModel)
+        }
+        composable(NavRoutes.Download.route) {
+            DownloadScreen(bookViewModel)
         }
 
         // To be completed

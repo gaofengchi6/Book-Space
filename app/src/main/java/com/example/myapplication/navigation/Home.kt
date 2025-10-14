@@ -33,6 +33,10 @@ fun Home(navController: NavController, viewModel: BookViewModel) {
     }
 }
 
+/***
+ * @param modifier
+ * Displays the logo at the center top of the page
+ */
 @Composable
 fun BookReadingAppLogo(modifier: Modifier = Modifier){
     Image(
@@ -44,6 +48,10 @@ fun BookReadingAppLogo(modifier: Modifier = Modifier){
     )
 }
 
+/***
+ * @param navController
+ * Redirects to the download page when the button is clicked
+ */
 @Composable
 fun NavigationButton(navController: NavController){
     Column(){
@@ -57,6 +65,11 @@ fun NavigationButton(navController: NavController){
     }
 }
 
+/***
+ * @param viewModel
+ * @param navController
+ * Displays the book title, along with the cover page and the last time a book was last accessed
+ */
 @Composable
 fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
     Column(
@@ -67,6 +80,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
             Row(
 
             ) {
+                // Hard coded image
                 Image(
                     painter = painterResource(id = R.drawable.my_bookspace),
                     contentDescription = item.title,
@@ -75,8 +89,10 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
                 Text(
                     text = item.title,
                     modifier = Modifier
+                        // Goes the table of content and changes the last accessed date
                         .clickable {
                             navController.navigate(NavRoutes.TableOfContents.route)
+                            // https://www.baeldung.com/kotlin/dates
                             item.lastAccessed = LocalDate.now().toString()
                         }
                 )

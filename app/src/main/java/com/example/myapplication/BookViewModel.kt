@@ -11,6 +11,7 @@ class BookViewModel() : ViewModel(){
     var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
+    // Stores the date since the book was last accessed
     var lastAccessed by mutableStateOf("")
 
     init {

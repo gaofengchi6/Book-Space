@@ -45,14 +45,26 @@ class BookViewModel() : ViewModel(){
                 totalPages = 120,
                 currentPage = 1
             )
-        )
-        fun selectBook(book: Book) {
-            currentBook = book
-        }
 
-        fun selectChapter(chapter: Chapter) {
-            currentChapter = chapter
-        }
+        )
+        currentBook = Book(
+            id = "2",
+            title = "Book 2",
+            author = "Author 2",
+            coverImageUrl = "url",
+            lastAccessed = "2025-10-12",
+            chapters = sampleChapters,
+            totalPages = 120,
+            currentPage = 1
+        )
+
+    }
+    fun selectBook(book: Book) {
+        currentBook = book
+    }
+
+    fun selectChapter(chapter: Chapter) {
+        currentChapter = chapter
     }
 
 }

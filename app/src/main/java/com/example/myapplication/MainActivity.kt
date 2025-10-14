@@ -89,4 +89,7 @@ fun BookReadingApp(modifier: Modifier = Modifier){
 
 @Preview(showBackground = true)
 @Composable
-fun BookReadingAppPreview() { }
+fun GreetingPreview() {
+    val bookViewModel : BookViewModel =  viewModel()
+    val navController = rememberNavController()
+}

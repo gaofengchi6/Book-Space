@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,7 +23,6 @@ import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.navigation.NavRoutes
 import java.time.LocalDate
-
 
 @Composable
 fun Home(navController: NavController, viewModel: BookViewModel) {
@@ -77,34 +76,38 @@ fun NavigationButton(navController: NavController){
  */
 @Composable
 fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
-    Column(
+    Card(
         modifier = Modifier
-            .fillMaxWidth()
     ){
-        for(item in viewModel.books){
-            Row(
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ){
+            for(item in viewModel.books){
+                Row(
 
-            ) {
-                // Hard coded image
-                Image(
-                    painter = painterResource(id = R.drawable.my_bookspace),
-                    contentDescription = item.title,
-                    modifier = Modifier
-                        .border(1.dp, Color.Black)
-                )
-                Text(
-                    text = item.title,
-                    modifier = Modifier
-                        // Goes the table of content and changes the last accessed date
-                        .clickable {
-                            navController.navigate(NavRoutes.TableOfContents.route)
-                            // https://www.baeldung.com/kotlin/dates
-                            item.lastAccessed = LocalDate.now().toString()
-                        }
-                )
-                Text(
-                    text = item.lastAccessed
-                )
+                ) {
+                    // Hard coded image
+                    Image(
+                        painter = painterResource(id = R.drawable.my_bookspace),
+                        contentDescription = item.title,
+                        modifier = Modifier
+                            .border(1.dp, Color.Black)
+                    )
+                    Text(
+                        text = item.title,
+                        modifier = Modifier
+                            // Goes the table of content and changes the last accessed date
+                            .clickable {
+                                navController.navigate(NavRoutes.TableOfContents.route)
+                                // https://www.baeldung.com/kotlin/dates
+                                item.lastAccessed = LocalDate.now().toString()
+                            }
+                    )
+                    Text(
+                        text = item.lastAccessed
+                    )
+                }
             }
         }
     }

@@ -11,6 +11,8 @@ class BookViewModel() : ViewModel(){
     var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
+    // Stores the date since the book was last accessed
+    var lastAccessed by mutableStateOf("")
 
     init {
         loadMockBooks()
@@ -27,8 +29,8 @@ class BookViewModel() : ViewModel(){
                 id = "1",
                 title = "Book 1",
                 author = "Author 1",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-12",
+                coverImageUrl = "https://tse2.mm.bing.net/th/id/OIP.b3nR4Vfw9CwHGSW400ACpgHaE8?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3",
+                lastAccessed = lastAccessed,
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1
@@ -38,7 +40,7 @@ class BookViewModel() : ViewModel(){
                 title = "Book 2",
                 author = "Author 2",
                 coverImageUrl = "url",
-                lastAccessed = "2025-10-12",
+                lastAccessed = lastAccessed,
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1

@@ -3,6 +3,7 @@ package com.example.myapplication.navigation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ fun Home(navController: NavController, viewModel: BookViewModel) {
             .fillMaxSize()
     ){
         BookReadingAppLogo(modifier = Modifier)
+        DisplayBookshelf(viewModel)
         NavigationButton(navController)
     }
 }
@@ -46,6 +48,20 @@ fun NavigationButton(navController: NavController){
             }
         ){
             Text(text = stringResource(R.string.download_book))
+        }
+    }
+}
+
+@Composable
+fun DisplayBookshelf(viewModel: BookViewModel){
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+    ){
+        for(item in viewModel.books){
+            Text(
+                text = item.title
+            )
         }
     }
 }

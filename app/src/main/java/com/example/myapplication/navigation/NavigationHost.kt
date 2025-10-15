@@ -1,5 +1,6 @@
 package com.example.myapplication.navigation
 
+import androidx.compose.foundation.rememberScrollState
 import androidx.navigation.compose.NavHost
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel

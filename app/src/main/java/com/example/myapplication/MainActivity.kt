@@ -61,7 +61,8 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     AppNavigation(
-                        modifier = Modifier.padding(innerPadding)
+                        modifier =
+                            Modifier.padding(innerPadding)
                     )
                 }
             }

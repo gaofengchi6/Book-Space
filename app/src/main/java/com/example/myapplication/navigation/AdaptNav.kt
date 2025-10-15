@@ -31,7 +31,7 @@ fun AdaptNavigationBar(
 
     when (windowWidth) {
         WindowWidthSizeClass.Compact, WindowWidthSizeClass.Medium -> {
-           // on bottom bar when screen is medium sized
+            // on bottom bar when screen is medium sized
             NavigationBar {
                 items.forEach { item ->
                     NavigationBarItem(

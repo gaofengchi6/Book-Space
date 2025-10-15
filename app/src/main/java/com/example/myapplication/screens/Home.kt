@@ -3,6 +3,7 @@ package com.example.myapplication.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.navigation.NavRoutes
 import java.time.LocalDate
+import androidx.compose.foundation.layout.size
 
 @Composable
 fun Home(navController: NavController, viewModel: BookViewModel) {
@@ -87,29 +89,43 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
     ) {
         for (item in viewModel.books) {
             Card(modifier = Modifier) {
-                Row(modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.padding_medium))) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(dimensionResource(R.dimen.padding_medium)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     // Hard coded image
                     Image(
                         painter = painterResource(id = R.drawable.my_bookspace),
                         contentDescription = item.title,
                         modifier = Modifier
                             .border(1.dp, Color.Black)
+                            .size(dimensionResource(R.dimen.image_size))
                     )
-                    Text(
-                        text = item.title,
+                    Column(
                         modifier = Modifier
-                            // Goes the table of content and changes the last accessed date
-                            .clickable {
-                                navController.navigate(NavRoutes.TableOfContents.route)
-                                // https://www.baeldung.com/kotlin/dates
-                                item.lastAccessed = LocalDate.now().toString()
-                            }
-                    )
-                    Text(
-                        text = item.lastAccessed
-                    )
+                            .padding(dimensionResource(R.dimen.padding_medium))
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ){
+                        Text(
+                            text = item.title,
+                            modifier = Modifier
+                                // Goes the table of content and changes the last accessed date
+                                .clickable {
+                                    navController.navigate(NavRoutes.TableOfContents.route)
+                                    // https://www.baeldung.com/kotlin/dates
+                                    item.lastAccessed = LocalDate.now().toString()
+                                }
+                        )
+                        Text(
+                            text = item.lastAccessed
+                        )
+                    }
                 }
             }
+            // https://www.geeksforgeeks.org/kotlin/spacer-in-android-jetpack-compose/
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         }
     }

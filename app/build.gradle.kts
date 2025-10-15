@@ -64,4 +64,6 @@ dependencies {
     implementation(libs.androidx.material3.window.size.class1)
     implementation(libs.androidx.adaptive)
     implementation(libs.androidx.adaptive.layout)
+    implementation(libs.adaptive)
+    implementation(libs.material3.window.size.class1)
 }

@@ -1,19 +1,62 @@
 package com.example.myapplication.navigation
 
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import com.example.myapplication.models.NavBarButton
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
-import com.example.myapplication.ui.components.AdaptiveNavigationBar
-import androidx.compose.material3.adaptive
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 
 @Composable
 fun AdaptNavigationBar(
     navController: NavController,
     items: List<NavBarButton>,
-    windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-){
+    windowWidth: WindowWidthSizeClass
+) {
+    val stackBack by navController.currentBackStackEntryAsState()
+    val currentRoute = stackBack?.destination?.route
 
+
+    when (windowWidth) {
+        WindowWidthSizeClass.Compact, WindowWidthSizeClass.Medium -> {
+           // on bottom bar when screen is medium sized
+            NavigationBar {
+                items.forEach { item ->
+                    NavigationBarItem(
+                        selected = currentRoute == item.route.route,
+                        onClick = { navController.navigate(item.route.route) },
+                        icon = { Icon(item.icon, contentDescription = item.name) },
+                        label = { Text(item.name) }
+                    )
+                }
+            }
+        }
+
+        WindowWidthSizeClass.Expanded -> {
+
+            // if screen wide, bar on side
+            NavigationRail {
+                items.forEach { item ->
+                    NavigationRailItem(
+                        selected = currentRoute == item.route.route,
+                        onClick = { navController.navigate(item.route.route) },
+                        icon = { Icon(item.icon, contentDescription = item.name) },
+                        label = { Text(item.name) }
+                    )
+                }
+            }
+        }
+    }
 }

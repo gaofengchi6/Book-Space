@@ -33,7 +33,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
             ){
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
                 Text(book.title)
-                Card(modifier = Modifier){
+//                Card(modifier = Modifier){
                     LazyColumn {
                         items(book.chapters.size) { index ->
                             val chapter  =book.chapters[index]
@@ -48,7 +48,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                             )
                         }
                     }
-                }
+//                }
 
 //            }
         }

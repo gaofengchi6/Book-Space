@@ -1,6 +1,7 @@
 package com.example.myapplication.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -11,8 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,10 +35,12 @@ import java.time.LocalDate
 
 @Composable
 fun Home(navController: NavController, viewModel: BookViewModel) {
+    val verticalScrollState = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .verticalScroll(verticalScrollState),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BookReadingAppLogo()
@@ -84,13 +90,15 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(dimensionResource(R.dimen.padding_small))
+            .padding(dimensionResource(R.dimen.padding_medium))
     ) {
         for (item in viewModel.books) {
-            Card(modifier = Modifier) {
+//            Card(modifier = Modifier) {
                 Row(
                     modifier = Modifier
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .fillMaxWidth()
+                        .border(dimensionResource(R.dimen.padding_micro), MaterialTheme.colorScheme.primary)
                         .padding(dimensionResource(R.dimen.padding_medium)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -104,7 +112,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                     )
                     Column(
                         modifier = Modifier
-                            .padding(dimensionResource(R.dimen.padding_medium))
+//                            .padding(dimensionResource(R.dimen.padding_medium))
                             .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ){
@@ -123,7 +131,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                         )
                     }
                 }
-            }
+//            }
             // https://www.geeksforgeeks.org/kotlin/spacer-in-android-jetpack-compose/
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         }

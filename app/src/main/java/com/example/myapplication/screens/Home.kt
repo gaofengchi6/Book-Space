@@ -1,20 +1,22 @@
 package com.example.myapplication.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,25 +30,24 @@ import java.time.LocalDate
 fun Home(navController: NavController, viewModel: BookViewModel) {
     Column(
         modifier = Modifier
-            .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        BookReadingAppLogo(modifier = Modifier)
+            .fillMaxSize()
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BookReadingAppLogo()
         DisplayBookshelf(viewModel, navController)
         NavigationButton(navController)
     }
 }
 
 /***
- * @param modifier
  * Displays the logo at the center top of the page
  */
 @Composable
-fun BookReadingAppLogo(modifier: Modifier = Modifier){
+fun BookReadingAppLogo() {
     Image(
         painter = painterResource(id = R.drawable.my_bookspace),
         contentDescription = "Book Store Logo",
-        modifier = modifier,
         contentScale = ContentScale.Fit,
         alpha = 10F
     )
@@ -57,15 +58,13 @@ fun BookReadingAppLogo(modifier: Modifier = Modifier){
  * Redirects to the download page when the button is clicked
  */
 @Composable
-fun NavigationButton(navController: NavController){
-    Column(){
-        Button(
-            onClick = {
-                navController.navigate(NavRoutes.Download.route)
-            }
-        ){
-            Text(text = stringResource(R.string.download_book))
+fun NavigationButton(navController: NavController) {
+    Button(
+        onClick = {
+            navController.navigate(NavRoutes.Download.route)
         }
+    ) {
+        Text(text = stringResource(R.string.download_book))
     }
 }
 
@@ -75,24 +74,20 @@ fun NavigationButton(navController: NavController){
  * Displays the book title, along with the cover page and the last time a book was last accessed
  */
 @Composable
-fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
-    Card(
+fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
+    Column(
         modifier = Modifier
-    ){
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-        ){
-            for(item in viewModel.books){
-                Row(
-
-                ) {
+            .fillMaxWidth()
+            .padding(dimensionResource(R.dimen.padding_small))
+    ) {
+        for (item in viewModel.books) {
+            Card(modifier = Modifier) {
+                Row(modifier = Modifier.fillMaxWidth()) {
                     // Hard coded image
                     Image(
                         painter = painterResource(id = R.drawable.my_bookspace),
                         contentDescription = item.title,
                         modifier = Modifier
-                            .border(1.dp, Color.Black)
                     )
                     Text(
                         text = item.title,
@@ -109,6 +104,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         }
     }
 }

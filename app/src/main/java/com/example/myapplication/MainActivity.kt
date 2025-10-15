@@ -33,36 +33,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
-
-                val windowSizeClass = calculateWindowSizeClass(this)
-                val windowWidth = windowSizeClass.widthSizeClass
-
+                val windowSize = calculateWindowSizeClass(this)
                 Scaffold(
                     modifier = Modifier
-                        .fillMaxSize(),
-                    bottomBar = {
-                        AdaptNavigationBar(
-                            navController = navController,
-                            items = listOf(
-                                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
-                                NavBarButton(
-                                    NavRoutes.Download,
-                                    Icons.Filled.ArrowDropDown,
-                                    "Download"
-                                ),
-                                NavBarButton(
-                                    NavRoutes.TableOfContents,
-                                    Icons.Filled.Menu,
-                                    "Contents"
-                                )
-                            ),
-                            windowWidth = windowWidth
-                        )
-                    }
+                        .fillMaxSize()
                 ) { innerPadding ->
                     AppNavigation(
                         modifier =
-                            Modifier.padding(innerPadding)
+                            Modifier.padding(innerPadding),
+                        navController = navController
                     )
                 }
             }

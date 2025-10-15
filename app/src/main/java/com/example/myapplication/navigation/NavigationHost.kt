@@ -8,14 +8,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.BookViewModel
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
 import com.example.myapplication.screens.TableOfContentsScreen
 
 
 @Composable
-fun AppNavigation (modifier: Modifier = Modifier){
-    val navController = rememberNavController()
+fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostController){
+//    val navController = rememberNavController()
     val bookViewModel : BookViewModel = viewModel ()
     NavHost(navController = navController, startDestination = NavRoutes.Home.route){
         composable(NavRoutes.TableOfContents.route) {

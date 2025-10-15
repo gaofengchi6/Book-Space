@@ -18,6 +18,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Compact
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Expanded
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Medium
+
+
+
 
 @Composable
 fun AdaptNavigationBar(
@@ -30,22 +36,16 @@ fun AdaptNavigationBar(
 
 
     when (windowWidth) {
-        WindowWidthSizeClass.Compact, WindowWidthSizeClass.Medium -> {
+        Compact, Medium -> {
             // on bottom bar when screen is medium sized
-            NavigationBar {
-                items.forEach { item ->
-                    NavigationBarItem(
-                        selected = currentRoute == item.route.route,
-                        onClick = { navController.navigate(item.route.route) },
-                        icon = { Icon(item.icon, contentDescription = item.name) },
-                        label = { Text(item.name) }
-                    )
-                }
-            }
+          BottomNavigationBar(
+              navController = navController,
+              items = items,
+              currentRoute = currentRoute
+          )
         }
 
-        WindowWidthSizeClass.Expanded -> {
-
+        Expanded -> {
             // if screen wide, bar on side
             NavigationRail {
                 items.forEach { item ->
@@ -60,3 +60,19 @@ fun AdaptNavigationBar(
         }
     }
 }
+
+@Composable
+fun BottomNavigationBar(navController: NavController, items: List<NavBarButton>, currentRoute: String?){
+    NavigationBar {
+        items.forEach { item ->
+            NavigationBarItem(
+                selected = currentRoute == item.route.route,
+                onClick = { navController.navigate(item.route.route) },
+                icon = { Icon(item.icon, contentDescription = item.name) },
+                label = { Text(item.name) }
+            )
+        }
+    }
+}
+
+

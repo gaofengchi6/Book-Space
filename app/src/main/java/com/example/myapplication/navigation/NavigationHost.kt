@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
 import com.example.myapplication.screens.ReadingScreen
+import com.example.myapplication.screens.SearchScreen
 import com.example.myapplication.screens.TableOfContentsScreen
 
 
@@ -32,6 +33,8 @@ fun AppNavigation (modifier: Modifier = Modifier){
             ReadingScreen(navController,bookViewModel)
         }
 
-        // To be completed
+        composable(NavRoutes.Search.route) {
+            SearchScreen(navController = navController, viewModel= bookViewModel)
+        }
     }
 }

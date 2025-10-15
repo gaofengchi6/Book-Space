@@ -1,6 +1,7 @@
 package com.example.myapplication.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -62,7 +64,10 @@ fun NavigationButton(navController: NavController) {
     Button(
         onClick = {
             navController.navigate(NavRoutes.Download.route)
-        }
+        },
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.padding_small))
+            .fillMaxWidth()
     ) {
         Text(text = stringResource(R.string.download_book))
     }
@@ -82,12 +87,13 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
     ) {
         for (item in viewModel.books) {
             Card(modifier = Modifier) {
-                Row(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.padding_medium))) {
                     // Hard coded image
                     Image(
                         painter = painterResource(id = R.drawable.my_bookspace),
                         contentDescription = item.title,
                         modifier = Modifier
+                            .border(1.dp, Color.Black)
                     )
                     Text(
                         text = item.title,

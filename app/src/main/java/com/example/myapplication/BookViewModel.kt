@@ -1,16 +1,14 @@
 package com.example.myapplication
 
+import android.app.DownloadManager
+import android.content.Context
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
-import android.app.DownloadManager
-import android.net.Uri
-import android.content.Context;
-import com.example.myapplication.navigation.NavRoutes
-import androidx.core.net.toUri
 
 
 class BookViewModel() : ViewModel() {
@@ -41,15 +39,25 @@ class BookViewModel() : ViewModel() {
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1
+            ),
+            Book(
+                id = "2",
+                title = "Book 2",
+                author = "Author 2",
+                coverImageUrl = "url",
+                lastAccessed = lastAccessed,
+                chapters = sampleChapters,
+                totalPages = 120,
+                currentPage = 1
             )
-
         )
+
         currentBook = Book(
             id = "2",
             title = "Book 2",
             author = "Author 2",
             coverImageUrl = "url",
-            lastAccessed = "2025-10-12",
+            lastAccessed = lastAccessed,
             chapters = sampleChapters,
             totalPages = 120,
             currentPage = 1

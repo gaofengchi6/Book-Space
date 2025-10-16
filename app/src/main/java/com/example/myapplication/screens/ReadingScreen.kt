@@ -82,7 +82,7 @@ fun ReadingScreen(
 
 @Composable
 fun HorizontalScroll(viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues) {
-    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
+    val chapterList = viewModel.currentBook?.chapters?: emptyList()
     val pagerState = rememberPagerState(pageCount = { chapterList.size })
 
     HorizontalPager(

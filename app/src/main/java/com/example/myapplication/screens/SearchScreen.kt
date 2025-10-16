@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -51,7 +53,7 @@ fun SearchScreen(navController: NavController, viewModel: BookViewModel, navBar:
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(dimensionResource(R.dimen.padding_small))
+                .padding(dimensionResource(R.dimen.small))
                 .fillMaxHeight()
         ) {
             SearchScreenContent(
@@ -74,8 +76,18 @@ fun SearchScreenContent(
     navController: NavController,
     viewModel: BookViewModel
 ) {
-    Column {
-        Text(text = stringResource(R.string.search_word))
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.small))
+            .fillMaxHeight()
+    ) {
+        Text(
+            text = stringResource(R.string.search_word),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
         SearchInputField(searchQuery, onQueryChange)
 
         // for displaying in the future
@@ -96,7 +108,10 @@ fun SearchScreenContent(
 fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
     TextField(
         value = value,
-        onValueChange = onValueChange
+        onValueChange = onValueChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(dimensionResource(R.dimen.small))
     )
 }
 

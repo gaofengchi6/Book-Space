@@ -43,11 +43,11 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
     currentBook?.let { book ->
             Column (
                 modifier = Modifier
-                    .padding(dimensionResource(R.dimen.large))
+//                    .padding(dimensionResource(R.dimen.large))
                     .fillMaxWidth(),
                 horizontalAlignment  = Alignment.CenterHorizontally
             ){
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.large)))
                 Text(
                     text = book.title,
                     style = MaterialTheme.typography.titleLarge,

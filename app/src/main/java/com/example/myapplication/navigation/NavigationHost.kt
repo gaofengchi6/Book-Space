@@ -12,7 +12,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.BookViewModel
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
@@ -64,7 +66,18 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
             )
         }
         composable(NavRoutes.Reading.route) {
-            ReadingScreen(navController,bookViewModel)
+            val readingNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents")
+            )
+
+            ReadingScreen(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = readingNavBar
+            )
+
         }
 
         // To be completed

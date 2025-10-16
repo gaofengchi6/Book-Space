@@ -44,6 +44,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
             Column (
                 modifier = Modifier
 //                    .padding(dimensionResource(R.dimen.large))
+                    .padding(innerPadding)
                     .fillMaxWidth(),
                 horizontalAlignment  = Alignment.CenterHorizontally
             ){

@@ -50,6 +50,7 @@ fun DownloadScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
+                .padding(innerPadding)
                 .padding(dimensionResource(R.dimen.small))
                 .fillMaxHeight()
         ) {

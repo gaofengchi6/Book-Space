@@ -49,7 +49,17 @@ class BookViewModel() : ViewModel() {
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1
-            )
+            ),
+            Book(
+                id = "3",
+                title = "Book 3",
+                author = "Author 3",
+                coverImageUrl = "url",
+                lastAccessed = lastAccessed,
+                chapters = sampleChapters,
+                totalPages = 120,
+                currentPage = 1
+            ),
         )
 
         currentBook = Book(

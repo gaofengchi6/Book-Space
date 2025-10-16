@@ -1,37 +1,55 @@
 package com.example.myapplication.screens
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
+import com.example.myapplication.models.NavBarButton
+import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
 import java.time.LocalDate
 
 
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun Home(navController: NavController, viewModel: BookViewModel) {
+fun Home(navController: NavController, viewModel: BookViewModel,  navBar: List<NavBarButton>) {
+    val context = LocalContext.current
+    val windowSize = calculateWindowSizeClass(context as Activity)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        BookReadingAppLogo(modifier = Modifier)
-        DisplayBookshelf(viewModel, navController)
-        NavigationButton(navController)
+    Scaffold(
+        bottomBar = {
+            AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+        }
+    ){ innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ){
+            BookReadingAppLogo(modifier = Modifier)
+            DisplayBookshelf(viewModel, navController)
+            NavigationButton(navController)
+        }
     }
 }
 

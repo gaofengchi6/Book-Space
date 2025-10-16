@@ -33,7 +33,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
-                val windowSize = calculateWindowSizeClass(this)
                 Scaffold(
                     modifier = Modifier
                         .fillMaxSize()

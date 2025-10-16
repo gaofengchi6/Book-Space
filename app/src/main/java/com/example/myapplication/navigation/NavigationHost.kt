@@ -1,5 +1,8 @@
 package com.example.myapplication.navigation
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Home
 import androidx.navigation.compose.NavHost
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -9,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.BookViewModel
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
 import com.example.myapplication.screens.ReadingScreen
@@ -23,11 +27,30 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
         composable(NavRoutes.TableOfContents.route) {
             TableOfContentsScreen(navController = navController, viewModel = bookViewModel)
         }
+
+
         composable(NavRoutes.Home.route) {
-            Home(navController = navController, viewModel = bookViewModel)
+            val homeNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home" ),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+            )
+
+            Home(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = homeNavBar
+            )
         }
         composable(NavRoutes.Download.route) {
-            DownloadScreen(bookViewModel)
+            val downloadNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+            )
+            DownloadScreen(
+                bookViewModel = bookViewModel,
+                navController = navController,
+                navBar = downloadNavBar
+            )
         }
         composable(NavRoutes.Reading.route) {
             ReadingScreen(navController,bookViewModel)

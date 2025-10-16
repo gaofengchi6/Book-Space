@@ -26,7 +26,16 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
     val bookViewModel : BookViewModel = viewModel ()
     NavHost(navController = navController, startDestination = NavRoutes.Home.route){
         composable(NavRoutes.TableOfContents.route) {
-            TableOfContentsScreen(navController = navController, viewModel = bookViewModel)
+            val tableNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home" ),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+            )
+
+            TableOfContentsScreen(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = tableNavBar
+            )
         }
 
 

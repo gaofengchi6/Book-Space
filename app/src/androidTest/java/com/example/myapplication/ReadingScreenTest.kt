@@ -21,7 +21,7 @@ class ReadingScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun scaffoldAndBoxIsDisplayed() {
+    fun scaffoldAndBoxAndHorizontalPagerIsDisplayed() {
         composeTestRule.setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
@@ -32,7 +32,8 @@ class ReadingScreenTest {
         }
 
         composeTestRule.onNodeWithTag("Scaffold").assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("Box").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("Column").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("HorizontalPager").assertExists().assertIsDisplayed()
     }
 
 

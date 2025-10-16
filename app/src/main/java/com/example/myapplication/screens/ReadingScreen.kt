@@ -1,20 +1,13 @@
 package com.example.myapplication.screens
 
 import android.app.Activity
-import android.widget.HorizontalScrollView
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -22,29 +15,22 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.example.myapplication.R
+import androidx.compose.ui.res.dimensionResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
-import com.example.myapplication.models.Chapter
+import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
-import com.example.myapplication.utility.rememberImmersiveController
-import com.example.myapplication.navigation.NavRoutes
 import com.example.myapplication.utility.ImmersiveController
+import com.example.myapplication.utility.rememberImmersiveController
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun ReadingScreen(
-    navController: NavController,
-    viewModel: BookViewModel,
-    navBar: List<NavBarButton>
+    navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>
 ) {
 //    val verticalScrollState = rememberScrollState()
     val immersiveController = rememberImmersiveController()
@@ -61,13 +47,11 @@ fun ReadingScreen(
     val windowSize = calculateWindowSizeClass(context as Activity)
 
     Scaffold(
-        modifier = Modifier.testTag("Scaffold"),
-        bottomBar = {
+        modifier = Modifier.testTag("Scaffold"), bottomBar = {
             if (!immersiveController.isImmersiveState) {
                 AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
             }
-        }
-    ) { padding ->
+        }) { padding ->
         HorizontalScroll(viewModel, immersiveController, padding)
 //        Box(
 //            modifier = Modifier
@@ -83,13 +67,14 @@ fun ReadingScreen(
 }
 
 @Composable
-fun HorizontalScroll(viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues) {
-    val chapterList = viewModel.currentBook?.chapters?: emptyList()
+fun HorizontalScroll(
+    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
+) {
+    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
     val pagerState = rememberPagerState(pageCount = { chapterList.size })
 
     HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.padding(padding)
+        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
     ) { page ->
         val chapter = chapterList[page]
         Column(
@@ -97,8 +82,7 @@ fun HorizontalScroll(viewModel: BookViewModel, immersiveController: ImmersiveCon
                 .fillMaxSize()
                 .clickable { immersiveController.toggleImmersive() }
                 .padding(dimensionResource(R.dimen.medium))
-                .testTag("Box")
-        ){
+                .testTag("Column")) {
             Text(text = chapter.content)
         }
     }

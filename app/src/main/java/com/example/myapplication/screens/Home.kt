@@ -1,5 +1,6 @@
 package com.example.myapplication.screens
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,20 +10,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,26 +36,39 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
+import com.example.myapplication.models.NavBarButton
+import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
 import java.time.LocalDate
 
+
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun Home(navController: NavController, viewModel: BookViewModel) {
+fun Home(navController: NavController, viewModel: BookViewModel,  navBar: List<NavBarButton>) {
+    val context = LocalContext.current
+    val windowSize = calculateWindowSizeClass(context as Activity)
     val verticalScrollState = rememberScrollState()
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .fillMaxWidth()
-            .verticalScroll(verticalScrollState),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BookReadingAppLogo()
-        DisplayBookshelf(viewModel, navController)
-        NavigationButton(navController)
+    Scaffold(
+        bottomBar = {
+            AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+        }
+    ){ innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(verticalScrollState),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ){
+            BookReadingAppLogo()
+            DisplayBookshelf(viewModel, navController)
+            NavigationButton(navController)
+        }
     }
 }
 
 /***
+ * @param modifier
  * Displays the logo at the center top of the page
  */
 @Composable
@@ -60,6 +79,7 @@ fun BookReadingAppLogo() {
         contentScale = ContentScale.Fit,
         alpha = 10F
     )
+
 }
 
 /***

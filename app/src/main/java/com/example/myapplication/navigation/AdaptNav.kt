@@ -38,25 +38,12 @@ fun AdaptNavigationBar(
     when (windowWidth) {
         Compact, Medium -> {
             // on bottom bar when screen is medium sized
-          BottomNavigationBar(
-              navController = navController,
-              items = items,
-              currentRoute = currentRoute
-          )
+          BottomNavigationBar(navController, items, currentRoute)
         }
 
         Expanded -> {
             // if screen wide, bar on side
-            NavigationRail {
-                items.forEach { item ->
-                    NavigationRailItem(
-                        selected = currentRoute == item.route.route,
-                        onClick = { navController.navigate(item.route.route) },
-                        icon = { Icon(item.icon, contentDescription = item.name) },
-                        label = { Text(item.name) }
-                    )
-                }
-            }
+            NavigationRailBar(navController, items, currentRoute)
         }
     }
 }
@@ -66,6 +53,24 @@ fun BottomNavigationBar(navController: NavController, items: List<NavBarButton>,
     NavigationBar {
         items.forEach { item ->
             NavigationBarItem(
+                selected = currentRoute == item.route.route,
+                onClick = { navController.navigate(item.route.route) },
+                icon = { Icon(item.icon, contentDescription = item.name) },
+                label = { Text(item.name) }
+            )
+        }
+    }
+}
+
+@Composable
+fun NavigationRailBar(
+    navController: NavController,
+    items: List<NavBarButton>,
+    currentRoute: String?
+) {
+    NavigationRail {
+        items.forEach { item ->
+            NavigationRailItem(
                 selected = currentRoute == item.route.route,
                 onClick = { navController.navigate(item.route.route) },
                 icon = { Icon(item.icon, contentDescription = item.name) },

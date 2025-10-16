@@ -18,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,16 +30,29 @@ import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
+import com.example.myapplication.utility.rememberImmersiveController
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {
+    val immersiveController = rememberImmersiveController()
+    LaunchedEffect(Unit) {
+        immersiveController.enterImmersive()
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            immersiveController.exitImmersive()
+        }
+    }
     val context = LocalContext.current
     val windowSize = calculateWindowSizeClass(context as Activity)
     var currentBook = viewModel.currentBook
     Scaffold(
+        modifier = Modifier.clickable { immersiveController.toggleImmersive() },
         bottomBar = {
-            AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+            if (!immersiveController.isImmersiveState) {
+                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+            }
         }
     ) { innerPadding ->
     currentBook?.let { book ->

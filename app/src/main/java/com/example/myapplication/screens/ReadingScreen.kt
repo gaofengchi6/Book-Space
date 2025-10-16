@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.example.myapplication.R
 import androidx.navigation.NavController
@@ -42,6 +43,7 @@ fun ReadingScreen(navController: NavController, viewModel: BookViewModel,  navBa
     val chapter = viewModel.currentChapter
 
     Scaffold(
+        modifier = Modifier.testTag("Scaffold"),
         bottomBar = {
             if (!immersiveController.isImmersiveState) {
                 AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
@@ -52,7 +54,8 @@ fun ReadingScreen(navController: NavController, viewModel: BookViewModel,  navBa
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .clickable { immersiveController.toggleImmersive() },
+                .clickable { immersiveController.toggleImmersive() }
+                .testTag("Box"),
             contentAlignment = Alignment.Center
         ) {
             Text(text = chapter?.content ?: stringResource(R.string.no_chapter_selected))
@@ -61,31 +64,4 @@ fun ReadingScreen(navController: NavController, viewModel: BookViewModel,  navBa
 
 }
 
-@Composable
-fun BottomNavBar(navController: NavController) {
-    Row(
-
-    ) {
-        NavButton(stringResource(R.string.table_of_content_navigation)) {
-            navController.navigate(NavRoutes.TableOfContents.route) {
-                popUpTo(NavRoutes.Reading.route)
-            }
-        }
-
-        NavButton(stringResource(R.string.home_navigation)) {
-            navController.navigate(NavRoutes.Home.route) {
-                popUpTo(NavRoutes.Reading.route)
-            }
-        }
-    }
-}
-
-@Composable
-private fun NavButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick
-    ) {
-        Text(label)
-    }
-}
 

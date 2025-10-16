@@ -5,6 +5,7 @@ import android.widget.HorizontalScrollView
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.utility.rememberImmersiveController
 import com.example.myapplication.navigation.NavRoutes
+import com.example.myapplication.utility.ImmersiveController
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
@@ -43,7 +45,7 @@ fun ReadingScreen(
     viewModel: BookViewModel,
     navBar: List<NavBarButton>
 ) {
-    val verticalScrollState = rememberScrollState()
+//    val verticalScrollState = rememberScrollState()
     val immersiveController = rememberImmersiveController()
     LaunchedEffect(Unit) {
         immersiveController.enterImmersive()
@@ -53,6 +55,7 @@ fun ReadingScreen(
             immersiveController.exitImmersive()
         }
     }
+
     val context = LocalContext.current
     val windowSize = calculateWindowSizeClass(context as Activity)
 
@@ -63,57 +66,37 @@ fun ReadingScreen(
             }
         }
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .padding(padding)
-                .verticalScroll(verticalScrollState)
-                .clickable { immersiveController.toggleImmersive() }
-                .padding(dimensionResource(R.dimen.medium)),
-        ) {
-            HorizontalScroll(viewModel)
-        }
+        HorizontalScroll(viewModel, immersiveController, padding)
+//        Box(
+//            modifier = Modifier
+//                .padding(padding)
+//                .verticalScroll(verticalScrollState)
+//                .clickable { immersiveController.toggleImmersive() }
+//                .padding(dimensionResource(R.dimen.medium)),
+//        ) {
+//            HorizontalScroll(viewModel)
+//        }
     }
 
 }
 
 @Composable
-fun BottomNavBar(navController: NavController) {
-    Row(
-
-    ) {
-        NavButton(stringResource(R.string.table_of_content_navigation)) {
-            navController.navigate(NavRoutes.TableOfContents.route) {
-                popUpTo(NavRoutes.Reading.route)
-            }
-        }
-
-        NavButton(stringResource(R.string.home_navigation)) {
-            navController.navigate(NavRoutes.Home.route) {
-                popUpTo(NavRoutes.Reading.route)
-            }
-        }
-    }
-}
-
-@Composable
-fun NavButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick
-    ) {
-        Text(label)
-    }
-}
-
-@Composable
-fun HorizontalScroll(viewModel: BookViewModel) {
+fun HorizontalScroll(viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues) {
     val chapterList = viewModel.currentBook?.chapters ?: emptyList()
-    val pagerState = rememberPagerState(
-        pageCount = { chapterList.size }
-    )
+    val pagerState = rememberPagerState(pageCount = { chapterList.size })
+
     HorizontalPager(
-        state = pagerState
+        state = pagerState,
+        modifier = Modifier.padding(padding)
     ) { page ->
         val chapter = chapterList[page]
-        Text(text = chapter.content)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable { immersiveController.toggleImmersive() }
+                .padding(dimensionResource(R.dimen.medium))
+        ){
+            Text(text = chapter.content)
+        }
     }
 }

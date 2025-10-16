@@ -68,4 +68,7 @@ dependencies {
     implementation(libs.material3.window.size.class1)
     implementation ("androidx.compose.material:material-icons-core")
 
+    implementation ("androidx.navigation:navigation-compose:2.9.4")
+    implementation ("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.3")
+    implementation ("androidx.core:core-ktx:1.13.1")
 }

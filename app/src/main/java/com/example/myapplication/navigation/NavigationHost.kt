@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
+import com.example.myapplication.screens.ReadingScreen
 import com.example.myapplication.screens.TableOfContentsScreen
 
 
@@ -27,6 +28,9 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
         }
         composable(NavRoutes.Download.route) {
             DownloadScreen(bookViewModel)
+        }
+        composable(NavRoutes.Reading.route) {
+            ReadingScreen(navController,bookViewModel)
         }
 
         // To be completed

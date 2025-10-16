@@ -113,6 +113,16 @@ class BookViewModel() : ViewModel() {
             // failure message or something
         }
     }
+
+    // search word inside book
+    fun searchWordBook(book: Book?, query: String): List<Chapter> {
+        if (book == null || query.isBlank()) return emptyList()
+
+        return book.chapters.filter { chapter ->
+            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
+        }
+    }
+
 }
 
 

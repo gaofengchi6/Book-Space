@@ -4,6 +4,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.navigation.compose.NavHost
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,6 +21,7 @@ import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
 import com.example.myapplication.screens.ReadingScreen
+import com.example.myapplication.screens.SearchScreen
 import com.example.myapplication.screens.TableOfContentsScreen
 
 
@@ -30,7 +33,8 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
         composable(NavRoutes.TableOfContents.route) {
             val tableNavBar = listOf(
                 NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home" ),
-                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
+                NavBarButton(NavRoutes.Search, Icons.Filled.Search, "Search")
             )
 
             TableOfContentsScreen(
@@ -69,7 +73,8 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
             val readingNavBar = listOf(
                 NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
                 NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
-                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents")
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents"),
+                NavBarButton(NavRoutes.Search, Icons.Filled.Search, "Search")
             )
 
             ReadingScreen(
@@ -80,6 +85,18 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
 
         }
 
-        // To be completed
+        composable(NavRoutes.Search.route) {
+            val searchNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents")
+            )
+            SearchScreen(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = searchNavBar
+            )
+        }
     }
+
 }

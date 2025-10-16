@@ -28,10 +28,10 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
 //        Card(modifier = Modifier){
             Column (
                 modifier = Modifier
-                    .padding(dimensionResource(R.dimen.padding_medium)),
+                    .padding(dimensionResource(R.dimen.medium)),
                 horizontalAlignment  = Alignment.CenterHorizontally
             ){
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
                 Text(book.title)
 //                Card(modifier = Modifier){
                     LazyColumn {
@@ -44,7 +44,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                                     .clickable{
                                         viewModel.selectChapter(chapter)
                                         navController.navigate(NavRoutes.Reading.route) // to reading
-                                    }.padding(dimensionResource(R.dimen.padding_medium))
+                                    }.padding(dimensionResource(R.dimen.medium))
                             )
                         }
                     }

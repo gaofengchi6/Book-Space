@@ -13,14 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
@@ -54,12 +55,14 @@ fun Home(navController: NavController, viewModel: BookViewModel) {
  */
 @Composable
 fun BookReadingAppLogo() {
+
     Image(
-        painter = painterResource(id = R.drawable.my_bookspace),
+        painter = painterResource(id = R.drawable.book_app_logo),
         contentDescription = "Book Store Logo",
         contentScale = ContentScale.Fit,
         alpha = 10F
     )
+
 }
 
 /***
@@ -73,7 +76,7 @@ fun NavigationButton(navController: NavController) {
             navController.navigate(NavRoutes.Download.route)
         },
         modifier = Modifier
-            .padding(dimensionResource(R.dimen.padding_small))
+            .padding(dimensionResource(R.dimen.small))
             .fillMaxWidth()
     ) {
         Text(text = stringResource(R.string.download_book))
@@ -90,50 +93,71 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(dimensionResource(R.dimen.padding_medium))
+            .padding(dimensionResource(R.dimen.small))
+            .border(
+                dimensionResource(R.dimen.small),
+                MaterialTheme.colorScheme.outlineVariant,
+                RoundedCornerShape(dimensionResource(R.dimen.small))
+            )
     ) {
         for (item in viewModel.books) {
-//            Card(modifier = Modifier) {
-                Row(
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .fillMaxWidth()
-                        .border(dimensionResource(R.dimen.padding_micro), MaterialTheme.colorScheme.primary)
-                        .padding(dimensionResource(R.dimen.padding_medium)),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Hard coded image
-                    Image(
-                        painter = painterResource(id = R.drawable.my_bookspace),
-                        contentDescription = item.title,
-                        modifier = Modifier
-                            .border(1.dp, Color.Black)
-                            .size(dimensionResource(R.dimen.image_size))
+            Row(
+                modifier = Modifier
+                    .padding(
+                        top = dimensionResource(R.dimen.medium),
+                        bottom = dimensionResource(R.dimen.small),
+                        start = dimensionResource(R.dimen.medium),
+                        end = dimensionResource(R.dimen.medium)
                     )
-                    Column(
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainer,
+                        MaterialTheme.shapes.medium)
+                    // https://developer.android.com/reference/kotlin/androidx/tv/material3/Border
+                    .border(
+                        dimensionResource(R.dimen.micro),
+                        MaterialTheme.colorScheme.primary,
+                        shape = MaterialTheme.shapes.medium
+                    )
+                    .padding(dimensionResource(R.dimen.medium)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Hard coded image
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                    contentDescription = item.title,
+                    modifier = Modifier
+                        .border(1.dp, Color.Black)
+                        .size(
+                            width = dimensionResource(R.dimen.image_width),
+                            height = dimensionResource(R.dimen.image_height)
+                        )
+                        .background(Color.LightGray)
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = item.title,
                         modifier = Modifier
-//                            .padding(dimensionResource(R.dimen.padding_medium))
-                            .fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ){
-                        Text(
-                            text = item.title,
-                            modifier = Modifier
-                                // Goes the table of content and changes the last accessed date
-                                .clickable {
-                                    navController.navigate(NavRoutes.TableOfContents.route)
-                                    // https://www.baeldung.com/kotlin/dates
-                                    item.lastAccessed = LocalDate.now().toString()
-                                }
-                        )
-                        Text(
-                            text = item.lastAccessed
-                        )
-                    }
+                            // Goes the table of content and changes the last accessed date
+                            .clickable {
+                                navController.navigate(NavRoutes.TableOfContents.route)
+                                // https://www.baeldung.com/kotlin/dates
+                                item.lastAccessed = LocalDate.now().toString()
+                            },
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = item.lastAccessed,
+                        style = MaterialTheme.typography.labelMedium
+                    )
                 }
-//            }
+            }
             // https://www.geeksforgeeks.org/kotlin/spacer-in-android-jetpack-compose/
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.small)))
         }
     }
 }

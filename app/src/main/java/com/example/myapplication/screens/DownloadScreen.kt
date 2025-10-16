@@ -1,14 +1,11 @@
 package com.example.myapplication.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -35,7 +32,7 @@ fun DownloadScreen( bookViewModel: BookViewModel){
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier
-            .padding(dimensionResource(R.dimen.padding_small))
+            .padding(dimensionResource(R.dimen.small))
             .fillMaxHeight()
     ){
         Text(text = stringResource(R.string.download_book))
@@ -44,7 +41,7 @@ fun DownloadScreen( bookViewModel: BookViewModel){
             onValueChange = { inputText = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_small))
+                .padding(dimensionResource(R.dimen.small))
         )
         Button(
             onClick = {
@@ -55,7 +52,7 @@ fun DownloadScreen( bookViewModel: BookViewModel){
                 }
             },
             modifier = Modifier
-                .padding(dimensionResource(R.dimen.padding_small))
+                .padding(dimensionResource(R.dimen.small))
                 .fillMaxWidth()
         ) {
             Text(text = stringResource(R.string.download_button))

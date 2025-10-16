@@ -1,5 +1,8 @@
 package com.example.myapplication.navigation
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.rememberScrollState
 import androidx.navigation.compose.NavHost
 import androidx.compose.runtime.Composable
@@ -9,6 +12,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.BookViewModel
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
+import com.example.myapplication.R
+import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.screens.DownloadScreen
 import com.example.myapplication.screens.Home
 import com.example.myapplication.screens.ReadingScreen
@@ -16,21 +23,61 @@ import com.example.myapplication.screens.TableOfContentsScreen
 
 
 @Composable
-fun AppNavigation (modifier: Modifier = Modifier){
-    val navController = rememberNavController()
+fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostController){
+//    val navController = rememberNavController()
     val bookViewModel : BookViewModel = viewModel ()
     NavHost(navController = navController, startDestination = NavRoutes.Home.route){
         composable(NavRoutes.TableOfContents.route) {
-            TableOfContentsScreen(navController = navController, viewModel = bookViewModel)
+            val tableNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home" ),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+            )
+
+            TableOfContentsScreen(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = tableNavBar
+            )
         }
+
+
         composable(NavRoutes.Home.route) {
-            Home(navController = navController, viewModel = bookViewModel)
+            val homeNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home" ),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+            )
+
+            Home(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = homeNavBar
+            )
         }
         composable(NavRoutes.Download.route) {
-            DownloadScreen(bookViewModel)
+            val downloadNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
+            )
+
+            DownloadScreen(
+                bookViewModel = bookViewModel,
+                navController = navController,
+                navBar = downloadNavBar
+            )
         }
         composable(NavRoutes.Reading.route) {
-            ReadingScreen(navController,bookViewModel)
+            val readingNavBar = listOf(
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents")
+            )
+
+            ReadingScreen(
+                navController = navController,
+                viewModel = bookViewModel,
+                navBar = readingNavBar
+            )
+
         }
 
         // To be completed

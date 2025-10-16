@@ -2,6 +2,7 @@ package com.example.myapplication.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,19 +12,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Card
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
+import com.example.myapplication.models.NavBarButton
+import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
 
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel) {
+fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {
+    val context = LocalContext.current
+    val windowSize = calculateWindowSizeClass(context as Activity)
     var currentBook = viewModel.currentBook
+    Scaffold(
+        bottomBar = {
+            AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+        }
+    ) { innerPadding ->
     currentBook?.let { book ->
             Column (
                 modifier = Modifier
@@ -74,4 +90,5 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                     }
         }
     }?: Text("No book selected")
+    }
 }

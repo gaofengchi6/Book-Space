@@ -1,11 +1,14 @@
 package com.example.myapplication.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -35,7 +38,10 @@ fun DownloadScreen( bookViewModel: BookViewModel){
             .padding(dimensionResource(R.dimen.small))
             .fillMaxHeight()
     ){
-        Text(text = stringResource(R.string.download_book))
+        Text(
+            text = stringResource(R.string.download_book),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary)
         TextField(
             value = inputText,
             onValueChange = { inputText = it },

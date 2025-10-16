@@ -71,7 +71,7 @@ fun Home(navController: NavController, viewModel: BookViewModel, navBar: List<Na
 }
 
 /***
- * @param modifier
+ * @param
  * Displays the logo at the center top of the page
  */
 @Composable
@@ -129,7 +129,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                     modifier = Modifier
                         .padding(
                             top = dimensionResource(R.dimen.medium),
-                            bottom = dimensionResource(R.dimen.small),
+                            bottom = dimensionResource(R.dimen.medium),
                             start = dimensionResource(R.dimen.medium),
                             end = dimensionResource(R.dimen.medium)
                         )

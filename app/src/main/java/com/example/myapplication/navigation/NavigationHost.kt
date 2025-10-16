@@ -3,6 +3,7 @@ package com.example.myapplication.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.foundation.rememberScrollState
 import androidx.navigation.compose.NavHost
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,6 +47,7 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
                 NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
                 NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download")
             )
+
             DownloadScreen(
                 bookViewModel = bookViewModel,
                 navController = navController,

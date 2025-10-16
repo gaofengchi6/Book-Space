@@ -2,24 +2,37 @@ package com.example.myapplication.screens
 
 import android.app.Activity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
@@ -34,7 +47,7 @@ import java.time.LocalDate
 fun Home(navController: NavController, viewModel: BookViewModel,  navBar: List<NavBarButton>) {
     val context = LocalContext.current
     val windowSize = calculateWindowSizeClass(context as Activity)
-
+    val verticalScrollState = rememberScrollState()
     Scaffold(
         bottomBar = {
             AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
@@ -43,10 +56,11 @@ fun Home(navController: NavController, viewModel: BookViewModel,  navBar: List<N
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .verticalScroll(verticalScrollState),
             horizontalAlignment = Alignment.CenterHorizontally
         ){
-            BookReadingAppLogo(modifier = Modifier)
+            BookReadingAppLogo()
             DisplayBookshelf(viewModel, navController)
             NavigationButton(navController)
         }
@@ -58,14 +72,14 @@ fun Home(navController: NavController, viewModel: BookViewModel,  navBar: List<N
  * Displays the logo at the center top of the page
  */
 @Composable
-fun BookReadingAppLogo(modifier: Modifier = Modifier){
+fun BookReadingAppLogo() {
     Image(
         painter = painterResource(id = R.drawable.my_bookspace),
         contentDescription = "Book Store Logo",
-        modifier = modifier,
         contentScale = ContentScale.Fit,
         alpha = 10F
     )
+
 }
 
 /***
@@ -73,15 +87,16 @@ fun BookReadingAppLogo(modifier: Modifier = Modifier){
  * Redirects to the download page when the button is clicked
  */
 @Composable
-fun NavigationButton(navController: NavController){
-    Column(){
-        Button(
-            onClick = {
-                navController.navigate(NavRoutes.Download.route)
-            }
-        ){
-            Text(text = stringResource(R.string.download_book))
-        }
+fun NavigationButton(navController: NavController) {
+    Button(
+        onClick = {
+            navController.navigate(NavRoutes.Download.route)
+        },
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.padding_small))
+            .fillMaxWidth()
+    ) {
+        Text(text = stringResource(R.string.download_book))
     }
 }
 
@@ -91,35 +106,54 @@ fun NavigationButton(navController: NavController){
  * Displays the book title, along with the cover page and the last time a book was last accessed
  */
 @Composable
-fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController){
+fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-    ){
-        for(item in viewModel.books){
-            Row(
-
-            ) {
-                // Hard coded image
-                Image(
-                    painter = painterResource(id = R.drawable.my_bookspace),
-                    contentDescription = item.title,
-                    modifier = Modifier,
-                )
-                Text(
-                    text = item.title,
+            .padding(dimensionResource(R.dimen.padding_medium))
+    ) {
+        for (item in viewModel.books) {
+//            Card(modifier = Modifier) {
+                Row(
                     modifier = Modifier
-                        // Goes the table of content and changes the last accessed date
-                        .clickable {
-                            navController.navigate(NavRoutes.TableOfContents.route)
-                            // https://www.baeldung.com/kotlin/dates
-                            item.lastAccessed = LocalDate.now().toString()
-                        }
-                )
-                Text(
-                    text = item.lastAccessed
-                )
-            }
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .fillMaxWidth()
+                        .border(dimensionResource(R.dimen.padding_micro), MaterialTheme.colorScheme.primary)
+                        .padding(dimensionResource(R.dimen.padding_medium)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Hard coded image
+                    Image(
+                        painter = painterResource(id = R.drawable.my_bookspace),
+                        contentDescription = item.title,
+                        modifier = Modifier
+                            .border(1.dp, Color.Black)
+                            .size(dimensionResource(R.dimen.image_size))
+                    )
+                    Column(
+                        modifier = Modifier
+//                            .padding(dimensionResource(R.dimen.padding_medium))
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ){
+                        Text(
+                            text = item.title,
+                            modifier = Modifier
+                                // Goes the table of content and changes the last accessed date
+                                .clickable {
+                                    navController.navigate(NavRoutes.TableOfContents.route)
+                                    // https://www.baeldung.com/kotlin/dates
+                                    item.lastAccessed = LocalDate.now().toString()
+                                }
+                        )
+                        Text(
+                            text = item.lastAccessed
+                        )
+                    }
+                }
+//            }
+            // https://www.geeksforgeeks.org/kotlin/spacer-in-android-jetpack-compose/
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         }
     }
 }

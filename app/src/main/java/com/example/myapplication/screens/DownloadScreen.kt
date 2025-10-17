@@ -21,8 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
@@ -65,6 +67,7 @@ fun DownloadScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(dimensionResource(R.dimen.small))
+                    .testTag("downloadTextField")
             )
             Button(
                 onClick = {
@@ -77,8 +80,9 @@ fun DownloadScreen(
                 modifier = Modifier
                     .padding(dimensionResource(R.dimen.small))
                     .fillMaxWidth()
+                    .testTag("downloadButton")
             ){
-                Text(text = stringResource(R.string.download_book))
+                Text(text = stringResource(R.string.download_button))
             }
         }
     }

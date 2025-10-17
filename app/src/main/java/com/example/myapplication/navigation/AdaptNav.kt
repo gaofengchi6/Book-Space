@@ -35,6 +35,7 @@ fun AdaptNavigationBar(
     val currentRoute = stackBack?.destination?.route
 
 
+
     when (windowWidth) {
         Compact, Medium -> {
             // on bottom bar when screen is medium, compact size

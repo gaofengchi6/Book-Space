@@ -95,23 +95,10 @@ class HomeScreenTest {
         val rows = composeTestRule.onAllNodesWithTag("BookshelfRow", useUnmergedTree = true)
         rows.assertCountEquals(3)
 
-//        val columns = composeTestRule.onAllNodesWithTag("BookColumn", useUnmergedTree = true)
-//        columns.assertCountEquals(3)
-
-//        val titles = composeTestRule.onAllNodesWithTag("BookText", useUnmergedTree = true)
-//        titles.assertCountEquals(3)
-//
-//        val dates = composeTestRule.onAllNodesWithTag("DateText", useUnmergedTree = true)
-//        titles.assertCountEquals(3)
-
         for (i in 0..2) {
             surfaces[i].assertExists().assert(hasParent(hasTestTag("BookshelfColumn")))
                 .assertIsDisplayed()
             rows[i].assertExists().assert(hasParent(hasTestTag("Surface"))).assertIsDisplayed()
-//            columns[i].assertExists().assert(hasParent(hasTestTag("BookshelfRow")))
-//                .assertIsDisplayed()
-//            titles[i].assertExists().assert(hasParent(hasTestTag("BookColumn"))).assertIsDisplayed()
-//            dates[i].assertExists().assert(hasParent(hasTestTag("BookColumn"))).assertIsDisplayed()
         }
     }
 

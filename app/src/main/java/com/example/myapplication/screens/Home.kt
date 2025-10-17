@@ -7,10 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -40,7 +38,6 @@ import com.example.myapplication.models.Book
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
-import java.time.LocalDate
 
 /***
  * @param navController
@@ -147,7 +144,6 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                             MaterialTheme.colorScheme.surfaceContainer,
                             MaterialTheme.shapes.medium
                         )
-                        // https://developer.android.com/reference/kotlin/androidx/tv/material3/Border
                         .border(
                             dimensionResource(R.dimen.micro),
                             MaterialTheme.colorScheme.primary,

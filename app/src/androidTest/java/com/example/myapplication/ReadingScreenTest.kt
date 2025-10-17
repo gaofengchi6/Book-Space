@@ -20,8 +20,9 @@ class ReadingScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    // WORKS
     @Test
-    fun scaffoldAndBoxIsDisplayed() {
+    fun scaffoldIsDisplayed() {
         composeTestRule.setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
@@ -30,12 +31,34 @@ class ReadingScreenTest {
                 ReadingScreen(navController, bookViewModel, navBar)
             }
         }
-
         composeTestRule.onNodeWithTag("Scaffold").assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("Box").assertExists().assertIsDisplayed()
     }
 
+    //WORKS
+    @Test
+    fun boxIsDisplayed() {
+        composeTestRule.setContent {
+            MyApplicationTheme {
+                val navController = rememberNavController()
+                val bookViewModel: BookViewModel = viewModel()
+                val navBar: List<NavBarButton> = emptyList()
+                ReadingScreen(navController, bookViewModel, navBar)
+            }
+        }
+        composeTestRule.onNodeWithTag("Column").assertExists().assertIsDisplayed()
+    }
 
-
+    // WORKS
+    @Test
+    fun horizontalPagerIsDisplayed() {
+        composeTestRule.setContent {
+            MyApplicationTheme {
+                val navController = rememberNavController()
+                val bookViewModel: BookViewModel = viewModel()
+                val navBar: List<NavBarButton> = emptyList()
+                ReadingScreen(navController, bookViewModel, navBar)
+            }
+        }
+        composeTestRule.onNodeWithTag("HorizontalPager").assertExists().assertIsDisplayed()
+    }
 }
-

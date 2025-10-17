@@ -62,14 +62,15 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                 modifier = Modifier
 //                    .padding(dimensionResource(R.dimen.large))
                     .padding(innerPadding)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .testTag("Column"),
                 horizontalAlignment  = Alignment.CenterHorizontally
             ){
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.large)))
                 Text(
                     text = book.title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("TextBox1")
                 )
                     LazyColumn(
                         modifier = Modifier
@@ -81,6 +82,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                                 MaterialTheme.colorScheme.outlineVariant,
                                 RoundedCornerShape(dimensionResource(R.dimen.small))
                             )
+                            .testTag("LazyColumn")
                     ) {
                         items(book.chapters.size) { index ->
                             val chapter  =book.chapters[index]
@@ -102,11 +104,12 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                                         MaterialTheme.colorScheme.primary,
                                         shape = MaterialTheme.shapes.small
                                     )
-                                    .padding(dimensionResource(R.dimen.medium)),
+                                    .padding(dimensionResource(R.dimen.medium))
+                                    .testTag("TextBox2"),
                             )
                         }
                     }
         }
-    }?: Text("No book selected")
+    }?: Text(text = "No book selected", modifier = Modifier.testTag("TextBox3"))
     }
 }

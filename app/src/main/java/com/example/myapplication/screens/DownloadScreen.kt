@@ -78,7 +78,7 @@ fun DownloadScreen(
                     .padding(dimensionResource(R.dimen.small))
                     .fillMaxWidth()
             ){
-                Text(text = stringResource(R.string.download_book))
+                Text(text = stringResource(R.string.download_button))
             }
         }
     }

@@ -31,7 +31,12 @@ import com.example.myapplication.R
 import com.example.myapplication.models.Chapter
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
-
+/***
+ * @param navController
+ * @param viewModel
+ * @param navBar
+ * To search by entering key word
+ */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun SearchScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {

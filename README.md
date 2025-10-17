@@ -9,14 +9,14 @@ We were tasked with creating a book reader app for android using android studio.
 User would be able to download an html-formatted book by pasting the link and the app will add
 the created book to the user's bookshelf, allowing them to read the book at anytime they want.
 
-
-## Installation
-
-## Usage
+## Screen Description
 The app possess currently 5 screens/activities: 
 - a homescreen (home.kt) which is our homepage, displaying the books we can read
+  - Displays the books in the user's bookshelf, which directs to the contents page when the title is clicked
+  - Displays the download button, which directs to the download page 
 - a download (DownloadScreen.kt) which allow us to paste a link to download a book
 - a reading screen (ReadingScreen.kt) which allow us to read the book in immersive mode
+  - An immersive screen that allows the user to horizontally scroll from one chapter to another
 - a search screen (SearchScreen.kt) which allow us to look up a word and give all instance of it 
 - a table of content (TableOfContent.kt) which let us select a chapter in our chosen book
 
@@ -31,9 +31,23 @@ Currently, we have a viewmodel called BookViewModel which will handle books in t
 
 While not fully utilized yet, we also have a working MainActivity.
 
-## Contributing
+## App Display
+![img.png](img.png)
+![img_1.png](img_1.png)
+![img_3.png](img_3.png)
+![img_4.png](img_4.png)
+![img_5.png](img_5.png)
 
-## Authors and acknowledgment
+## Setup Instructions
+- I suggest to first delete the build folder, as it might cause compiler errors
 
-## License
-
+## Credits
+- Using border with shape: https://developer.android.com/reference/kotlin/androidx/tv/material3/Border
+- Current Date: https://www.baeldung.com/kotlin/dates
+- Loop: https://www.programiz.com/kotlin-programming/for-loop
+  Component Test Syntax: https://developer.android.com/develop/ui/compose/testing/apis
+- Horizontal Scrolling: 
+  - https://medium.com/@domen.lanisnik/exploring-the-official-pager-in-compose-8c2698c49a98
+  - https://developer.android.com/develop/ui/compose/layouts/pager
+- Tests: Lecture Notes
+- Theming: https://developer.android.com/codelabs/basic-android-kotlin-compose-material-theming#0

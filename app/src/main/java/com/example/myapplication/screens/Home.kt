@@ -138,8 +138,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
             ) {
                 Row(
                     modifier = Modifier
-                        .padding(
-                            top = dimensionResource(R.dimen.medium),
+                        .padding(top = dimensionResource(R.dimen.medium),
                             bottom = dimensionResource(R.dimen.medium),
                             start = dimensionResource(R.dimen.medium),
                             end = dimensionResource(R.dimen.medium)
@@ -159,30 +158,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BookCover(item)
-                    Column(
-                        modifier = Modifier.fillMaxWidth().testTag("BookColumn"),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = item.title,
-                            modifier = Modifier
-                                // Goes the table of content and changes the last accessed date
-                                .clickable {
-                                    navController.navigate(NavRoutes.TableOfContents.route)
-                                    // https://www.baeldung.com/kotlin/dates
-                                    // item.lastAccessed = LocalDate.now().toString()
-                                }
-                                .testTag("BookText"),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = item.lastAccessed,
-                            style = MaterialTheme.typography.labelMedium,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.testTag("DateText")
-                        )
-                    }
+                    BookInformation(item, navController)
                 }
             }
         }
@@ -205,4 +181,32 @@ fun BookCover(item: Book) {
             )
             .testTag("BookCoverImage")
     )
+}
+
+@Composable
+fun BookInformation(item: Book, navController: NavController){
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("BookColumn"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = item.title,
+            modifier = Modifier
+                // Goes the table of content and changes the last accessed date
+                .clickable {
+                    navController.navigate(NavRoutes.TableOfContents.route)
+                    // https://www.baeldung.com/kotlin/dates
+                    // item.lastAccessed = LocalDate.now().toString()
+                }
+                .testTag("BookText"),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = item.lastAccessed,
+            style = MaterialTheme.typography.labelMedium,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("DateText")
+        )
+    }
 }

@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
@@ -82,11 +83,13 @@ fun SearchScreenContent(
         modifier = Modifier
             .padding(dimensionResource(R.dimen.small))
             .fillMaxHeight()
+            // this is for test
+            .testTag("searchContentTest")
     ) {
         Text(
             text = stringResource(R.string.search_word),
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
         SearchInputField(searchQuery, onQueryChange)
 
@@ -112,6 +115,8 @@ fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(dimensionResource(R.dimen.small))
+            // this is for testing
+            .testTag("searchInputTest")
     )
 }
 

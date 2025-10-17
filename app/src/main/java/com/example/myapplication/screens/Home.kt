@@ -179,6 +179,12 @@ fun BookCover(item: Book) {
     )
 }
 
+/***
+ * @param item
+ * @param navController
+ * Displays the book title and the last time the book was last read
+ * REMOVED FOR NOW: When clicking on the title, the lastAccessed variable should change and hold the value of the current date
+ */
 @Composable
 fun BookInformation(item: Book, navController: NavController){
     Column(

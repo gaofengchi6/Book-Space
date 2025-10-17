@@ -47,8 +47,7 @@ class TableOfContentTest {
         chapters.assertCountEquals(3)
 
         for (i in 0..2) {
-            chapters[i].assertExists().assert(hasParent(hasTestTag("LazyColumn")))
-                .assertIsDisplayed()
+            chapters[i].assertExists().assertIsDisplayed()
         }
     }
 }

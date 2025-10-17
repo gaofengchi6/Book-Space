@@ -84,10 +84,12 @@ class BookViewModel() : ViewModel() {
     }
 
 
+    // add book
     fun addBook(book: Book) {
         books += book
     }
 
+    // download book
     fun downloadBook(context: Context, url: String) {
         // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
         // https://developer.android.com/reference/android/app/DownloadManager

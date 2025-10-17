@@ -27,7 +27,9 @@ fun rememberImmersiveController(): ImmersiveController {
     controller.isImmersiveState = isImmersive
     return controller
 }
-
+/***
+ * Used to control the behavior of system bars and bottom bars of the app
+ */
 class ImmersiveController(
     private val activity: Activity,
     private val view: android.view.View,

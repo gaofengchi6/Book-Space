@@ -24,7 +24,10 @@ import com.example.myapplication.screens.ReadingScreen
 import com.example.myapplication.screens.SearchScreen
 import com.example.myapplication.screens.TableOfContentsScreen
 
-
+/***
+ * @param navController
+ * Control overall App navigation
+ */
 @Composable
 fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostController){
 //    val navController = rememberNavController()

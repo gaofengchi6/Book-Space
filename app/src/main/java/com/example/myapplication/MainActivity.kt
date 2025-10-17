@@ -41,11 +41,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    val bookViewModel : BookViewModel =  viewModel()
-    val navController = rememberNavController()
-}

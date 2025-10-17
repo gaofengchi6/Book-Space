@@ -37,7 +37,7 @@ fun AdaptNavigationBar(
 
     when (windowWidth) {
         Compact, Medium -> {
-            // on bottom bar when screen is medium sized
+            // on bottom bar when screen is medium, compact size
           BottomNavigationBar(navController, items, currentRoute)
         }
 
@@ -48,6 +48,8 @@ fun AdaptNavigationBar(
     }
 }
 
+
+// composable for bottom bar
 @Composable
 fun BottomNavigationBar(navController: NavController, items: List<NavBarButton>, currentRoute: String?){
     NavigationBar {
@@ -62,6 +64,7 @@ fun BottomNavigationBar(navController: NavController, items: List<NavBarButton>,
     }
 }
 
+// composable for side bar
 @Composable
 fun NavigationRailBar(
     navController: NavController,

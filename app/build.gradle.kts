@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.kotlin.kapt)
 }
 
 android {
@@ -15,7 +17,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.example.myapplication.HiltTestRunner"
     }
 
     buildTypes {
@@ -49,27 +51,24 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-//    implementation(libs.androidx.navigation.runtime.android)
+    implementation (libs.androidx.navigation.compose)
+    implementation(libs.hilt.android)
+    implementation(libs.androidx.runner)
     implementation(libs.androidx.material3.window.size.class1.android)
-    implementation(libs.androidx.navigation.runtime.android)
+    kapt(libs.hilt.android.compiler)
+    kapt(libs.androidx.hilt.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation ("androidx.compose.material:material-icons-extended")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.hilt.android.testing)
+    kaptAndroidTest(libs.hilt.compiler)
+
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    implementation ("androidx.navigation:navigation-compose:2.9.5")
-    implementation ("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
-    implementation(libs.material3)
-    implementation(libs.androidx.material3.window.size.class1)
-    implementation(libs.androidx.adaptive)
-    implementation(libs.androidx.adaptive.layout)
-    implementation(libs.adaptive)
-    implementation(libs.material3.window.size.class1)
-    implementation ("androidx.compose.material:material-icons-core")
-
-    implementation ("androidx.navigation:navigation-compose:2.9.4")
-    implementation ("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.3")
-    implementation ("androidx.core:core-ktx:1.13.1")
 }

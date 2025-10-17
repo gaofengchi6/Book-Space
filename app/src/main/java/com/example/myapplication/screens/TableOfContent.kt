@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
@@ -48,7 +49,8 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
     val windowSize = calculateWindowSizeClass(context as Activity)
     var currentBook = viewModel.currentBook
     Scaffold(
-        modifier = Modifier.clickable { immersiveController.toggleImmersive() },
+        modifier = Modifier.clickable { immersiveController.toggleImmersive() }
+            .testTag("MainScaffold"),
         bottomBar = {
             if (!immersiveController.isImmersiveState) {
                 AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)

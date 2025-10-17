@@ -23,7 +23,7 @@ class BookViewModel() : ViewModel() {
         loadMockBooks()
     }
 
-    private fun loadMockBooks() {
+    fun loadMockBooks() {
         val sampleChapters = listOf(
             Chapter("1", "Chapter 1: The Beginning", "This is the first sample chapter.", 1),
             Chapter("2", "Chapter 2: The Journey", "This is the second sample chapter.", 2),

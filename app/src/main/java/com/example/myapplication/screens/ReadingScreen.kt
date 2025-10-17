@@ -27,12 +27,17 @@ import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.utility.ImmersiveController
 import com.example.myapplication.utility.rememberImmersiveController
 
+/***
+ * @param navController
+ * @param viewModel
+ * @param navBar
+ * Creates an immersive screen that shows the content of a chapter
+ */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun ReadingScreen(
     navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>
 ) {
-//    val verticalScrollState = rememberScrollState()
     val immersiveController = rememberImmersiveController()
     LaunchedEffect(Unit) {
         immersiveController.enterImmersive()
@@ -53,23 +58,23 @@ fun ReadingScreen(
             }
         }) { padding ->
         HorizontalScroll(viewModel, immersiveController, padding)
-//        Box(
-//            modifier = Modifier
-//                .padding(padding)
-//                .verticalScroll(verticalScrollState)
-//                .clickable { immersiveController.toggleImmersive() }
-//                .padding(dimensionResource(R.dimen.medium)),
-//        ) {
-//            HorizontalScroll(viewModel)
-//        }
     }
 
 }
 
+/***
+ * @param viewModel
+ * @param immersiveController
+ * @param padding
+ * Enables horizontal scroll which allows the user to scroll to another chapter by scrolling horizontally
+ * https://medium.com/@domen.lanisnik/exploring-the-official-pager-in-compose-8c2698c49a98
+ * https://developer.android.com/develop/ui/compose/layouts/pager
+ */
 @Composable
 fun HorizontalScroll(
     viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
 ) {
+    // Gets the list of chapters
     val chapterList = viewModel.currentBook?.chapters ?: emptyList()
     val pagerState = rememberPagerState(pageCount = { chapterList.size })
 

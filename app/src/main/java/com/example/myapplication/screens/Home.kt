@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,13 +57,15 @@ fun Home(navController: NavController, viewModel: BookViewModel, navBar: List<Na
     Scaffold(
         bottomBar = {
             AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
-        }
+        },
+        modifier = Modifier.testTag("Scaffold")
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(verticalScrollState),
+                .verticalScroll(verticalScrollState)
+                .testTag("HomeColumn"),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             BookReadingAppLogo()
@@ -78,12 +81,13 @@ fun Home(navController: NavController, viewModel: BookViewModel, navBar: List<Na
  */
 @Composable
 fun BookReadingAppLogo() {
-
     Image(
         painter = painterResource(id = R.drawable.book_app_logo),
         contentDescription = "Book Store Logo",
         contentScale = ContentScale.Fit,
-        alpha = 10F
+        alpha = 10F,
+        modifier = Modifier
+            .testTag("LogoImage")
     )
 
 }
@@ -101,8 +105,10 @@ fun NavigationButton(navController: NavController) {
         modifier = Modifier
             .padding(dimensionResource(R.dimen.small))
             .fillMaxWidth()
+            .testTag("Button")
     ) {
-        Text(text = stringResource(R.string.download_book))
+        Text(
+            modifier = Modifier.testTag("ButtonText"), text = stringResource(R.string.download_book))
     }
 }
 
@@ -122,10 +128,13 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                 MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(dimensionResource(R.dimen.small))
             )
+            .testTag("BookshelfColumn")
     ) {
         for (item in viewModel.books) {
             Surface(
-                tonalElevation = dimensionResource(R.dimen.small)
+                tonalElevation = dimensionResource(R.dimen.small),
+                modifier = Modifier
+                    .testTag("Surface")
             ) {
                 Row(
                     modifier = Modifier
@@ -145,12 +154,13 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                             MaterialTheme.colorScheme.primary,
                             shape = MaterialTheme.shapes.medium
                         )
-                        .padding(dimensionResource(R.dimen.medium)),
+                        .padding(dimensionResource(R.dimen.medium))
+                        .testTag("BookshelfRow"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BookCover(item)
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("BookColumn"),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
@@ -160,22 +170,21 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                                 .clickable {
                                     navController.navigate(NavRoutes.TableOfContents.route)
                                     // https://www.baeldung.com/kotlin/dates
-                                    item.lastAccessed = LocalDate.now().toString()
-                                },
+                                    // item.lastAccessed = LocalDate.now().toString()
+                                }
+                                .testTag("BookText"),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = item.lastAccessed,
                             style = MaterialTheme.typography.labelMedium,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("DateText")
                         )
                     }
                 }
-                // https://www.geeksforgeeks.org/kotlin/spacer-in-android-jetpack-compose/
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.small)))
             }
-
         }
     }
 }
@@ -194,5 +203,6 @@ fun BookCover(item: Book) {
                 width = dimensionResource(R.dimen.image_width),
                 height = dimensionResource(R.dimen.image_height)
             )
+            .testTag("BookCoverImage")
     )
 }

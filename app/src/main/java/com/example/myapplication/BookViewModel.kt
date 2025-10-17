@@ -17,7 +17,7 @@ class BookViewModel() : ViewModel() {
     var currentChapter by mutableStateOf<Chapter?>(null)
 
     // Stores the date since the book was last accessed
-    var lastAccessed by mutableStateOf("")
+    // var lastAccessed by mutableStateOf("")
 
     init {
         loadMockBooks()
@@ -35,7 +35,7 @@ class BookViewModel() : ViewModel() {
                 title = "Book 1",
                 author = "Author 1",
                 coverImageUrl = "url",
-                lastAccessed = lastAccessed,
+                lastAccessed = "2025-10-16",
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1
@@ -45,7 +45,7 @@ class BookViewModel() : ViewModel() {
                 title = "Book 2",
                 author = "Author 2",
                 coverImageUrl = "url",
-                lastAccessed = lastAccessed,
+                lastAccessed = "2025-10-16",
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1
@@ -55,7 +55,7 @@ class BookViewModel() : ViewModel() {
                 title = "Book 3",
                 author = "Author 3",
                 coverImageUrl = "url",
-                lastAccessed = lastAccessed,
+                lastAccessed = "2025-10-16",
                 chapters = sampleChapters,
                 totalPages = 120,
                 currentPage = 1
@@ -67,7 +67,7 @@ class BookViewModel() : ViewModel() {
             title = "Book 2",
             author = "Author 2",
             coverImageUrl = "url",
-            lastAccessed = lastAccessed,
+            lastAccessed = "2025-10-16",
             chapters = sampleChapters,
             totalPages = 120,
             currentPage = 1

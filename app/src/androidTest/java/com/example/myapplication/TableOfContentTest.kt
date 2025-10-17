@@ -1,7 +1,13 @@
 package com.example.myapplication
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
@@ -22,35 +28,27 @@ class TableOfContentTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun columnAndLazyColumnIsDisplayed() {
+    fun tableOfContentsScreenTest() {
         composeTestRule.setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
                 val bookViewModel: BookViewModel = viewModel()
-                val chapter : List<Chapter> = listOf(
-                    Chapter("1", "Chapter 1: The Beginning", "This is the first sample chapter.", 1),
-                    Chapter("2", "Chapter 2: The Journey", "This is the second sample chapter.", 2),
-                    Chapter("3", "Chapter 3: The End", "This is the last sample chapter.", 3)
-                )
-                bookViewModel.currentBook = Book(
-                    id = "1",
-                    title = "Book 1",
-                    author = "Author 1",
-                    coverImageUrl = "url",
-                    lastAccessed = "lastAccessed",
-                    chapters = chapter,
-                    totalPages = 120,
-                    currentPage = 1
-                )
                 val navBar: List<NavBarButton> = emptyList()
                 TableOfContentsScreen(navController, bookViewModel, navBar)
             }
         }
+        composeTestRule.onNodeWithTag("MainScaffold").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("Column", useUnmergedTree = true).assertExists().assert(hasParent(hasTestTag("MainScaffold"))).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("TextBox1", useUnmergedTree = true).assertExists().assert(hasParent(hasTestTag("Column"))).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("LazyColumn", useUnmergedTree = true).assertExists().assert(hasParent(hasTestTag("Column"))).assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("Column", useUnmergedTree = true).assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("LazyColumn", useUnmergedTree = true).assertExists().assertIsDisplayed()
+
+        val chapters = composeTestRule.onAllNodesWithTag("TextBox2", useUnmergedTree = true)
+        chapters.assertCountEquals(3)
+
+        for (i in 0..2) {
+            chapters[i].assertExists().assert(hasParent(hasTestTag("LazyColumn")))
+                .assertIsDisplayed()
+        }
     }
-
-
-
 }

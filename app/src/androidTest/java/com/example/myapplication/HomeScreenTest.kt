@@ -3,10 +3,14 @@ package com.example.myapplication
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,8 +20,6 @@ import com.example.myapplication.ui.theme.MyApplicationTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.onAllNodesWithTag
 
 // Loop: https://www.programiz.com/kotlin-programming/for-loop
 // Test Syntax: https://developer.android.com/develop/ui/compose/testing/apis
@@ -39,7 +41,9 @@ class HomeScreenTest {
             }
         }
         composeTestRule.onNodeWithTag("Button").assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("ButtonText", useUnmergedTree = true).assertExists().assert(hasParent(hasTestTag("Button"))).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("ButtonText", useUnmergedTree = true).assertExists()
+            .assert(hasParent(hasTestTag("Button"))).assertTextEquals("Download Book")
+            .assertIsDisplayed()
     }
 
     // WORKS
@@ -53,7 +57,8 @@ class HomeScreenTest {
                 Home(navController, bookViewModel, navBar)
             }
         }
-        composeTestRule.onNodeWithTag("LogoImage").assertExists().assertIsDisplayed().assert(hasContentDescription("Book Store Logo"))
+        composeTestRule.onNodeWithTag("LogoImage").assertExists().assertIsDisplayed()
+            .assert(hasContentDescription("Book Store Logo"))
     }
 
     @Test
@@ -67,7 +72,8 @@ class HomeScreenTest {
             }
         }
         composeTestRule.onNodeWithTag("Scaffold").assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("HomeColumn", useUnmergedTree = true).assertExists().assert(hasParent(hasTestTag("Scaffold"))).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("HomeColumn", useUnmergedTree = true).assertExists()
+            .assert(hasParent(hasTestTag("Scaffold"))).assertIsDisplayed()
     }
 
     @Test
@@ -98,17 +104,19 @@ class HomeScreenTest {
         val dates = composeTestRule.onAllNodesWithTag("DateText", useUnmergedTree = true)
         titles.assertCountEquals(3)
 
-        for(i in 0..2) {
-            surfaces[i].assertExists().assert(hasParent(hasTestTag("BookshelfColumn"))).assertIsDisplayed()
+        for (i in 0..2) {
+            surfaces[i].assertExists().assert(hasParent(hasTestTag("BookshelfColumn")))
+                .assertIsDisplayed()
             rows[i].assertExists().assert(hasParent(hasTestTag("Surface"))).assertIsDisplayed()
-            columns[i].assertExists().assert(hasParent(hasTestTag("BookshelfRow"))).assertIsDisplayed()
+            columns[i].assertExists().assert(hasParent(hasTestTag("BookshelfRow")))
+                .assertIsDisplayed()
             titles[i].assertExists().assert(hasParent(hasTestTag("BookColumn"))).assertIsDisplayed()
             dates[i].assertExists().assert(hasParent(hasTestTag("BookColumn"))).assertIsDisplayed()
         }
     }
 
     @Test
-    fun BookCoverTest(){
+    fun BookCoverTest() {
         composeTestRule.setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
@@ -121,7 +129,7 @@ class HomeScreenTest {
         val images = composeTestRule.onAllNodesWithTag("BookCoverImage")
         images.assertCountEquals(3)
 
-        for(i in 0..2) {
+        for (i in 0..2) {
             images[i].assertExists().assertIsDisplayed()
         }
     }

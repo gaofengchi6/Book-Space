@@ -1,18 +1,15 @@
 package com.example.myapplication.screens
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Card
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -28,11 +25,18 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
+import com.example.myapplication.models.Chapter
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
 import com.example.myapplication.utility.rememberImmersiveController
 
+/***
+ * @param navController
+ * @param viewModel
+ * @param navBar
+ * Displays a the chapter titles on an immersive screen
+ */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {
@@ -60,7 +64,6 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
     currentBook?.let { book ->
             Column (
                 modifier = Modifier
-//                    .padding(dimensionResource(R.dimen.large))
                     .padding(innerPadding)
                     .fillMaxWidth()
                     .testTag("Column"),
@@ -75,7 +78,6 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-//                            .fillMaxHeight()
                             .padding(dimensionResource(R.dimen.small))
                             .border(
                                 dimensionResource(R.dimen.micro),
@@ -86,30 +88,40 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                     ) {
                         items(book.chapters.size) { index ->
                             val chapter  =book.chapters[index]
-                            Text(
-                                text = chapter.title,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable{
-                                        viewModel.selectChapter(chapter)
-                                        navController.navigate(NavRoutes.Reading.route) // to reading
-                                    }
-                                    .padding(dimensionResource(R.dimen.small))
-                                    .background(
-                                        MaterialTheme.colorScheme.surfaceContainer,
-                                        MaterialTheme.shapes.medium)
-                                    // https://developer.android.com/reference/kotlin/androidx/tv/material3/Border
-                                    .border(
-                                        dimensionResource(R.dimen.micro),
-                                        MaterialTheme.colorScheme.primary,
-                                        shape = MaterialTheme.shapes.small
-                                    )
-                                    .padding(dimensionResource(R.dimen.medium))
-                                    .testTag("TextBox2"),
-                            )
+                            Chapters(chapter, viewModel, navController)
                         }
                     }
-        }
+            }
     }?: Text(text = "No book selected", modifier = Modifier.testTag("TextBox3"))
     }
+}
+
+/***
+ * @param chapter
+ * @param viewModel
+ * @param navController
+ * Displays the chapters in the currently selected book
+ */
+@Composable
+fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavController){
+    Text(
+        text = chapter.title,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable{
+                viewModel.selectChapter(chapter)
+                navController.navigate(NavRoutes.Reading.route) // to reading
+            }
+            .padding(dimensionResource(R.dimen.small))
+            .background(
+                MaterialTheme.colorScheme.surfaceContainer,
+                MaterialTheme.shapes.medium)
+            .border(
+                dimensionResource(R.dimen.micro),
+                MaterialTheme.colorScheme.primary,
+                shape = MaterialTheme.shapes.small
+            )
+            .padding(dimensionResource(R.dimen.medium))
+            .testTag("TextBox2"),
+    )
 }

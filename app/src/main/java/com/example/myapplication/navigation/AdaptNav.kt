@@ -23,7 +23,14 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Medium
 
 
+/**
+ * Adaptive navigation bar that switches between bottom navigation and navigation rail
+ * based on the window size class.
+ * @param navController Our navigation controller to handle destinations navigation
+ * @param items List that represent the items inside of the adapt navbar
+ * @param windowWidth The window width size class that determines the navigation layout
 
+ */
 
 @Composable
 fun AdaptNavigationBar(
@@ -50,6 +57,13 @@ fun AdaptNavigationBar(
 }
 
 
+/**
+ * Bottom navigation bar displayed at the bottom of the screen for compact and medium screen sizes.
+ * @param currentRoute The current destination route to determine which item is selected
+ * @param navController Our navigation controller to handle destinations navigation
+ * @param items List that represent the items inside of the adapt navbar
+ *
+ */
 // composable for bottom bar
 @Composable
 fun BottomNavigationBar(navController: NavController, items: List<NavBarButton>, currentRoute: String?){
@@ -65,6 +79,14 @@ fun BottomNavigationBar(navController: NavController, items: List<NavBarButton>,
     }
 }
 
+/**
+
+ * Navigation rail displayed at the side of the screen for expanded screen sizes.
+ * @param currentRoute The current destination route to determine which item is selected
+ * @param navController Our navigation controller to handle destinations navigation
+ * @param items List that represent the items inside of the adapt navbar
+ *
+ */
 // composable for side bar
 @Composable
 fun NavigationRailBar(

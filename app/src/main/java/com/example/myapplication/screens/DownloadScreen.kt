@@ -33,6 +33,12 @@ import com.example.myapplication.navigation.AdaptNavigationBar
 
 
 // very basic for now
+/***
+ * This is the screen for the download screen of our app
+ * @param bookViewModel An instance of our bookviewmodel to manage the download
+ * @param navController Our navigation controller to handle destinations navigation
+ * @param navBar List that represent the items inside of the adapt navbar
+ */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun DownloadScreen(

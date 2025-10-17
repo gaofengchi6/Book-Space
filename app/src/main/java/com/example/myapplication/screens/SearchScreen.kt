@@ -32,10 +32,10 @@ import com.example.myapplication.models.Chapter
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 /***
- * @param navController
- * @param viewModel
- * @param navBar
- * To search by entering key word
+ * This is the screen for the search screen of our app
+ * @param bookViewModel An instance of our bookviewmodel to manage the download
+ * @param navController Our navigation controller to handle destinations navigation
+ * @param navBar List that represent the items inside of the adapt navbar
  */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
@@ -112,6 +112,7 @@ fun SearchScreenContent(
     }
 }
 
+// the bar that change as we type
 @Composable
 fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
     TextField(

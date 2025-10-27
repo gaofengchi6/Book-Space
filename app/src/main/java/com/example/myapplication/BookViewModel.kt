@@ -97,8 +97,8 @@ class BookViewModel() : ViewModel() {
         try {
             var link = url.toUri()
             val request = DownloadManager.Request(link)
-            // once we decided where to store book, uncomment below
-            //    .setDestinationInExternalFilesDir( context, String dirType, String subPath)
+
+            request.setDestinationInExternalFilesDir( context, String dirType, String subPath)
 
             val downloadManager =
                 context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager

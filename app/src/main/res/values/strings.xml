@@ -6,4 +6,9 @@
     <string name="table_of_content_navigation">Table of Content</string>
     <string name="no_chapter_selected">No chapter selected</string>
     <string name="search_word">Search for word(s) in book</string>
+
+<!--    hold on to the url of books-->
+    <string-array name="book_urls">
+
+    </string-array>
 </resources>

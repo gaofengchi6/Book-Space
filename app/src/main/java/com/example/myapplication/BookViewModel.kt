@@ -103,6 +103,7 @@ class BookViewModel() : ViewModel() {
             val downloadManager =
                 context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
+
             // download
             val downloadResult = downloadManager.enqueue(request)
 

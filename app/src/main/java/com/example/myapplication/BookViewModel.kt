@@ -98,11 +98,11 @@ class BookViewModel() : ViewModel() {
             var link = url.toUri()
             val request = DownloadManager.Request(link)
 
-            request.setDestinationInExternalFilesDir( context, String dirType, String subPath)
+
+            request.setDestinationInExternalFilesDir( context, android.os.Environment.DIRECTORY_DOWNLOADS, "filename")
 
             val downloadManager =
                 context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-
 
             // download
             val downloadResult = downloadManager.enqueue(request)

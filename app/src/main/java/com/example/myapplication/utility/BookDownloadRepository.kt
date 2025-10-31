@@ -3,6 +3,7 @@ import android.R
 import android.content.Context
 import java.io.File
 import com.example.myapplication.utility.FileRepository
+import java.io.IOException
 
 // to keep the download and storing of book(s)
 class BookDownloadRepository(val context: Context) {
@@ -12,11 +13,43 @@ class BookDownloadRepository(val context: Context) {
 
     fun downloadBook(url: String, nameOfBook: String) {
         try {
-            // create folder and then create a zip containing the book
-            val downloadBookZipFolder = fileRepo.createFile(nameOfBook, "$nameOfBook.zip")
+            // create folder and then a zip for that book
+            val downloadBookZip = fileRepo.createFile(nameOfBook, "$nameOfBook.zip")
+
+            // download book
+            val checkSuccess = fileRepo.downloadFile(url, downloadBookZip)
+
+            if (!checkSuccess){
+                throw IOException("Could not download book")
+                // catch it and return
+            }
+
+            // extract the book in a folder for it
+            val extractBookFolder = File(downloadBookZip.parentFile, "extracted")
+
+            // if book is a zip
+            if (downloadBookZip.extension == "zip") {
+                // TBA: extract it and move to extracted folder
+            } else {
+                // For plain HTML or text file, just copy it to the folder
+                downloadBookZip.moveTo(File(extractBookFolder, downloadBookZip.name))
+            }
+
+            // for plain html, just move the text to the folder
+            downloadBookZip.copyTo(File(extractBookFolder, downloadBookZip.name))
+
 
         } catch (e: Exception) {
             return
         }
+    }
+
+
+    // helper for copying file to a folder
+    // and then delete the one in current folder
+    fun File.moveTo(target: File): File {
+        val result = this.copyTo(target)
+        this.delete()
+        return result
     }
 }

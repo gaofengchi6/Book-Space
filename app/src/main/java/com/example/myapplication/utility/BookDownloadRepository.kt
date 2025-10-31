@@ -11,7 +11,7 @@ class BookDownloadRepository(val context: Context) {
     val fileRepo = FileRepository(context);
 
 
-    fun downloadBook(url: String, nameOfBook: String) {
+    fun downloadBook(url: String, nameOfBook: String): Boolean{
         try {
             // create folder and then a zip for that book
             val downloadBookZip = fileRepo.createFile(nameOfBook, "$nameOfBook.zip")
@@ -27,6 +27,11 @@ class BookDownloadRepository(val context: Context) {
             // extract the book in a folder for it
             val extractBookFolder = File(downloadBookZip.parentFile, "extracted")
 
+            // create folder
+            // reference: https://stackoverflow.com/questions/58210776/kotlin-how-can-i-create-a-directory-mkdir-is-not-working
+            if (!extractBookFolder.exists())
+                extractBookFolder.mkdirs()
+
             // if book is a zip
             if (downloadBookZip.extension == "zip") {
                 // TBA: extract it and move to extracted folder
@@ -35,12 +40,10 @@ class BookDownloadRepository(val context: Context) {
                 downloadBookZip.moveTo(File(extractBookFolder, downloadBookZip.name))
             }
 
-            // for plain html, just move the text to the folder
-            downloadBookZip.copyTo(File(extractBookFolder, downloadBookZip.name))
-
+            return true;
 
         } catch (e: Exception) {
-            return
+            return false;
         }
     }
 

@@ -14,6 +14,7 @@ class BookDownloadRepository(val context: Context) {
         try {
             // create folder and then create a zip containing the book
             val downloadBookZipFolder = fileRepo.createFile(nameOfBook, "$nameOfBook.zip")
+
         } catch (e: Exception) {
             return
         }

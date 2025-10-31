@@ -9,6 +9,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
+import com.example.myapplication.utility.BookDownloadRepository
 
 
 class BookViewModel() : ViewModel() {
@@ -18,6 +19,9 @@ class BookViewModel() : ViewModel() {
 
     // Stores the date since the book was last accessed
     // var lastAccessed by mutableStateOf("")
+
+    // create an instance of bookdownloadrepository
+    lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
         loadMockBooks()
@@ -90,37 +94,32 @@ class BookViewModel() : ViewModel() {
     }
 
     // download book
-    fun downloadBook(context: Context, url: String) {
+    fun downloadBook(url: String, name: String) {
         // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
         // https://developer.android.com/reference/android/app/DownloadManager
         //
         try {
-            var link = url.toUri()
-            val request = DownloadManager.Request(link)
+            val checkSuccess = bookDownloadRepo.downloadBook(url, name)
+
+            if (checkSuccess) {
+                //create book, parameters are tempo
+                val newBook = Book(
+                    id = name,
+                    title = name,
+                    author = "placeholder",
+                    coverImageUrl = "placeholder",
+                    lastAccessed = "placeholder",
+                    chapters = emptyList(),
+                    totalPages = 0,
+                    currentPage = 0
+                )
+                // add to library
+                addBook(newBook)
+            }else{
+                throw IllegalArgumentException("Could not add book")
+            }
 
 
-            request.setDestinationInExternalFilesDir( context, android.os.Environment.DIRECTORY_DOWNLOADS, "filename")
-
-            val downloadManager =
-                context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-
-            // download
-            val downloadResult = downloadManager.enqueue(request)
-
-            //create book, parameters are tempo
-            val newBook = Book(
-                id = downloadResult.toString(),
-                title = "placeholder",
-                author = "placeholder",
-                coverImageUrl = "placeholder",
-                lastAccessed = "placeholder",
-                chapters = emptyList(),
-                totalPages = 0,
-                currentPage = 0
-            )
-
-            // add to library
-            addBook(newBook)
 
         } catch (e: Exception) {
             // failure message or something
@@ -135,6 +134,14 @@ class BookViewModel() : ViewModel() {
             chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
         }
     }
+
+    // initialized the repo for downloading book
+    fun initBookRepository(context: Context) {
+        if (!::bookDownloadRepo.isInitialized) {
+            bookDownloadRepo = BookDownloadRepository(context)
+        }
+    }
+
 
 }
 

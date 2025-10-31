@@ -78,7 +78,13 @@ fun DownloadScreen(
             Button(
                 onClick = {
                     try {
-                        bookViewModel.downloadBook(context, inputText)
+                        bookViewModel.initBookRepository(context)
+
+                        //name of book
+                        val bookName = inputText
+                            .substringAfterLast("/")
+                            .substringBeforeLast(".")
+                        bookViewModel.downloadBook(inputText, bookName)
                     } catch (e: Exception) {
                         // something for smooth handling
                     }

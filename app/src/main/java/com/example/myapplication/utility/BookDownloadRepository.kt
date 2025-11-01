@@ -13,6 +13,13 @@ class BookDownloadRepository(val context: Context) {
 
     fun downloadBook(url: String, nameOfBook: String): Boolean{
         try {
+            //create visible folder
+            val downloadsDir = File(context.getExternalFilesDir(null), "Download")
+            if (!downloadsDir.exists()) {
+                downloadsDir.mkdirs()
+            }
+
+
             // create folder and then a zip for that book
             val downloadBookZip = fileRepo.createFile(nameOfBook, "$nameOfBook.zip")
 

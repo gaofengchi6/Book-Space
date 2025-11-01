@@ -20,8 +20,7 @@ class BookDownloadRepository(val context: Context) {
             val checkSuccess = fileRepo.downloadFile(url, downloadBookZip)
 
             if (!checkSuccess){
-                throw IOException("Could not download book")
-                // catch it and return
+                return false
             }
 
             // extract the book in a folder for it
@@ -46,6 +45,7 @@ class BookDownloadRepository(val context: Context) {
             return true;
 
         } catch (e: Exception) {
+            e.printStackTrace()
             return false;
         }
     }

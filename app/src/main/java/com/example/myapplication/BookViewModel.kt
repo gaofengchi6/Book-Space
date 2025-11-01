@@ -10,7 +10,10 @@ import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
 import com.example.myapplication.utility.BookDownloadRepository
-
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class BookViewModel() : ViewModel() {
     var books by mutableStateOf<List<Book>>(emptyList())
@@ -96,37 +99,37 @@ class BookViewModel() : ViewModel() {
     // have a status message to handle error
     var statusForDownload by mutableStateOf("")
 
-    // download book
+    // download book in an async way
     fun downloadBook(url: String, name: String) {
-        // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
-        // https://developer.android.com/reference/android/app/DownloadManager
-        //
-        try {
-            val checkSuccess = bookDownloadRepo.downloadBook(url, name)
+        viewModelScope.launch {
+            try {
+                val checkSuccess = withContext(Dispatchers.IO) {
+                    bookDownloadRepo.downloadBook(url, name)
+                }
+                if (checkSuccess) {
+                    //create book, parameters are tempo
+                    //extract image later
+                    val newBook = Book(
+                        id = name,
+                        title = name,
+                        author = "placeholder",
+                        coverImageUrl = "placeholder",
+                        lastAccessed = "placeholder",
+                        chapters = emptyList(),
+                        totalPages = 0,
+                        currentPage = 0
+                    )
+                    // add to library
+                    addBook(newBook)
+                    statusForDownload = "Download complete!"
+                } else {
+                    statusForDownload = "Download failed!"
+                }
 
-            if (checkSuccess) {
-                //create book, parameters are tempo
-                //extract image later
-                val newBook = Book(
-                    id = name,
-                    title = name,
-                    author = "placeholder",
-                    coverImageUrl = "placeholder",
-                    lastAccessed = "placeholder",
-                    chapters = emptyList(),
-                    totalPages = 0,
-                    currentPage = 0
-                )
-                // add to library
-                addBook(newBook)
-                statusForDownload = "Download complete!"
-            }else {
+            } catch (e: Exception) {
                 statusForDownload = "Download failed!"
-//                throw IllegalArgumentException("Could not add book")
+                e.printStackTrace()
             }
-
-        } catch (e: Exception) {
-            statusForDownload = "Download failed!"
         }
     }
 
@@ -145,6 +148,8 @@ class BookViewModel() : ViewModel() {
             bookDownloadRepo = BookDownloadRepository(context)
         }
     }
+
+
 
 
 }

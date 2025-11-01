@@ -54,6 +54,12 @@ object UnzipUtils {
      */
     @Throws(IOException::class)
     private fun extractFile(inputStream: InputStream, destFilePath: String) {
+        val outFile = File(destFilePath)
+        val parentDir = outFile.parentFile
+        if (!parentDir.exists()) {
+            parentDir.mkdirs()
+        }
+
         val bos = BufferedOutputStream(FileOutputStream(destFilePath))
         val bytesIn = ByteArray(BUFFER_SIZE)
         var read: Int

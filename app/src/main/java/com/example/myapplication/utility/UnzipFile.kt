@@ -2,42 +2,84 @@ package com.example.myapplication.utility
 import java.io.*
 import java.util.zip.ZipFile
 
-// a helper to unzip file
-// Based on: https://mkyong.com/kotlin/how-to-compress-and-decompress-zip-file-in-kotlin/
-// MIT license
+/**
+ * UnzipUtils class extracts files and sub-directories of a standard zip file to
+ * a destination directory.
+ *
+ */
+object UnzipUtils {
+    /**
+     * @param zipFilePath
+     * @param destDirectory
+     * @throws IOException
+     */
+    @Throws(IOException::class)
+    fun unzip(zipFilePath: File, destDirectory: String) {
 
-
-import java.io.BufferedInputStream
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.util.zip.ZipInputStream
-
-// Function to unzip a ZIP file to a specified destination directory
-fun unzip(zipFilePath: String, destDir: String) {
-
-    val destDirFile = File(destDir).canonicalFile // Resolve the destination folder path securely
-
-    ZipInputStream(BufferedInputStream(FileInputStream(zipFilePath))).use { zis ->
-        var entry = zis.nextEntry
-        while (entry != null) {
-
-            val newFile = File(destDirFile, entry.name).canonicalFile
-
-            // Prevent Zip Slip: Ensure the newFile is within the intended directory
-            if (!newFile.toPath().startsWith(destDirFile.toPath())) {
-                throw SecurityException("Blocked Zip Slip attack attempt: ${entry.name}")
+        File(destDirectory).run {
+            if (!exists()) {
+                mkdirs()
             }
+        }
 
-            if (entry.isDirectory) {
-                newFile.mkdirs()
-            } else {
-                newFile.parentFile.mkdirs()
-                FileOutputStream(newFile).use { fos -> zis.copyTo(fos) }
+        ZipFile(zipFilePath).use { zip ->
+
+            zip.entries().asSequence().forEach { entry ->
+
+                zip.getInputStream(entry).use { input ->
+
+
+                    val filePath = destDirectory + File.separator + entry.name
+
+                    if (!entry.isDirectory) {
+                        // if the entry is a file, extracts it
+                        extractFile(input, filePath)
+                    } else {
+                        // if the entry is a directory, make the directory
+                        val dir = File(filePath)
+                        dir.mkdir()
+                    }
+
+                }
+
             }
-            zis.closeEntry()
-            entry = zis.nextEntry
         }
     }
+
+    /**
+     * Extracts a zip entry (file entry)
+     * @param inputStream
+     * @param destFilePath
+     * @throws IOException
+     */
+    @Throws(IOException::class)
+    private fun extractFile(inputStream: InputStream, destFilePath: String) {
+        val bos = BufferedOutputStream(FileOutputStream(destFilePath))
+        val bytesIn = ByteArray(BUFFER_SIZE)
+        var read: Int
+        while (inputStream.read(bytesIn).also { read = it } != -1) {
+            bos.write(bytesIn, 0, read)
+        }
+        bos.close()
+    }
+
+    /**
+     * Size of the buffer to read/write data
+     */
+    private const val BUFFER_SIZE = 4096
+
 }
 
+
+/**
+Copyright 2020 Nitin Prakash
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+http://www.apache.org/licenses/LICENSE-2.0
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+ */

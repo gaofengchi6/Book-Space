@@ -4,7 +4,6 @@ import android.content.Context
 import java.io.File
 import com.example.myapplication.utility.FileRepository
 import java.io.IOException
-import com.example.myapplication.utility.unzip
 
 
 // to keep the download and storing of book(s)
@@ -35,9 +34,9 @@ class BookDownloadRepository(val context: Context) {
 
             // if book is a zip
             if (downloadBookZip.extension == "zip") {
-                unzip(
-                    zipFilePath = downloadBookZip.absolutePath,
-                    destDir = extractBookFolder.absolutePath
+                UnzipUtils.unzip(
+                    zipFilePath = downloadBookZip,
+                    destDirectory = extractBookFolder.absolutePath
                 )
             } else {
                 // For plain HTML or text file, just copy it to the folder

@@ -1,67 +1,73 @@
 package com.example.myapplication.utility
-import android.R
+
 import android.content.Context
+import com.example.myapplication.data.HtmlBookParser
+import com.example.myapplication.data.ParseResult
+import kotlinx.coroutines.runBlocking
 import java.io.File
-import com.example.myapplication.utility.FileRepository
-import java.io.IOException
 
-
-// to keep the download and storing of book(s)
 class BookDownloadRepository(val context: Context) {
 
-    val fileRepo = FileRepository(context);
+    private val fileRepo = FileRepository(context)
+    private val parser = HtmlBookParser()
 
-    fun downloadBook(url: String, nameOfBook: String): Boolean{
-        try {
-            //create visible folder
-            val downloadsDir = File(context.getExternalFilesDir(null), "Download")
-            if (!downloadsDir.exists()) {
-                downloadsDir.mkdirs()
-            }
+    fun downloadAndProcessBook(url: String, bookName: String): Boolean {
+        return try {
+            // Create folders
+            val booksDir = File(context.getExternalFilesDir(null), "Books")
+            if (!booksDir.exists()) booksDir.mkdirs()
 
-
-            // create folder and then a zip for that book
-            val downloadBookZip = fileRepo.createFile(nameOfBook, "$nameOfBook.zip")
-
-            // download book
-            val checkSuccess = fileRepo.downloadFile(url, downloadBookZip)
-
-            if (!checkSuccess){
-                return false
-            }
-
-            // extract the book in a folder for it
-            val extractBookFolder = File(downloadBookZip.parentFile, "extracted")
-
-            // create folder
+            val bookFolder = File(booksDir, bookName)
+            if (!bookFolder.exists()) bookFolder.mkdirs()
             // reference: https://stackoverflow.com/questions/58210776/kotlin-how-can-i-create-a-directory-mkdir-is-not-working
-            if (!extractBookFolder.exists())
-                extractBookFolder.mkdirs()
+            val extractedFolder = File(bookFolder, "extracted")
+            if (!extractedFolder.exists()) extractedFolder.mkdirs()
 
-            // if book is a zip
-            if (downloadBookZip.extension == "zip") {
-                UnzipUtils.unzip(
-                    zipFilePath = downloadBookZip,
-                    destDirectory = extractBookFolder.absolutePath
-                )
-                downloadBookZip.delete()
+            val chaptersFolder = File(bookFolder, "chapters")
+            if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
+
+            // Download the book zip
+            val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
+            val success = fileRepo.downloadFile(url, downloadFile)
+            if (!success) return false
+
+            // Unzip
+            if (downloadFile.extension == "zip") {
+                UnzipUtils.unzip(downloadFile, extractedFolder.absolutePath)
+                downloadFile.delete()
             } else {
-                // For plain HTML or text file, just copy it to the folder
-                downloadBookZip.moveTo(File(extractBookFolder, downloadBookZip.name))
+                downloadFile.moveTo(File(extractedFolder, downloadFile.name))
             }
 
-            return true;
+            // Parse and save chapters, add temp debug statements (to be removed after finishing)
+            var parsingSuccess = true
+            runBlocking {
+                parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
+                    when (result) {
+                        is ParseResult.Success -> {
+                            println("Parsed ${result.chapters.size} chapters for '${result.title}'")
+                        }
+                        is ParseResult.Progress -> {
+                            println("Progress: ${result.progress}")
+                        }
+                        is ParseResult.Failure -> {
+                            parsingSuccess = false
+                            println("Failed to parse: ${result.throwable.message}")
+                            result.throwable.printStackTrace()
+                        }
+                    }
+                }
+            }
 
+            parsingSuccess
         } catch (e: Exception) {
             e.printStackTrace()
-            return false;
+            false
         }
     }
 
-
-    // helper for copying file to a folder
-    // and then delete the one in current folder
-    fun File.moveTo(target: File): File {
+    // helper for moving file
+    private fun File.moveTo(target: File): File {
         val result = this.copyTo(target)
         this.delete()
         return result

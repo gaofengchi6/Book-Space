@@ -4,8 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "books")
-class Books {
+@Entity(tableName = "book")
+class Book {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "bookId")
     var bookId: Int = 0

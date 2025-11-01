@@ -44,6 +44,7 @@ class BookDownloadRepository(val context: Context) {
                     zipFilePath = downloadBookZip,
                     destDirectory = extractBookFolder.absolutePath
                 )
+                downloadBookZip.delete()
             } else {
                 // For plain HTML or text file, just copy it to the folder
                 downloadBookZip.moveTo(File(extractBookFolder, downloadBookZip.name))

@@ -107,7 +107,7 @@ class HtmlBookParser {
     }.flowOn(Dispatchers.IO)
 
     /**
-     * Improved chapter extraction that handles various HTML structures
+     * Chapter extraction that handles various HTML structures (with div && chapter class or with headers)
      */
     private fun extractChapters(doc: Document, bookTitle: String): List<Chapter> {
         val chapters = mutableListOf<Chapter>()
@@ -126,15 +126,11 @@ class HtmlBookParser {
             }
         } else {
             // Fallback to heading-based
-            val headings = doc.select("h1, h2, h3, h4, h5, h6, .chapter, [class*='chapter']")
-            if (headings.isNotEmpty()) {
-                for ((index, heading) in headings.withIndex()) {
-                    if (isLikelyChapterHeading(heading, bookTitle)) {
-                        val chapterContent = extractChapterContentFromHeading(heading)
-                        val title = extractChapterTitle(heading) ?: "Chapter ${index + 1}"
-                        chapters.add(Chapter(title, chapterContent))
-                    }
-                }
+            val headings = doc.select("h1, h2, h3, h4, h5, h6").filter { isLikelyChapterHeading(it, bookTitle) }
+            for ((index, heading) in headings.withIndex()) {
+                val chapterContent = extractChapterContentFromHeading(heading, index, headings)
+                val title = extractChapterTitle(heading) ?: "Chapter ${index + 1}"
+                chapters.add(Chapter(title, chapterContent))
             }
         }
 
@@ -154,15 +150,14 @@ class HtmlBookParser {
             ".chapter", // Specific chapter class
             "h2:contains(CHAPTER)", // Headings containing "CHAPTER"
             "h2:contains(Chapter)", // Headings containing "Chapter"
-            ".nobreak", // No-break class often used for chapter titles
+            ".nobreak", // No-break class often used for chapter titles from pg77165
             "div.chapter", // Chapter divs
-            "h2 br", // Headings with line breaks (like "CHAPTER I<br> THE AEROPLANE")
+            "h2 br", // Headings with line breaks (like "CHAPTER I<br> THE AEROPLANE pg46232")
         )
 
         selectors.forEach { selector ->
             candidates.addAll(doc.select(selector))
         }
-
         // Remove duplicates and filter unlikely candidates
         return candidates.distinct().filter { isLikelyChapterMarker(it) }
     }
@@ -191,7 +186,7 @@ class HtmlBookParser {
     }
 
     /**
-     * Check if a heading is likely a chapter title (not a subsection)
+     * Check if a heading is likely a chapter
      */
     private fun isLikelyChapterHeading(heading: Element, bookTitle: String): Boolean {
         val text = heading.text().trim()
@@ -222,9 +217,7 @@ class HtmlBookParser {
     /**
      * Extract chapter content starting from a chapter marker
      */
-    /**
-     * Extract chapter content starting from a chapter marker
-     */
+
     private fun extractChapterContentFromMarker(
         chapterStart: Element,
         index: Int,
@@ -234,39 +227,26 @@ class HtmlBookParser {
         val title = extractChapterTitle(chapterStart) ?: "Chapter ${index + 1}"
         sb.append("<h1>").append(escape(title)).append("</h1>\n")
 
-        // case 1: chapter is a wrapped in div
-        if (chapterStart.hasClass("chapter") || chapterStart.className().contains("chapter", ignoreCase = true)) {
-            // Get everything inside the div
-            val innerHtml = chapterStart.html().trim()
-            if (innerHtml.isNotBlank()) {
-                sb.append(innerHtml)
-                return sb.toString()
-            }
-        }
-
-        // case 2: standard heading marker like h1, h2
+        // Find the next chapter marker in document order
         val nextMarker = allMarkers.getOrNull(index + 1)
-        val elementsBetween = mutableListOf<Element>()
+        // collect all elements after this heading
+        val allElements = chapterStart.ownerDocument()?.body()?.select("*")
+        var collecting = false
 
-        var currentElement = chapterStart.nextElementSibling()
-        while (currentElement != null) {
-            // stop when we hit the next chapter marker
-            if (nextMarker != null && currentElement == nextMarker) break
-
-            // append if it's not another heading or chapter title
-            if (!isLikelyChapterMarker(currentElement)) {
-                elementsBetween.add(currentElement)
+        if (allElements != null) {
+            for (el in allElements) {
+                if (el == chapterStart) {
+                    collecting = true
+                    continue
+                }
+                if (el == nextMarker) break
+                if (collecting) {
+                    // Skip elements that are other chapter markers
+                    if (!isLikelyChapterMarker(el)) {
+                        sb.append(el.outerHtml()).append("\n")
+                    }
+                }
             }
-            currentElement = currentElement.nextElementSibling()
-        }
-
-        // Add collected HTML
-        elementsBetween.forEach { sb.append(it.outerHtml()).append("\n") }
-
-        // If no body content found, try fallback: include next few paragraphs
-        if (elementsBetween.isEmpty()) {
-            val fallbackParagraphs = chapterStart.parent()?.select("p")?.take(5)
-            fallbackParagraphs?.forEach { sb.append(it.outerHtml()).append("\n") }
         }
 
         return sb.toString()
@@ -276,32 +256,37 @@ class HtmlBookParser {
     /**
      * Extract chapter content from a heading
      */
-    private fun extractChapterContentFromHeading(heading: Element): String {
+    private fun extractChapterContentFromHeading(
+        heading: Element,
+        index: Int,
+        allMarkers: List<Element>
+    ): String {
         val sb = StringBuilder()
-        val title = extractChapterTitle(heading) ?: heading.text().trim()
+        val title = extractChapterTitle(heading) ?: "Chapter ${index + 1}"
         sb.append("<h1>").append(escape(title)).append("</h1>\n")
+        val nextMarker = allMarkers.getOrNull(index + 1)
+        val allElements = heading.ownerDocument()?.body()?.select("*")
+        var collecting = false
 
-        val headingLevel = heading.tagName().takeLast(1).toIntOrNull() ?: 2
-        var current = heading.nextElementSibling()
-        while (current != null) {
-            if (isHeadingElement(current)) {
-                val nextLevel = current.tagName().takeLast(1).toIntOrNull() ?: 2
-                if (nextLevel <= headingLevel) break
+        if (allElements != null) {
+            for (el in allElements) {
+                if (el == heading) {
+                    collecting = true
+                    continue
+                }
+                if (el == nextMarker) break
+                if (collecting) {
+                    // Skip other chapter markers
+                    if (!isLikelyChapterMarker(el)) {
+                        sb.append(el.outerHtml()).append("\n")
+                    }
+                }
             }
-            sb.append(current.outerHtml()).append("\n")
-            current = current.nextElementSibling()
         }
-
         return sb.toString()
     }
 
 
-    /**
-     * Check if element is a heading
-     */
-    private fun isHeadingElement(element: Element): Boolean {
-        return element.tagName().matches(Regex("h[1-6]", RegexOption.IGNORE_CASE))
-    }
 
     /**
      * Write HTML content to file with proper structure

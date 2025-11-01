@@ -222,64 +222,79 @@ class HtmlBookParser {
     /**
      * Extract chapter content starting from a chapter marker
      */
+    /**
+     * Extract chapter content starting from a chapter marker
+     */
     private fun extractChapterContentFromMarker(
         chapterStart: Element,
         index: Int,
         allMarkers: List<Element>
     ): String {
         val sb = StringBuilder()
-        // Add the chapter title
         val title = extractChapterTitle(chapterStart) ?: "Chapter ${index + 1}"
         sb.append("<h1>").append(escape(title)).append("</h1>\n")
 
-        // Find the next chapter marker
+        // case 1: chapter is a wrapped in div
+        if (chapterStart.hasClass("chapter") || chapterStart.className().contains("chapter", ignoreCase = true)) {
+            // Get everything inside the div
+            val innerHtml = chapterStart.html().trim()
+            if (innerHtml.isNotBlank()) {
+                sb.append(innerHtml)
+                return sb.toString()
+            }
+        }
+
+        // case 2: standard heading marker like h1, h2
         val nextMarker = allMarkers.getOrNull(index + 1)
+        val elementsBetween = mutableListOf<Element>()
 
         var currentElement = chapterStart.nextElementSibling()
         while (currentElement != null) {
-            if (nextMarker != null && currentElement == nextMarker) {
-                break
-            }
+            // stop when we hit the next chapter marker
+            if (nextMarker != null && currentElement == nextMarker) break
 
-            // Include the element if it's not another chapter marker
+            // append if it's not another heading or chapter title
             if (!isLikelyChapterMarker(currentElement)) {
-                sb.append(currentElement.outerHtml())
+                elementsBetween.add(currentElement)
             }
-
             currentElement = currentElement.nextElementSibling()
+        }
+
+        // Add collected HTML
+        elementsBetween.forEach { sb.append(it.outerHtml()).append("\n") }
+
+        // If no body content found, try fallback: include next few paragraphs
+        if (elementsBetween.isEmpty()) {
+            val fallbackParagraphs = chapterStart.parent()?.select("p")?.take(5)
+            fallbackParagraphs?.forEach { sb.append(it.outerHtml()).append("\n") }
         }
 
         return sb.toString()
     }
 
+
     /**
-     * Extract chapter content from a heading (fallback method)
+     * Extract chapter content from a heading
      */
     private fun extractChapterContentFromHeading(heading: Element): String {
         val sb = StringBuilder()
-
-        // Add the heading itself (convert to h1 for consistency)
         val title = extractChapterTitle(heading) ?: heading.text().trim()
         sb.append("<h1>").append(escape(title)).append("</h1>\n")
 
-        // Collect content until next heading of same or higher level
         val headingLevel = heading.tagName().takeLast(1).toIntOrNull() ?: 2
-        var currentElement = heading.nextElementSibling()
-
-        while (currentElement != null) {
-            if (isHeadingElement(currentElement)) {
-                val currentLevel = currentElement.tagName().takeLast(1).toIntOrNull() ?: 2
-                if (currentLevel <= headingLevel) {
-                    break // Stop at next heading of same or higher level
-                }
+        var current = heading.nextElementSibling()
+        while (current != null) {
+            if (isHeadingElement(current)) {
+                val nextLevel = current.tagName().takeLast(1).toIntOrNull() ?: 2
+                if (nextLevel <= headingLevel) break
             }
-
-            sb.append(currentElement.outerHtml())
-            currentElement = currentElement.nextElementSibling()
+            sb.append(current.outerHtml()).append("\n")
+            current = current.nextElementSibling()
         }
 
         return sb.toString()
     }
+
 
     /**
      * Check if element is a heading

@@ -93,6 +93,9 @@ class BookViewModel() : ViewModel() {
         books += book
     }
 
+    // have a status message to handle error
+    var statusForDownload by mutableStateOf("")
+
     // download book
     fun downloadBook(url: String, name: String) {
         // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
@@ -103,6 +106,7 @@ class BookViewModel() : ViewModel() {
 
             if (checkSuccess) {
                 //create book, parameters are tempo
+                //extract image later
                 val newBook = Book(
                     id = name,
                     title = name,
@@ -115,14 +119,14 @@ class BookViewModel() : ViewModel() {
                 )
                 // add to library
                 addBook(newBook)
-            }else{
-                throw IllegalArgumentException("Could not add book")
+                statusForDownload = "Download complete!"
+            }else {
+                statusForDownload = "Download failed!"
+//                throw IllegalArgumentException("Could not add book")
             }
 
-
-
         } catch (e: Exception) {
-            // failure message or something
+            statusForDownload = "Download failed!"
         }
     }
 

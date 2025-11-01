@@ -59,18 +59,19 @@ fun DownloadScreen(
             onInputChange = { inputText = it },
             onDownloadClick = {
                 try {
-
                     bookViewModel.initBookRepository(context)
 
                     //name of boom
                     val bookName = inputText
                         .substringAfterLast("/")
                         .substringBeforeLast(".")
+
                     bookViewModel.downloadBook(inputText, bookName)
                 } catch (e: Exception) {
                     // something for smooth handling
                 }
             },
+            statusMessage = bookViewModel.statusForDownload,
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -82,7 +83,8 @@ fun DownloadContent(
     inputText: String,
     onInputChange: (String) -> Unit,
     onDownloadClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    statusMessage: String = ""
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -103,6 +105,16 @@ fun DownloadContent(
         )
 
         DownloadButton(onClick = onDownloadClick)
+
+        // status message
+        if (statusMessage.isNotEmpty()) {
+            Text(
+                text = statusMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = dimensionResource(R.dimen.small))
+            )
+        }
     }
 }
 

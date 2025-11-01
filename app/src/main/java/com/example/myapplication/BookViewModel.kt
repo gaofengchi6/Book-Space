@@ -9,7 +9,11 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
-
+import com.example.myapplication.utility.BookDownloadRepository
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class BookViewModel() : ViewModel() {
     var books by mutableStateOf<List<Book>>(emptyList())
@@ -18,6 +22,9 @@ class BookViewModel() : ViewModel() {
 
     // Stores the date since the book was last accessed
     // var lastAccessed by mutableStateOf("")
+
+    // create an instance of bookdownloadrepository
+    lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
         loadMockBooks()
@@ -89,40 +96,40 @@ class BookViewModel() : ViewModel() {
         books += book
     }
 
-    // download book
-    fun downloadBook(context: Context, url: String) {
-        // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
-        // https://developer.android.com/reference/android/app/DownloadManager
-        //
-        try {
-            var link = url.toUri()
-            val request = DownloadManager.Request(link)
-            // once we decided where to store book, uncomment below
-            //    .setDestinationInExternalFilesDir( context, String dirType, String subPath)
+    // have a status message to handle error
+    var statusForDownload by mutableStateOf("")
 
-            val downloadManager =
-                context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    // download book in an async way
+    fun downloadBook(url: String, name: String) {
+        viewModelScope.launch {
+            try {
+                val checkSuccess = withContext(Dispatchers.IO) {
+                    bookDownloadRepo.downloadBook(url, name)
+                }
+                if (checkSuccess) {
+                    //create book, parameters are tempo
+                    //extract image later
+                    val newBook = Book(
+                        id = name,
+                        title = name,
+                        author = "placeholder",
+                        coverImageUrl = "placeholder",
+                        lastAccessed = "placeholder",
+                        chapters = emptyList(),
+                        totalPages = 0,
+                        currentPage = 0
+                    )
+                    // add to library
+                    addBook(newBook)
+                    statusForDownload = "Download complete!"
+                } else {
+                    statusForDownload = "Download failed!"
+                }
 
-            // download
-            val downloadResult = downloadManager.enqueue(request)
-
-            //create book, parameters are tempo
-            val newBook = Book(
-                id = downloadResult.toString(),
-                title = "placeholder",
-                author = "placeholder",
-                coverImageUrl = "placeholder",
-                lastAccessed = "placeholder",
-                chapters = emptyList(),
-                totalPages = 0,
-                currentPage = 0
-            )
-
-            // add to library
-            addBook(newBook)
-
-        } catch (e: Exception) {
-            // failure message or something
+            } catch (e: Exception) {
+                statusForDownload = "Download failed!"
+                e.printStackTrace()
+            }
         }
     }
 
@@ -134,6 +141,16 @@ class BookViewModel() : ViewModel() {
             chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
         }
     }
+
+    // initialized the repo for downloading book
+    fun initBookRepository(context: Context) {
+        if (!::bookDownloadRepo.isInitialized) {
+            bookDownloadRepo = BookDownloadRepository(context)
+        }
+    }
+
+
+
 
 }
 

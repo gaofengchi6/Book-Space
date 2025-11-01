@@ -54,43 +54,91 @@ fun DownloadScreen(
             AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
         }
     ) { innerPadding ->
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .padding(innerPadding)
-                .padding(dimensionResource(R.dimen.small))
-                .fillMaxHeight()
-        ) {
-            Text(
-                text = stringResource(R.string.download_book),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            TextField(
-                value = inputText,
-                onValueChange = { inputText = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(dimensionResource(R.dimen.small))
-                    .testTag("downloadTextField")
-            )
-            Button(
-                onClick = {
-                    try {
-                        bookViewModel.downloadBook(context, inputText)
-                    } catch (e: Exception) {
-                        // something for smooth handling
-                    }
-                },
-                modifier = Modifier
-                    .padding(dimensionResource(R.dimen.small))
-                    .fillMaxWidth()
-                    .testTag("downloadButton")
-            ){
-                Text(text = stringResource(R.string.download_button))
-            }
-        }
+        DownloadContent(
+            inputText = inputText,
+            onInputChange = { inputText = it },
+            onDownloadClick = {
+                try {
+                    bookViewModel.initBookRepository(context)
+
+                    //name of boom
+                    val bookName = inputText
+                        .substringAfterLast("/")
+                        .substringBeforeLast(".")
+
+                    bookViewModel.downloadBook(inputText, bookName)
+                } catch (e: Exception) {
+                    // something for smooth handling
+                }
+            },
+            statusMessage = bookViewModel.statusForDownload,
+            modifier = Modifier.padding(innerPadding)
+        )
     }
 
+}
+
+@Composable
+fun DownloadContent(
+    inputText: String,
+    onInputChange: (String) -> Unit,
+    onDownloadClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    statusMessage: String = ""
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .padding(dimensionResource(R.dimen.small))
+            .fillMaxHeight()
+    ) {
+        Text(
+            text = stringResource(R.string.download_book),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        DownloadInputField(
+            value = inputText,
+            onValueChange = onInputChange
+        )
+
+        DownloadButton(onClick = onDownloadClick)
+
+        // status message
+        if (statusMessage.isNotEmpty()) {
+            Text(
+                text = statusMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = dimensionResource(R.dimen.small))
+            )
+        }
+    }
+}
+
+@Composable
+fun DownloadInputField(value: String, onValueChange: (String) -> Unit) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(dimensionResource(R.dimen.small))
+            .testTag("downloadTextField")
+    )
+}
+
+@Composable
+fun DownloadButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.small))
+            .fillMaxWidth()
+            .testTag("downloadButton")
+    ) {
+        Text(text = stringResource(R.string.download_button))
+    }
 }

@@ -1,22 +1,36 @@
 package com.example.myapplication
 
-import android.app.DownloadManager
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapplication.data.BookRepository
+import com.example.myapplication.data.ChapterRepository
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
 import com.example.myapplication.utility.BookDownloadRepository
-import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
-class BookViewModel() : ViewModel() {
-    var books by mutableStateOf<List<Book>>(emptyList())
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val bookRepository: BookRepository,
+    private val chapterRepository: ChapterRepository
+) : ViewModel() {
+
+    private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
+    val allProducts: StateFlow<List<Book>> = _allBooks.asStateFlow()
+
+//    var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
 
@@ -27,59 +41,11 @@ class BookViewModel() : ViewModel() {
     lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
-        loadMockBooks()
-    }
-
-    fun loadMockBooks() {
-        val sampleChapters = listOf(
-            Chapter("1", "Chapter 1: The Beginning", "This is the first sample chapter.", 1),
-            Chapter("2", "Chapter 2: The Journey", "This is the second sample chapter.", 2),
-            Chapter("3", "Chapter 3: The End", "This is the last sample chapter.", 3)
-        )
-        books = listOf(
-            Book(
-                id = "1",
-                title = "Book 1",
-                author = "Author 1",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-16",
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-            Book(
-                id = "2",
-                title = "Book 2",
-                author = "Author 2",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-16",
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-            Book(
-                id = "3",
-                title = "Book 3",
-                author = "Author 3",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-16",
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-        )
-
-        currentBook = Book(
-            id = "2",
-            title = "Book 2",
-            author = "Author 2",
-            coverImageUrl = "url",
-            lastAccessed = "2025-10-16",
-            chapters = sampleChapters,
-            totalPages = 120,
-            currentPage = 1
-        )
-
+        viewModelScope.launch {
+            bookRepository.allBooks.collect{
+                books -> _allBooks.value = books
+            }
+        }
     }
 
     fun selectBook(book: Book) {
@@ -93,7 +59,11 @@ class BookViewModel() : ViewModel() {
 
     // add book
     fun addBook(book: Book) {
-        books += book
+        viewModelScope.launch {
+            bookRepository.insertBook(book){
+                    books -> _allBooks.value = books
+            }
+        }
     }
 
     // have a status message to handle error
@@ -116,8 +86,6 @@ class BookViewModel() : ViewModel() {
                         coverImageUrl = "placeholder",
                         lastAccessed = "placeholder",
                         chapters = emptyList(),
-                        totalPages = 0,
-                        currentPage = 0
                     )
                     // add to library
                     addBook(newBook)

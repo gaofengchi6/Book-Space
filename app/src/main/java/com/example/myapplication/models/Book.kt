@@ -18,8 +18,6 @@ data class Book(
     val coverImageUrl: String,
     var lastAccessed: String,
     val chapters: List<Chapter> = emptyList(),
-    val totalPages: Int = 0,
-    val currentPage: Int = 0
 )
 /***
  * Represents a chapter in the book
@@ -35,5 +33,5 @@ data class Chapter(
     val id: String,
     val title: String,
     val content: String,
-    val pageNumber: Int = 0
+    val position: Int = 0
 )

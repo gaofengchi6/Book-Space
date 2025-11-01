@@ -74,32 +74,29 @@ class BookViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val checkSuccess = withContext(Dispatchers.IO) {
-                    bookDownloadRepo.downloadBook(url, name)
+                    bookDownloadRepo.downloadAndProcessBook(url, name)
                 }
                 if (checkSuccess) {
-                    //create book, parameters are tempo
-                    //extract image later
                     val newBook = Book(
                         id = name,
                         title = name,
-                        author = "placeholder",
+                        author = "Author",
                         coverImageUrl = "placeholder",
-                        lastAccessed = "placeholder",
+                        lastAccessed = System.currentTimeMillis().toString(),
                         chapters = emptyList(),
                     )
-                    // add to library
                     addBook(newBook)
-                    statusForDownload = "Download complete!"
+                    statusForDownload = "Download and parsing complete!"
                 } else {
-                    statusForDownload = "Download failed!"
+                    statusForDownload = "Download or parsing failed."
                 }
-
             } catch (e: Exception) {
-                statusForDownload = "Download failed!"
                 e.printStackTrace()
+                statusForDownload = "An error occurred while downloading '$name'."
             }
         }
     }
+
 
     // search word inside book
     fun searchWordBook(book: Book?, query: String): List<Chapter> {

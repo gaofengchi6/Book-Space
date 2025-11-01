@@ -16,6 +16,6 @@ interface ChapterDao {
     @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
     fun findChapter(chapterId: Int)
 
-    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
-    fun deleteChapter(chapterId: Int)
+//    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
+//    fun deleteChapter(chapterId: Int)
 }

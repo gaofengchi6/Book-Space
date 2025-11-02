@@ -9,8 +9,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.BookRepository
 import com.example.myapplication.data.ChapterRepository
-import com.example.myapplication.models.Book
-import com.example.myapplication.models.Chapter
+//import com.example.myapplication.models.Book
+//import com.example.myapplication.models.Chapter
 import com.example.myapplication.utility.BookDownloadRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.example.myapplication.data.Book
+import com.example.myapplication.data.Chapter
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
@@ -58,13 +60,13 @@ class BookViewModel @Inject constructor(
 
 
     // add book
-    fun addBook(book: Book) {
-        viewModelScope.launch {
-            bookRepository.insertBook(book){
-                    books -> _allBooks.value = books
-            }
-        }
-    }
+//    fun addBook(book: Book) {
+//        viewModelScope.launch {
+//            bookRepository.insertBook(book){
+//                    books -> _allBooks.value = books
+//            }
+//        }
+//    }
 
     // have a status message to handle error
     var statusForDownload by mutableStateOf("")
@@ -77,15 +79,15 @@ class BookViewModel @Inject constructor(
                     bookDownloadRepo.downloadAndProcessBook(url, name)
                 }
                 if (checkSuccess) {
-                    val newBook = Book(
-                        id = name,
-                        title = name,
-                        author = "Author",
-                        coverImageUrl = "placeholder",
-                        lastAccessed = System.currentTimeMillis().toString(),
-                        chapters = emptyList(),
-                    )
-                    addBook(newBook)
+//                    val newBook = Book(
+//                        id = name,
+//                        title = name,
+//                        author = "Author",
+//                        coverImageUrl = "placeholder",
+//                        lastAccessed = System.currentTimeMillis().toString(),
+//                        chapters = emptyList(),
+//                    )
+//                    addBook(newBook)
                     statusForDownload = "Download and parsing complete!"
                 } else {
                     statusForDownload = "Download or parsing failed."
@@ -99,13 +101,13 @@ class BookViewModel @Inject constructor(
 
 
     // search word inside book
-    fun searchWordBook(book: Book?, query: String): List<Chapter> {
-        if (book == null || query.isBlank()) return emptyList()
-
-        return book.chapters.filter { chapter ->
-            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
-        }
-    }
+//    fun searchWordBook(book: Book?, query: String): List<Chapter> {
+//        if (book == null || query.isBlank()) return emptyList()
+//
+//        return book.chapters.filter { chapter ->
+//            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
+//        }
+//    }
 
     // initialized the repo for downloading book
     fun initBookRepository(context: Context) {

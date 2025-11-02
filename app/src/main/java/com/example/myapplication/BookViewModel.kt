@@ -1,11 +1,10 @@
 package com.example.myapplication
 
-import android.app.DownloadManager
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.models.Book
 import com.example.myapplication.models.Chapter
@@ -96,38 +95,44 @@ class BookViewModel() : ViewModel() {
         books += book
     }
 
+    // Parsing progress indicators
+    var parsingProgress by mutableStateOf("")
+    var parsingPercentage by mutableIntStateOf(0)
+    var isParsing by mutableStateOf(false)
+
     // have a status message to handle error
     var statusForDownload by mutableStateOf("")
 
     // download book in an async way
-    fun downloadBook(url: String, name: String) {
+    fun downloadBook(url: String, bookName: String) {
         viewModelScope.launch {
             try {
-                val checkSuccess = withContext(Dispatchers.IO) {
-                    bookDownloadRepo.downloadAndProcessBook(url, name)
+                statusForDownload = "Starting download..."  // To be added to string resources
+                isParsing = true
+                parsingProgress = "Initializing..."
+                parsingPercentage = 0
+
+
+                val success = withContext(Dispatchers.IO) {
+                    bookDownloadRepo.downloadAndProcessBook(url, bookName)
                 }
-                if (checkSuccess) {
-                    val newBook = Book(
-                        id = name,
-                        title = name,
-                        author = "Author",
-                        coverImageUrl = "placeholder",
-                        lastAccessed = System.currentTimeMillis().toString(),
-                        chapters = emptyList(),
-                        totalPages = 0,
-                        currentPage = 0
-                    )
-                    addBook(newBook)
-                    statusForDownload = "Download and parsing complete!"
+
+                statusForDownload = if (success) {
+                    "Book downloaded and processed successfully!"
                 } else {
-                    statusForDownload = "Download or parsing failed."
+                    "Failed to download and process book"
                 }
+
             } catch (e: Exception) {
-                e.printStackTrace()
-                statusForDownload = "An error occurred while downloading '$name'."
+                statusForDownload = "Error: ${e.message}"
+            } finally {
+                isParsing = false
+                parsingProgress = ""
+                parsingPercentage = 0
             }
         }
     }
+
 
 
     // search word inside book
@@ -143,7 +148,21 @@ class BookViewModel() : ViewModel() {
     fun initBookRepository(context: Context) {
         if (!::bookDownloadRepo.isInitialized) {
             bookDownloadRepo = BookDownloadRepository(context)
+            bookDownloadRepo.setProgressCallback { message, percent ->
+                updateParsingProgress(message, percent)
+            }
         }
+    }
+    fun updateParsingProgress(message: String, percent: Int = 0) {
+        parsingProgress = message
+        parsingPercentage = percent
+    }
+
+    fun clearStatus() {
+        statusForDownload = ""
+        parsingProgress = ""
+        parsingPercentage = 0
+        isParsing = false
     }
 
 

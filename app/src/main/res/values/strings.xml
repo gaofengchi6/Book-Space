@@ -7,6 +7,16 @@
     <string name="no_chapter_selected">No chapter selected</string>
     <string name="search_word">Search for word(s) in book</string>
 
+<!--    status message-->
+    <string name="download_in_progress">Downloading book in progress…</string>
+    <string name="download_failed">Download failed.</string>
+    <string name="unzipping_in_progress">Unzipping files in progress…</string>
+    <string name="parsing_in_progress">Parsing book in progress…</string>
+    <string name="parsing_failed">Failed to parse book.</string>
+    <string name="book_creation_finished">Book creation finished!</string>
+    <string name="book_creation_failed">Book creation failed.</string>
+    <string name="unexpected_error">An unexpected error occurred.</string>
+
 <!--    hold on to the url of books-->
     <string-array name="book_urls">
 

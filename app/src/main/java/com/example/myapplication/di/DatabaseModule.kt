@@ -9,6 +9,7 @@ import com.example.myapplication.data.Chapter
 import com.example.myapplication.data.ChapterDao
 import com.example.myapplication.data.ChapterRoomDatabase
 import com.example.myapplication.data.ChapterRepository
+import com.example.myapplication.data.AppRoomDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,25 +22,18 @@ import javax.inject.Singleton
 object DatabaseModule {
     @Provides
     @Singleton
-    fun provideBookRoomDatabase(@ApplicationContext context: Context):
-            BookRoomDatabase{
-        return BookRoomDatabase.getInstance(context)
+    fun provideAppDatabase(@ApplicationContext context: Context):
+            AppRoomDatabase{
+        return AppRoomDatabase.getInstance(context)
     }
 
     @Provides
-    fun provideBookDao(database: BookRoomDatabase): BookDao{
+    fun provideBookDao(database: AppRoomDatabase): BookDao{
         return database.bookDao()
     }
 
     @Provides
-    @Singleton
-    fun provideChapterRoomDatabase(@ApplicationContext context: Context):
-            ChapterRoomDatabase{
-        return ChapterRoomDatabase.getInstance(context)
-    }
-
-    @Provides
-    fun provideChapterDao(database: ChapterRoomDatabase): ChapterDao{
+    fun provideChapterDao(database: AppRoomDatabase): ChapterDao{
         return database.chapterDao()
     }
 }

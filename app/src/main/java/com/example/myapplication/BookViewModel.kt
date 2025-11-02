@@ -37,7 +37,7 @@ class BookViewModel @Inject constructor(
     var currentChapter by mutableStateOf<Chapter?>(null)
 
     // Stores the date since the book was last accessed
-    // var lastAccessed by mutableStateOf("")
+     var lastAccessed by mutableStateOf("")
 
     // create an instance of bookdownloadrepository
     lateinit var bookDownloadRepo: BookDownloadRepository
@@ -71,22 +71,24 @@ class BookViewModel @Inject constructor(
 
     // download book in an async way
     fun downloadBook(url: String, name: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
-                val checkSuccess = withContext(Dispatchers.IO) {
-                    bookDownloadRepo.downloadAndProcessBook(url, name)
+                val checkSuccess = bookDownloadRepo.downloadAndProcessBook(url, name){
+                    parsedBook -> addBook(parsedBook)
                 }
-                if (checkSuccess) {
-                    bookDownloadRepo.downloadAndProcessBook(url, name) {
-                        parsedBook -> addBook(parsedBook)
+                withContext(Dispatchers.Main){
+                    statusForDownload = if(checkSuccess) {
+                        "Download and parsing complete!"
                     }
-                    statusForDownload = "Download and parsing complete!"
-                } else {
-                    statusForDownload = "Download or parsing failed."
+                    else{
+                        "Download or parsing failed."
+                    }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                statusForDownload = "An error occurred while downloading '$name'."
+                withContext(Dispatchers.Main){
+                    statusForDownload = "An error occurred while downloading '$name'."
+                }
             }
         }
     }

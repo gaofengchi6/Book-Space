@@ -6,6 +6,7 @@ import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.time.LocalDate
 
 class BookDownloadRepository(val context: Context) {
 
@@ -50,7 +51,7 @@ class BookDownloadRepository(val context: Context) {
                                 title = result.title,
                                 authorName = result.author ?: "Unknown",
                                 bookCover = "Empty String",
-                                lastAccessed = "2025-11-01"
+                                lastAccessed = LocalDate.now().toString()
                             )
                             onParsed?.invoke(parsedBook)
                             println("Parsed ${result.chapters.size} chapters for '${result.title}'")

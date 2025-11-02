@@ -103,28 +103,33 @@ class BookViewModel() : ViewModel() {
     fun downloadBook(url: String, name: String) {
         viewModelScope.launch {
             try {
-                val checkSuccess = withContext(Dispatchers.IO) {
+
+                withContext(Dispatchers.IO) {
                     bookDownloadRepo.downloadAndProcessBook(url, name)
+                }.collect { statusMessage ->
+                    // get message status from BookDownloadRepository
+                    withContext(Dispatchers.Main) {
+                        statusForDownload = statusMessage
+                    }
                 }
-                if (checkSuccess) {
-                    val newBook = Book(
-                        id = name,
-                        title = name,
-                        author = "Author",
-                        coverImageUrl = "placeholder",
-                        lastAccessed = System.currentTimeMillis().toString(),
-                        chapters = emptyList(),
-                        totalPages = 0,
-                        currentPage = 0
-                    )
-                    addBook(newBook)
-                    statusForDownload = "Download and parsing complete!"
-                } else {
-                    statusForDownload = "Download or parsing failed."
-                }
+
+                // remove add book to bookshelf temporary
+//                    val newBook = Book(
+//                        id = name,
+//                        title = name,
+//                        author = "Author",
+//                        coverImageUrl = "placeholder",
+//                        lastAccessed = System.currentTimeMillis().toString(),
+//                        chapters = emptyList(),
+//                        totalPages = 0,
+//                        currentPage = 0
+//                    )
+//                addBook(newBook)
+
+
             } catch (e: Exception) {
                 e.printStackTrace()
-                statusForDownload = "An error occurred while downloading '$name'."
+                statusForDownload = "An error occurred while downloading the book."
             }
         }
     }

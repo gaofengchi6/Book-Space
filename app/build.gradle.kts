@@ -69,7 +69,7 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kaptAndroidTest(libs.hilt.compiler)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-
+    implementation("org.jsoup:jsoup:1.16.1")
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation("com.google.dagger:hilt-android-testing:2.47")

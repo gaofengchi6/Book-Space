@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BookDao {
     @Insert
-    suspend fun insertBook(book: Book)
+    suspend fun insertBook(book: Book): Long
 
     @Query("SELECT * FROM book WHERE title = :title")
     fun findBook(title: String): Flow<List<Book>>

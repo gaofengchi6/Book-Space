@@ -33,6 +33,9 @@ class BookViewModel @Inject constructor(
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
     val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
 
+    private val _allChaptersForBook = MutableStateFlow<List<Chapter>>(emptyList())
+    val allChaptersForBook: StateFlow<List<Chapter>> = _allChaptersForBook.asStateFlow()
+
 //    var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
@@ -51,8 +54,17 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    fun loadChapters(bookId: Int){
+        viewModelScope.launch {
+            chapterRepository.allChaptersForBook(bookId).collect{
+                    chapters -> _allChaptersForBook.value = chapters
+            }
+        }
+    }
+
     fun selectBook(book: Book) {
         currentBook = book
+        loadChapters(book.bookId)
     }
 
     fun selectChapter(chapter: Chapter) {
@@ -60,10 +72,17 @@ class BookViewModel @Inject constructor(
     }
 
 
-    // add book
+    // ADD DOWNLOADED BOOK
     fun addBook(book: Book) {
         viewModelScope.launch {
             bookRepository.insertBook(book)
+        }
+    }
+
+    // ADD CHAPTER OF DOWNLOADED BOOK
+    fun addChapter(chapter: Chapter){
+        viewModelScope.launch {
+            chapterRepository.insertChapter(chapter)
         }
     }
 
@@ -86,9 +105,12 @@ class BookViewModel @Inject constructor(
 
 
                 val success = withContext(Dispatchers.IO){
-                    bookDownloadRepo.downloadAndProcessBook(url, bookName){
-                            parsedBook -> addBook(parsedBook)
-                    }
+                    bookDownloadRepo.downloadAndProcessBook(
+                        url,
+                        bookName,
+                        onParsed = {parsedBook -> addBook(parsedBook)},
+                        onParsedChapter = {parsedChapterBook -> addChapter(parsedChapterBook)}
+                    )
                 }
 
                 statusForDownload = if (success) {

@@ -2,6 +2,7 @@ package com.example.myapplication.utility
 
 import android.content.Context
 import com.example.myapplication.data.Book
+import com.example.myapplication.data.Chapter
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
 import com.example.myapplication.data.ParseProgress
@@ -21,7 +22,11 @@ class BookDownloadRepository(val context: Context) {
         this.progressCallback = callback
     }
 
-    suspend fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean = withContext(Dispatchers.IO)  {
+    suspend fun downloadAndProcessBook(
+        url: String,
+        bookName: String,
+        onParsed: ((Book) -> Unit)? = null,
+        onParsedChapter: ((Chapter) -> Unit)? = null): Boolean = withContext(Dispatchers.IO)  {
          try {
             // Create folders
             val booksDir = File(context.getExternalFilesDir(null), "Books")
@@ -66,6 +71,20 @@ class BookDownloadRepository(val context: Context) {
                                 lastAccessed = LocalDate.now().toString()
                             )
                             onParsed?.invoke(parsedBook)
+
+                            val parsedChapterBook = result.chapters.mapIndexed{ index, value ->
+                                val chapterHTML = value.readText()
+                                Chapter(
+                                    bookId = parsedBook.bookId,
+                                    chapterName = "Chapter ${index + 1}",
+                                    chapterContent = chapterHTML,
+                                    lastAccessedLocation = 0
+                                )
+                            }
+                            parsedChapterBook.forEach(){
+                                chapter -> onParsedChapter?.invoke(chapter)
+                            }
+
                             println("Parsed ${result.chapters.size} chapters for '${result.title}'")
                         }
                         is ParseResult.Progress -> {

@@ -12,7 +12,7 @@ class BookDownloadRepository(val context: Context) {
     private val fileRepo = FileRepository(context)
     private val parser = HtmlBookParser()
     private var progressCallback: ((String, Int) -> Unit)? = null
-    
+
     fun setProgressCallback(callback: (String, Int) -> Unit) {
         this.progressCallback = callback
     }

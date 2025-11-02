@@ -18,6 +18,16 @@
     <string name="msg_parsing_progress">Parsing… %1$d%%</string>
 
 
+<!--    parsing msg from htmlbookparser.ktl-->
+    <string name="msg_starting_parsing">Starting parsing…</string>
+    <string name="msg_parsing_main_file">Parsing main file: %1$s</string>
+    <string name="msg_found_book">Found book: %1$s by %2$s</string>
+    <string name="msg_found_chapters">Found %1$d chapters</string>
+    <string name="msg_creating_single_chapter">Creating single chapter…</string>
+    <string name="msg_processing_chapter">Processing chapter %1$d/%2$d: %3$s…</string>
+
+
+
     <!--    hold on to the url of books-->
     <string-array name="book_urls">
 

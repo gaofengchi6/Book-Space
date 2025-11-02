@@ -1,5 +1,7 @@
 package com.example.myapplication.data
 
+import android.content.Context
+import com.example.myapplication.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -23,7 +25,7 @@ sealed class ParseResult {
     data class Failure(val throwable: Throwable) : ParseResult()
 }
 
-class HtmlBookParser {
+class HtmlBookParser(private val context: Context) {
 
     /**
      * Parse all HTML files under extractedFolder and extract chapters to new html files
@@ -32,7 +34,7 @@ class HtmlBookParser {
         extractedFolder: File,
         chaptersDir: File
     ): Flow<ParseResult> = flow {
-        emit(ParseResult.Progress(ParseProgress.Message("Starting parsing...")))
+        emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_starting_parsing))))
 
         try {
             // Find HTML files
@@ -49,7 +51,7 @@ class HtmlBookParser {
                 it.nameWithoutExtension.equals("index", true)
             } ?: htmlFiles.first()
 
-            emit(ParseResult.Progress(ParseProgress.Message("Parsing main file: ${main.name}")))
+            emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_parsing_main_file, main.name))))
 
             val doc: Document = Jsoup.parse(main, "UTF-8")
 
@@ -64,16 +66,16 @@ class HtmlBookParser {
             val author = doc.select("meta[name=author]").firstOrNull()?.attr("content")
                 ?: doc.selectFirst("p:matchesOwn((?i)author)")?.text()
 
-            emit(ParseResult.Progress(ParseProgress.Message("Found book: $title by ${author ?: "Unknown"}")))
+            emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_found_book, title, author ?: "Unknown"))))
 
             // Prepare chapters directory
             if (!chaptersDir.exists()) chaptersDir.mkdirs()
             val chapters = extractChapters(doc, title)
-            emit(ParseResult.Progress(ParseProgress.Message("Found ${chapters.size} chapters")))
+            emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_found_chapters, chapters.size))))
 
             if (chapters.isEmpty()) {
                 // Single chapter for entire content
-                emit(ParseResult.Progress(ParseProgress.Message("Creating single chapter...")))
+                emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_creating_single_chapter))))
                 val bodyHtml = doc.body().html()
                 val file = File(chaptersDir, "chapter_1.html")
                 writeHtmlFile(file, "<h1>${escape(title)}</h1>\n$bodyHtml")
@@ -88,7 +90,7 @@ class HtmlBookParser {
 
             val chaptersFiles = mutableListOf<File>()
             for ((index, chapter) in chapters.withIndex()) {
-                emit(ParseResult.Progress(ParseProgress.Message("Processing chapter ${index + 1}/${chapters.size}: ${chapter.title.take(50)}...")))
+                emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_processing_chapter, index + 1, chapters.size, chapter.title.take(50)))))
 
                 val chapterFile = File(chaptersDir, "chapter_${index + 1}.html")
                 writeHtmlFile(chapterFile, chapter.content)
@@ -333,6 +335,11 @@ class HtmlBookParser {
     private fun cleanTitle(extractedText: String): String {
         var title = extractedText
 
+        // to keep it short, remove the "The project gutenberg ebook of" from book title
+        title = title.replace(Regex("""^The Project Gutenberg.*?eBook of\s+""", RegexOption.IGNORE_CASE), "")
+        title = title.replace(Regex("""^Project Gutenberg.*?eBook of\s+""", RegexOption.IGNORE_CASE), "")
+        title = title.replace(Regex("""^The Project Gutenberg's eBook of\s+""", RegexOption.IGNORE_CASE), "")
+
         // NOTE: For most of the books so far, the author credit ends with a period and
         //       then the snippet start. Feel free to change it if goes against certain book
         // EX:  Progress: Found book: The Project Gutenberg eBook of A Christmas Carol, by Charles Dickens. by Much they saw, and far they went, and many homes
@@ -341,6 +348,13 @@ class HtmlBookParser {
         // remove description snippet from text
         if (removeAfterPeriodAuthor.containsMatchIn(title)) {
             title = title.substringBefore(removeAfterPeriodAuthor.find(title)!!.value)
+        }else{
+            // a variant of the remove that happens if instead there was no period to separate the snippet
+            // EX: Progress: Found book: Jo's Boys, by Louisa M. Alcott by 'There ought to be a law to protect unfortunate authors,' said Mrs Jo
+            val removeAfterAuthorBy = title.split(Regex("""\s+by\s+""", RegexOption.IGNORE_CASE))
+            if (removeAfterAuthorBy.size > 2) {
+                title = "${removeAfterAuthorBy[0]} by ${removeAfterAuthorBy[1]}"
+            }
         }
 
         return title.trim()

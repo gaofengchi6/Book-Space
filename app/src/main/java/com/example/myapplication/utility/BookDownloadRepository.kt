@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
+import com.example.myapplication.data.ParseProgress
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.time.LocalDate
@@ -12,6 +13,11 @@ class BookDownloadRepository(val context: Context) {
 
     private val fileRepo = FileRepository(context)
     private val parser = HtmlBookParser()
+    private var progressCallback: ((String, Int) -> Unit)? = null
+
+    fun setProgressCallback(callback: (String, Int) -> Unit) {
+        this.progressCallback = callback
+    }
 
     fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean {
         return try {
@@ -29,11 +35,13 @@ class BookDownloadRepository(val context: Context) {
             if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
 
             // Download the book zip
+            progressCallback?.invoke("Downloading book...", 0)
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
             val success = fileRepo.downloadFile(url, downloadFile)
             if (!success) return false
 
             // Unzip
+            progressCallback?.invoke("Extracting files...", 25)
             if (downloadFile.extension == "zip") {
                 UnzipUtils.unzip(downloadFile, extractedFolder.absolutePath)
                 downloadFile.delete()
@@ -41,12 +49,14 @@ class BookDownloadRepository(val context: Context) {
                 downloadFile.moveTo(File(extractedFolder, downloadFile.name))
             }
 
-            // Parse and save chapters, add temp debug statements (to be removed after finishing)
+
+            progressCallback?.invoke("Parsing content...", 50)
             var parsingSuccess = true
             runBlocking {
                 parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
+                            progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
                             val parsedBook = Book(
                                 title = result.title,
                                 authorName = result.author ?: "Unknown",
@@ -57,10 +67,25 @@ class BookDownloadRepository(val context: Context) {
                             println("Parsed ${result.chapters.size} chapters for '${result.title}'")
                         }
                         is ParseResult.Progress -> {
-                            println("Progress: ${result.progress}")
+                            when (val progress = result.progress) {
+                                is ParseProgress.Message -> {
+                                    progressCallback?.invoke(progress.text, 50)
+                                    println("Progress: ${progress.text}")
+                                }
+                                is ParseProgress.Percent -> {
+                                    val scaledPercent = 50 + (progress.value / 2)
+                                    progressCallback?.invoke("Parsing... ${progress.value}%", scaledPercent)
+                                    println("Progress: ${progress.value}%")
+                                }
+                                is ParseProgress.Done -> {
+                                    progressCallback?.invoke("Parsing completed", 100)
+                                    println("Parsing completed")
+                                }
+                            }
                         }
                         is ParseResult.Failure -> {
                             parsingSuccess = false
+                            progressCallback?.invoke("Failed to parse: ${result.throwable.message}", 0)
                             println("Failed to parse: ${result.throwable.message}")
                             result.throwable.printStackTrace()
                         }
@@ -81,4 +106,5 @@ class BookDownloadRepository(val context: Context) {
         this.delete()
         return result
     }
+
 }

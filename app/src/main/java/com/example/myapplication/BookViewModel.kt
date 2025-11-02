@@ -2,6 +2,7 @@ package com.example.myapplication
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -66,31 +67,45 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    // Parsing progress indicators
+    var parsingProgress by mutableStateOf("")
+    var parsingPercentage by mutableIntStateOf(0)
+    var isParsing by mutableStateOf(false)
+
     // have a status message to handle error
     var statusForDownload by mutableStateOf("")
 
     // download book in an async way
-    fun downloadBook(url: String, name: String) {
+    fun downloadBook(url: String, bookName: String) {
         viewModelScope.launch {
             try {
+                statusForDownload = "Starting download..."  // To be added to string resources
+                isParsing = true
+                parsingProgress = "Initializing..."
+                parsingPercentage = 0
+
+
                 val success = withContext(Dispatchers.IO){
                     bookDownloadRepo.downloadAndProcessBook(url, name){
                             parsedBook -> addBook(parsedBook)
                     }
                 }
-                statusForDownload = if(success) {
-                    "Download and parsing complete!"
+
+                statusForDownload = if (success) {
+                    "Book downloaded and processed successfully!"
+                } else {
+                    "Failed to download and process book"
                 }
-                else{
-                    "Download or parsing failed."
-                }
+
             } catch (e: Exception) {
-                e.printStackTrace()
-                statusForDownload = "An error occurred while downloading '$name'."
+                statusForDownload = "Error: ${e.message}"
+            } finally {
+                isParsing = false
+                parsingProgress = ""
+                parsingPercentage = 0
             }
         }
     }
-
 
     // search word inside book
 //    fun searchWordBook(book: Book?, query: String): List<Chapter> {
@@ -105,6 +120,21 @@ class BookViewModel @Inject constructor(
     fun initBookRepository(context: Context) {
         if (!::bookDownloadRepo.isInitialized) {
             bookDownloadRepo = BookDownloadRepository(context)
+            bookDownloadRepo.setProgressCallback { message, percent ->
+                updateParsingProgress(message, percent)
+            }
         }
+    }
+
+    fun updateParsingProgress(message: String, percent: Int = 0) {
+        parsingProgress = message
+        parsingPercentage = percent
+    }
+
+    fun clearStatus() {
+        statusForDownload = ""
+        parsingProgress = ""
+        parsingPercentage = 0
+        isParsing = false
     }
 }

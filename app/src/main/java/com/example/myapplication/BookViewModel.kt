@@ -115,12 +115,4 @@ class BookViewModel @Inject constructor(
             bookDownloadRepo = BookDownloadRepository(context)
         }
     }
-
-
-
-
 }
-
-
-
-

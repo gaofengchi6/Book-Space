@@ -3,11 +3,9 @@ package com.example.myapplication.di
 import android.content.Context
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.BookDao
-import com.example.myapplication.data.BookRoomDatabase
 import com.example.myapplication.data.BookRepository
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.data.ChapterDao
-import com.example.myapplication.data.ChapterRoomDatabase
 import com.example.myapplication.data.ChapterRepository
 import com.example.myapplication.data.AppRoomDatabase
 import dagger.Module

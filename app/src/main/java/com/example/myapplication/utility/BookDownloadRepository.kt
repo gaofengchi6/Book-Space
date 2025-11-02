@@ -4,7 +4,9 @@ import android.content.Context
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class BookDownloadRepository(val context: Context) {
@@ -12,8 +14,8 @@ class BookDownloadRepository(val context: Context) {
     private val fileRepo = FileRepository(context)
     private val parser = HtmlBookParser()
 
-    fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean {
-        return try {
+    suspend fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean = withContext(Dispatchers.IO)  {
+         try {
             // Create folders
             val booksDir = File(context.getExternalFilesDir(null), "Books")
             if (!booksDir.exists()) booksDir.mkdirs()
@@ -30,7 +32,7 @@ class BookDownloadRepository(val context: Context) {
             // Download the book zip
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
             val success = fileRepo.downloadFile(url, downloadFile)
-            if (!success) return false
+            if (!success) return@withContext false
 
             // Unzip
             if (downloadFile.extension == "zip") {
@@ -42,7 +44,7 @@ class BookDownloadRepository(val context: Context) {
 
             // Parse and save chapters, add temp debug statements (to be removed after finishing)
             var parsingSuccess = true
-            runBlocking {
+
                 parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
@@ -65,7 +67,7 @@ class BookDownloadRepository(val context: Context) {
                         }
                     }
                 }
-            }
+
 
             parsingSuccess
         } catch (e: Exception) {

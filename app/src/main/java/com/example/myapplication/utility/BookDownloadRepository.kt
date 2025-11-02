@@ -55,7 +55,7 @@ class BookDownloadRepository(val context: Context) {
             progressCallback?.invoke("Parsing content...", 50)
             var parsingSuccess = true
 
-                parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
+             parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
                             progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)

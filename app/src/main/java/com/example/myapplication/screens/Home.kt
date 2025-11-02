@@ -34,10 +34,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
-import com.example.myapplication.models.Book
+//import com.example.myapplication.models.Book
+import com.example.myapplication.data.Book
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
+import androidx.compose.runtime.collectAsState
 
 /***
  * @param navController
@@ -127,7 +129,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
             )
             .testTag("BookshelfColumn")
     ) {
-        for (item in viewModel.books) {
+        for (item in viewModel.allBooks.collectAsState().value) {
             Surface(
                 tonalElevation = dimensionResource(R.dimen.small),
                 modifier = Modifier

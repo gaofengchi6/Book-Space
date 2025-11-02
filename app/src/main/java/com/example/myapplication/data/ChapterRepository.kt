@@ -10,7 +10,7 @@ class ChapterRepository @Inject constructor(
         return chapterDao.findChaptersForBook(bookId)
     }
 
-    fun findChapter(chapterId: Int){
+    fun findChapter(chapterId: Int): Flow<List<Chapter>>{
         return chapterDao.findChapter(chapterId)
     }
 

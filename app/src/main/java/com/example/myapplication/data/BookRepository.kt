@@ -8,7 +8,7 @@ class BookRepository @Inject constructor(
 ) {
     val allBooks: Flow<List<Book>> = bookDao.getAllBooks()
 
-    fun findBook(title: String){
+    fun findBook(title: String): Flow<List<Book>>{
         return bookDao.findBook(title)
     }
 

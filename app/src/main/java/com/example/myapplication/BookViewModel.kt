@@ -30,7 +30,7 @@ class BookViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
-    val allProducts: StateFlow<List<Book>> = _allBooks.asStateFlow()
+    val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
 
 //    var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
@@ -60,13 +60,11 @@ class BookViewModel @Inject constructor(
 
 
     // add book
-//    fun addBook(book: Book) {
-//        viewModelScope.launch {
-//            bookRepository.insertBook(book){
-//                    books -> _allBooks.value = books
-//            }
-//        }
-//    }
+    fun addBook(book: Book) {
+        viewModelScope.launch {
+            bookRepository.insertBook(book)
+        }
+    }
 
     // have a status message to handle error
     var statusForDownload by mutableStateOf("")

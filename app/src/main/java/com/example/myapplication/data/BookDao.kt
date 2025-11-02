@@ -11,7 +11,7 @@ interface BookDao {
     suspend fun insertBook(book: Book)
 
     @Query("SELECT * FROM book WHERE title = :title")
-    fun findBook(title: String)
+    fun findBook(title: String): Flow<List<Book>>
 
     @Query("DELETE FROM book WHERE title = :title")
     suspend fun deleteBook(title: String)

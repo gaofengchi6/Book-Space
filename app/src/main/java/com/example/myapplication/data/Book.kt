@@ -14,19 +14,19 @@ class Book {
     var title: String = ""
 
     @ColumnInfo(name = "authorName")
-    var author: String = ""
+    var authorName: String = ""
 
     @ColumnInfo(name = "bookCover")
-    var coverImageUrl: String = ""
+    var bookCover: String = ""
 
     @ColumnInfo(name = "lastAccessed")
     var lastAccessed: String = ""
 
     constructor()
-    constructor(title: String, author: String, coverImageUrl: String, lastAccessed: String){
+    constructor(title: String, authorName: String, bookCover: String, lastAccessed: String){
         this.title = title
-        this.author = author
-        this.coverImageUrl = coverImageUrl
+        this.authorName = authorName
+        this.bookCover = bookCover
         this.lastAccessed = lastAccessed
     }
 }

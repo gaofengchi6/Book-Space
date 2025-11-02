@@ -14,7 +14,7 @@ interface ChapterDao {
     fun findChaptersForBook(bookId: Int):Flow<List<Chapter>>
 
     @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
-    fun findChapter(chapterId: Int)
+    fun findChapter(chapterId: Int):Flow<List<Chapter>>
 
 //    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
 //    fun deleteChapter(chapterId: Int)

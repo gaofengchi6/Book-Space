@@ -70,25 +70,25 @@ fun ReadingScreen(
  * https://medium.com/@domen.lanisnik/exploring-the-official-pager-in-compose-8c2698c49a98
  * https://developer.android.com/develop/ui/compose/layouts/pager
  */
-@Composable
-fun HorizontalScroll(
-    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
-) {
-    // Gets the list of chapters
-    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
-    val pagerState = rememberPagerState(pageCount = { chapterList.size })
-
-    HorizontalPager(
-        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
-    ) { page ->
-        val chapter = chapterList[page]
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable { immersiveController.toggleImmersive() }
-                .padding(dimensionResource(R.dimen.medium))
-                .testTag("Column")) {
-            Text(text = chapter.content)
-        }
-    }
-}
+//@Composable
+//fun HorizontalScroll(
+//    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
+//) {
+//    // Gets the list of chapters
+//    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
+//    val pagerState = rememberPagerState(pageCount = { chapterList.size })
+//
+//    HorizontalPager(
+//        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
+//    ) { page ->
+//        val chapter = chapterList[page]
+//        Column(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .clickable { immersiveController.toggleImmersive() }
+//                .padding(dimensionResource(R.dimen.medium))
+//                .testTag("Column")) {
+//            Text(text = chapter.content)
+//        }
+//    }
+//}

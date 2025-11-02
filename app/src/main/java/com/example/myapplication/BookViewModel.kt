@@ -77,14 +77,6 @@ class BookViewModel @Inject constructor(
                     bookDownloadRepo.downloadAndProcessBook(url, name)
                 }
                 if (checkSuccess) {
-//                    val newBook = Book(
-//                        id = name,
-//                        title = name,
-//                        author = "Author",
-//                        coverImageUrl = "placeholder",
-//                        lastAccessed = System.currentTimeMillis().toString(),
-//                        chapters = emptyList(),
-//                    )
                     bookDownloadRepo.downloadAndProcessBook(url, name) {
                         parsedBook -> addBook(parsedBook)
                     }

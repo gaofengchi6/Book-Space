@@ -38,28 +38,27 @@ import com.example.myapplication.utility.rememberImmersiveController
 fun ReadingScreen(
     navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>
 ) {
-    val immersiveController = rememberImmersiveController()
-    LaunchedEffect(Unit) {
-        immersiveController.enterImmersive()
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            immersiveController.exitImmersive()
-        }
-    }
-
-    val context = LocalContext.current
-    val windowSize = calculateWindowSizeClass(context as Activity)
-
-    Scaffold(
-        modifier = Modifier.testTag("Scaffold"), bottomBar = {
-            if (!immersiveController.isImmersiveState) {
-                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
-            }
-        }) { padding ->
-        HorizontalScroll(viewModel, immersiveController, padding)
-    }
-
+//    val immersiveController = rememberImmersiveController()
+//    LaunchedEffect(Unit) {
+//        immersiveController.enterImmersive()
+//    }
+//    DisposableEffect(Unit) {
+//        onDispose {
+//            immersiveController.exitImmersive()
+//        }
+//    }
+//
+//    val context = LocalContext.current
+//    val windowSize = calculateWindowSizeClass(context as Activity)
+//
+//    Scaffold(
+//        modifier = Modifier.testTag("Scaffold"), bottomBar = {
+//            if (!immersiveController.isImmersiveState) {
+//                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+//            }
+//        }) { padding ->
+//        HorizontalScroll(viewModel, immersiveController, padding)
+//    }
 }
 
 /***
@@ -74,21 +73,21 @@ fun ReadingScreen(
 fun HorizontalScroll(
     viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
 ) {
-    // Gets the list of chapters
-    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
-    val pagerState = rememberPagerState(pageCount = { chapterList.size })
-
-    HorizontalPager(
-        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
-    ) { page ->
-        val chapter = chapterList[page]
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable { immersiveController.toggleImmersive() }
-                .padding(dimensionResource(R.dimen.medium))
-                .testTag("Column")) {
-            Text(text = chapter.content)
-        }
-    }
+//    // Gets the list of chapters
+//    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
+//    val pagerState = rememberPagerState(pageCount = { chapterList.size })
+//
+//    HorizontalPager(
+//        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
+//    ) { page ->
+//        val chapter = chapterList[page]
+//        Column(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .clickable { immersiveController.toggleImmersive() }
+//                .padding(dimensionResource(R.dimen.medium))
+//                .testTag("Column")) {
+//            Text(text = chapter.content)
+//        }
+//    }
 }

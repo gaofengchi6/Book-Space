@@ -1,11 +1,13 @@
 package com.example.myapplication.utility
 
 import android.content.Context
+import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
 import com.example.myapplication.data.ParseProgress
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.time.LocalDate
 
 class BookDownloadRepository(val context: Context) {
 
@@ -17,7 +19,7 @@ class BookDownloadRepository(val context: Context) {
         this.progressCallback = callback
     }
 
-    fun downloadAndProcessBook(url: String, bookName: String): Boolean {
+    fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean {
         return try {
             // Create folders
             val booksDir = File(context.getExternalFilesDir(null), "Books")
@@ -55,6 +57,13 @@ class BookDownloadRepository(val context: Context) {
                     when (result) {
                         is ParseResult.Success -> {
                             progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
+                            val parsedBook = Book(
+                                title = result.title,
+                                authorName = result.author ?: "Unknown",
+                                bookCover = "Empty String",
+                                lastAccessed = LocalDate.now().toString()
+                            )
+                            onParsed?.invoke(parsedBook)
                             println("Parsed ${result.chapters.size} chapters for '${result.title}'")
                         }
                         is ParseResult.Progress -> {

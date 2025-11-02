@@ -25,7 +25,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
-import com.example.myapplication.models.Chapter
+//import com.example.myapplication.models.Chapter
+import com.example.myapplication.data.Chapter
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
@@ -40,60 +41,60 @@ import com.example.myapplication.utility.rememberImmersiveController
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {
-    val immersiveController = rememberImmersiveController()
-    LaunchedEffect(Unit) {
-        immersiveController.enterImmersive()
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            immersiveController.exitImmersive()
-        }
-    }
-    val context = LocalContext.current
-    val windowSize = calculateWindowSizeClass(context as Activity)
-    var currentBook = viewModel.currentBook
-    Scaffold(
-        modifier = Modifier.clickable { immersiveController.toggleImmersive() }
-            .testTag("MainScaffold"),
-        bottomBar = {
-            if (!immersiveController.isImmersiveState) {
-                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
-            }
-        }
-    ) { innerPadding ->
-    currentBook?.let { book ->
-            Column (
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxWidth()
-                    .testTag("Column"),
-                horizontalAlignment  = Alignment.CenterHorizontally
-            ){
-                Text(
-                    text = book.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("TextBox1")
-                )
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(dimensionResource(R.dimen.small))
-                            .border(
-                                dimensionResource(R.dimen.micro),
-                                MaterialTheme.colorScheme.outlineVariant,
-                                RoundedCornerShape(dimensionResource(R.dimen.small))
-                            )
-                            .testTag("LazyColumn")
-                    ) {
-                        items(book.chapters.size) { index ->
-                            val chapter  =book.chapters[index]
-                            Chapters(chapter, viewModel, navController)
-                        }
-                    }
-            }
-    }?: Text(text = "No book selected", modifier = Modifier.testTag("TextBox3"))
-    }
+//    val immersiveController = rememberImmersiveController()
+//    LaunchedEffect(Unit) {
+//        immersiveController.enterImmersive()
+//    }
+//    DisposableEffect(Unit) {
+//        onDispose {
+//            immersiveController.exitImmersive()
+//        }
+//    }
+//    val context = LocalContext.current
+//    val windowSize = calculateWindowSizeClass(context as Activity)
+//    var currentBook = viewModel.currentBook
+//    Scaffold(
+//        modifier = Modifier.clickable { immersiveController.toggleImmersive() }
+//            .testTag("MainScaffold"),
+//        bottomBar = {
+//            if (!immersiveController.isImmersiveState) {
+//                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+//            }
+//        }
+//    ) { innerPadding ->
+//    currentBook?.let { book ->
+//            Column (
+//                modifier = Modifier
+//                    .padding(innerPadding)
+//                    .fillMaxWidth()
+//                    .testTag("Column"),
+//                horizontalAlignment  = Alignment.CenterHorizontally
+//            ){
+//                Text(
+//                    text = book.title,
+//                    style = MaterialTheme.typography.titleLarge,
+//                    color = MaterialTheme.colorScheme.primary,
+//                    modifier = Modifier.testTag("TextBox1")
+//                )
+//                    LazyColumn(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .padding(dimensionResource(R.dimen.small))
+//                            .border(
+//                                dimensionResource(R.dimen.micro),
+//                                MaterialTheme.colorScheme.outlineVariant,
+//                                RoundedCornerShape(dimensionResource(R.dimen.small))
+//                            )
+//                            .testTag("LazyColumn")
+//                    ) {
+//                        items(book.chapters.size) { index ->
+//                            val chapter  =book.chapters[index]
+//                            Chapters(chapter, viewModel, navController)
+//                        }
+//                    }
+//            }
+//    }?: Text(text = "No book selected", modifier = Modifier.testTag("TextBox3"))
+//    }
 }
 
 /***
@@ -102,26 +103,26 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
  * @param navController
  * Displays the chapters in the currently selected book
  */
-@Composable
-fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavController){
-    Text(
-        text = chapter.title,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable{
-                viewModel.selectChapter(chapter)
-                navController.navigate(NavRoutes.Reading.route) // to reading
-            }
-            .padding(dimensionResource(R.dimen.small))
-            .background(
-                MaterialTheme.colorScheme.surfaceContainer,
-                MaterialTheme.shapes.medium)
-            .border(
-                dimensionResource(R.dimen.micro),
-                MaterialTheme.colorScheme.primary,
-                shape = MaterialTheme.shapes.small
-            )
-            .padding(dimensionResource(R.dimen.medium))
-            .testTag("TextBox2"),
-    )
-}
+//@Composable
+//fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavController){
+//    Text(
+//        text = chapter.title,
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .clickable{
+//                viewModel.selectChapter(chapter)
+//                navController.navigate(NavRoutes.Reading.route) // to reading
+//            }
+//            .padding(dimensionResource(R.dimen.small))
+//            .background(
+//                MaterialTheme.colorScheme.surfaceContainer,
+//                MaterialTheme.shapes.medium)
+//            .border(
+//                dimensionResource(R.dimen.micro),
+//                MaterialTheme.colorScheme.primary,
+//                shape = MaterialTheme.shapes.small
+//            )
+//            .padding(dimensionResource(R.dimen.medium))
+//            .testTag("TextBox2"),
+//    )
+//}

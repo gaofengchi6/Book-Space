@@ -4,22 +4,17 @@ package com.example.myapplication.models
  * This class is designed to store book information
  * @property id The book id
  * @property title The title of the book
- * @property author The author of the book
- * @property coverImageUrl The url that links to the book cover
+ * @property authorName The author of the book
+ * @property bookCover The url that links to the book cover
  * @property lastAccessed The date of last accessing the book
- * @property chapters The chapters in of the book
- * @property totalPages The total pages of the book
- * @property currentPage The current page of the book
  */
-data class Book(
+data class BookData(
     val id: String,
     val title: String,
-    val author: String,
-    val coverImageUrl: String,
+    val authorName: String,
+    val bookCover: String,
     var lastAccessed: String,
-    val chapters: List<Chapter> = emptyList(),
-    val totalPages: Int = 0,
-    val currentPage: Int = 0
+//    val chapters: List<Chapter> = emptyList(),
 )
 /***
  * Represents a chapter in the book
@@ -30,10 +25,10 @@ data class Book(
  * @property pageNumber The starting page number of the chapter
 
  */
-
-data class Chapter(
-    val id: String,
-    val title: String,
-    val content: String,
-    val pageNumber: Int = 0
-)
+//
+//data class Chapter(
+//    val id: String,
+//    val title: String,
+//    val content: String,
+//    val position: Int = 0
+//)

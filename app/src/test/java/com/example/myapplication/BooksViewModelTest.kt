@@ -5,7 +5,7 @@ import com.example.myapplication.models.Chapter
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-class BookViewModelTest {
+class BooksViewModelTest {
     private lateinit var viewModel: BookViewModel
     private lateinit var sampleBook: Book
     private lateinit var sampleChapter: Chapter

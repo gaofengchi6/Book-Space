@@ -7,7 +7,18 @@
     <string name="no_chapter_selected">No chapter selected</string>
     <string name="search_word">Search for word(s) in book</string>
 
-<!--    hold on to the url of books-->
+
+<!--    progress message from download, parsing-->
+    <string name="msg_downloading_book">Downloading book…</string>
+    <string name="msg_extracting_files">Extracting files…</string>
+    <string name="msg_parsing_content">Parsing content…</string>
+    <string name="msg_parsing_completed">Parsing completed</string>
+    <string name="msg_failed_to_parse">Failed to parse: %1$s</string>
+    <string name="msg_parsed_chapters">Parsed %1$d chapters for "%2$s"</string>
+    <string name="msg_parsing_progress">Parsing… %1$d%%</string>
+
+
+    <!--    hold on to the url of books-->
     <string-array name="book_urls">
 
     </string-array>

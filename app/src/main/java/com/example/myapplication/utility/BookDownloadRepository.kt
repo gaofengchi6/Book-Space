@@ -1,6 +1,7 @@
 package com.example.myapplication.utility
 
 import android.content.Context
+import com.example.myapplication.R
 import android.os.Environment
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
@@ -44,7 +45,7 @@ class BookDownloadRepository(val context: Context) {
             if (!success) return@withContext false
 
             // Unzip
-            progressCallback?.invoke("Extracting files...", 25)
+            progressCallback?.invoke(context.getString(R.string.msg_extracting_files), 25)
             if (downloadFile.extension == "zip") {
                 UnzipUtils.unzip(downloadFile, extractedFolder.absolutePath)
                 downloadFile.delete()
@@ -53,13 +54,20 @@ class BookDownloadRepository(val context: Context) {
             }
 
 
-            progressCallback?.invoke("Parsing content...", 50)
+            progressCallback?.invoke(context.getString(R.string.msg_parsing_content), 50)
             var parsingSuccess = true
 
              parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
-                            progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
+                            val msg = context.getString(
+                                R.string.msg_parsed_chapters,
+                                result.chapters.size,
+                                result.title
+                            )
+
+                            progressCallback?.invoke(msg, 100)
+
                             val parsedBook = Book(
                                 title = result.title,
                                 authorName = result.author ?: "Unknown",
@@ -77,7 +85,8 @@ class BookDownloadRepository(val context: Context) {
                                 }
                                 is ParseProgress.Percent -> {
                                     val scaledPercent = 50 + (progress.value / 2)
-                                    progressCallback?.invoke("Parsing... ${progress.value}%", scaledPercent)
+                                    val msg = context.getString(R.string.msg_parsing_progress, progress.value)
+                                    progressCallback?.invoke(msg, scaledPercent)
                                     println("Progress: ${progress.value}%")
                                 }
                                 is ParseProgress.Done -> {
@@ -100,7 +109,6 @@ class BookDownloadRepository(val context: Context) {
                  file.delete()
              }
              downloadDir?.delete()
-
 
              parsingSuccess
         } catch (e: Exception) {

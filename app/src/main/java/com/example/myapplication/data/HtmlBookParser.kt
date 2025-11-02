@@ -333,7 +333,6 @@ class HtmlBookParser {
     private fun cleanTitle(extractedText: String): String {
         var title = extractedText
 
-
         // NOTE: For most of the books so far, the author credit ends with a period and
         //       then the snippet start. Feel free to change it if goes against certain book
         // EX:  Progress: Found book: The Project Gutenberg eBook of A Christmas Carol, by Charles Dickens. by Much they saw, and far they went, and many homes

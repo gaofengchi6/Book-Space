@@ -2,6 +2,7 @@ package com.example.myapplication.utility
 
 import android.content.Context
 import com.example.myapplication.R
+import android.os.Environment
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
@@ -38,7 +39,7 @@ class BookDownloadRepository(val context: Context) {
             if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
 
             // Download the book zip
-            progressCallback?.invoke(context.getString(R.string.msg_downloading_book), 0)
+            progressCallback?.invoke("Downloading book...", 0)
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
             val success = fileRepo.downloadFile(url, downloadFile)
             if (!success) return@withContext false
@@ -101,10 +102,15 @@ class BookDownloadRepository(val context: Context) {
                             result.throwable.printStackTrace()
                         }
                     }
-                }
+             }
+             // delete extra folders
+             val downloadDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+             downloadDir?.listFiles()?.forEach { file ->
+                 file.delete()
+             }
+             downloadDir?.delete()
 
-
-            parsingSuccess
+             parsingSuccess
         } catch (e: Exception) {
             e.printStackTrace()
             false

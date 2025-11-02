@@ -335,6 +335,11 @@ class HtmlBookParser(private val context: Context) {
     private fun cleanTitle(extractedText: String): String {
         var title = extractedText
 
+        // to keep it short, remove the "The project gutenberg ebook of" from book title
+        title = title.replace(Regex("""^The Project Gutenberg.*?eBook of\s+""", RegexOption.IGNORE_CASE), "")
+        title = title.replace(Regex("""^Project Gutenberg.*?eBook of\s+""", RegexOption.IGNORE_CASE), "")
+        title = title.replace(Regex("""^The Project Gutenberg's eBook of\s+""", RegexOption.IGNORE_CASE), "")
+
         // NOTE: For most of the books so far, the author credit ends with a period and
         //       then the snippet start. Feel free to change it if goes against certain book
         // EX:  Progress: Found book: The Project Gutenberg eBook of A Christmas Carol, by Charles Dickens. by Much they saw, and far they went, and many homes
@@ -343,6 +348,13 @@ class HtmlBookParser(private val context: Context) {
         // remove description snippet from text
         if (removeAfterPeriodAuthor.containsMatchIn(title)) {
             title = title.substringBefore(removeAfterPeriodAuthor.find(title)!!.value)
+        }else{
+            // a variant of the remove that happens if instead there was no period to separate the snippet
+            // EX: Progress: Found book: Jo's Boys, by Louisa M. Alcott by 'There ought to be a law to protect unfortunate authors,' said Mrs Jo
+            val removeAfterAuthorBy = title.split(Regex("""\s+by\s+""", RegexOption.IGNORE_CASE))
+            if (removeAfterAuthorBy.size > 2) {
+                title = "${removeAfterAuthorBy[0]} by ${removeAfterAuthorBy[1]}"
+            }
         }
 
         return title.trim()

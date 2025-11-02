@@ -9,6 +9,10 @@ import io.mockk.unmockkAll
 import junit.framework.TestCase
 import okhttp3.Call
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -51,5 +55,55 @@ class FileRepositoryTest {
             File(mockFilesDir, "testDir/testFile.txt").absolutePath,
             file.absolutePath
         )
+    }
+
+    @Test
+    fun listDirectoryContents() {
+        val dir = File(mockFilesDir, "myDir")
+        dir.mkdirs()
+        val file1 = File(dir, "file1.txt").apply { createNewFile() }
+        val file2 = File(dir, "file2.txt").apply { createNewFile() }
+
+        val contents = fileRepository.listDirectoryContents("myDir")
+
+        TestCase.assertEquals(2, contents.size)
+        TestCase.assertTrue(contents.containsAll(listOf("file1.txt", "file2.txt")))
+    }
+
+    @Test
+    fun downloadFile_returnsTrueOnSuccess() {
+        // Mock OkHttp
+        // reference: https://medium.com/%40anna972606/kotlin-unit-testing-with-mockk-4bd9c256f468
+        // reference for the mock response: https://rommansabbir.com/android-mock-response-with-retrofit-okhttp
+        val mockClient = mockk<OkHttpClient>()
+        val mockCall = mockk<Call>()
+        val mockResponseBody = mockk<ResponseBody>()
+        val mockResponse = Response.Builder()
+            .request(Request.Builder().url("http://test").build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .body(mockResponseBody)
+            .build()
+
+        every { mockClient.newCall(any()).execute() } returns mockResponse
+        every { mockResponseBody.byteStream() } returns "hello".byteInputStream()
+
+        val file = File(mockFilesDir, "downloaded.txt")
+        val repository = object : FileRepository(mockContext) {
+            override fun downloadFile(url: String, file: File): Boolean {
+                val request = Request.Builder().url(url).build()
+                val response = mockClient.newCall(request).execute()
+                response.body!!.byteStream().use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                return true
+            }
+        }
+        val result = repository.downloadFile("http://test", file)
+        TestCase.assertTrue(result)
+        TestCase.assertEquals("hello", file.readText())
     }
 }

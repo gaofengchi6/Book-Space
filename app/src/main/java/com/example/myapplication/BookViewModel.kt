@@ -86,7 +86,7 @@ class BookViewModel @Inject constructor(
 
 
                 val success = withContext(Dispatchers.IO){
-                    bookDownloadRepo.downloadAndProcessBook(url, name){
+                    bookDownloadRepo.downloadAndProcessBook(url, bookName){
                             parsedBook -> addBook(parsedBook)
                     }
                 }

@@ -1,6 +1,7 @@
 package com.example.myapplication.utility
 
 import android.content.Context
+import android.os.Environment
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
@@ -92,10 +93,16 @@ class BookDownloadRepository(val context: Context) {
                             result.throwable.printStackTrace()
                         }
                     }
-                }
+             }
+             // delete extra folders
+             val downloadDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+             downloadDir?.listFiles()?.forEach { file ->
+                 file.delete()
+             }
+             downloadDir?.delete()
 
 
-            parsingSuccess
+             parsingSuccess
         } catch (e: Exception) {
             e.printStackTrace()
             false

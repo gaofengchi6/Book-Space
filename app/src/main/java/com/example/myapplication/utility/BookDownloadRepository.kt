@@ -45,7 +45,7 @@ class BookDownloadRepository(val context: Context) {
             // Parse and save chapters, add temp debug statements (to be removed after finishing)
             var parsingSuccess = true
 
-                parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
+             parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
                             val parsedBook = Book(

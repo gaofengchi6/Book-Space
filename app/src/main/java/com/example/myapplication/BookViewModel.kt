@@ -71,24 +71,22 @@ class BookViewModel @Inject constructor(
 
     // download book in an async way
     fun downloadBook(url: String, name: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             try {
-                val checkSuccess = bookDownloadRepo.downloadAndProcessBook(url, name){
-                    parsedBook -> addBook(parsedBook)
+                val checkSuccess = withContext(Dispatchers.IO){
+                    bookDownloadRepo.downloadAndProcessBook(url, name){
+                            parsedBook -> addBook(parsedBook)
+                    }
                 }
-                withContext(Dispatchers.Main){
-                    statusForDownload = if(checkSuccess) {
-                        "Download and parsing complete!"
-                    }
-                    else{
-                        "Download or parsing failed."
-                    }
+                statusForDownload = if(checkSuccess) {
+                    "Download and parsing complete!"
+                }
+                else{
+                    "Download or parsing failed."
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                withContext(Dispatchers.Main){
-                    statusForDownload = "An error occurred while downloading '$name'."
-                }
+                statusForDownload = "An error occurred while downloading '$name'."
             }
         }
     }

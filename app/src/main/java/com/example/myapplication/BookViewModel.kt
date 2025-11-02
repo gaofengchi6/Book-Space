@@ -73,12 +73,12 @@ class BookViewModel @Inject constructor(
     fun downloadBook(url: String, name: String) {
         viewModelScope.launch {
             try {
-                val checkSuccess = withContext(Dispatchers.IO){
+                val success = withContext(Dispatchers.IO){
                     bookDownloadRepo.downloadAndProcessBook(url, name){
                             parsedBook -> addBook(parsedBook)
                     }
                 }
-                statusForDownload = if(checkSuccess) {
+                statusForDownload = if(success) {
                     "Download and parsing complete!"
                 }
                 else{

@@ -5,7 +5,9 @@ import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
 import com.example.myapplication.data.ParseProgress
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 
@@ -19,8 +21,8 @@ class BookDownloadRepository(val context: Context) {
         this.progressCallback = callback
     }
 
-    fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean {
-        return try {
+    suspend fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean = withContext(Dispatchers.IO)  {
+         try {
             // Create folders
             val booksDir = File(context.getExternalFilesDir(null), "Books")
             if (!booksDir.exists()) booksDir.mkdirs()
@@ -38,7 +40,7 @@ class BookDownloadRepository(val context: Context) {
             progressCallback?.invoke("Downloading book...", 0)
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
             val success = fileRepo.downloadFile(url, downloadFile)
-            if (!success) return false
+            if (!success) return@withContext false
 
             // Unzip
             progressCallback?.invoke("Extracting files...", 25)
@@ -52,8 +54,8 @@ class BookDownloadRepository(val context: Context) {
 
             progressCallback?.invoke("Parsing content...", 50)
             var parsingSuccess = true
-            runBlocking {
-                parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
+
+             parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
                             progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
@@ -91,7 +93,7 @@ class BookDownloadRepository(val context: Context) {
                         }
                     }
                 }
-            }
+
 
             parsingSuccess
         } catch (e: Exception) {

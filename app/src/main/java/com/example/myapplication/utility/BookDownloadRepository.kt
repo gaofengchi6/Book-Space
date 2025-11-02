@@ -1,6 +1,7 @@
 package com.example.myapplication.utility
 
 import android.content.Context
+import com.example.myapplication.data.Book
 import com.example.myapplication.data.HtmlBookParser
 import com.example.myapplication.data.ParseResult
 import kotlinx.coroutines.runBlocking
@@ -11,7 +12,7 @@ class BookDownloadRepository(val context: Context) {
     private val fileRepo = FileRepository(context)
     private val parser = HtmlBookParser()
 
-    fun downloadAndProcessBook(url: String, bookName: String): Boolean {
+    fun downloadAndProcessBook(url: String, bookName: String, onParsed: ((Book) -> Unit)? = null): Boolean {
         return try {
             // Create folders
             val booksDir = File(context.getExternalFilesDir(null), "Books")
@@ -45,6 +46,13 @@ class BookDownloadRepository(val context: Context) {
                 parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
+                            val parsedBook = Book(
+                                title = result.title,
+                                authorName = result.author ?: "Unknown",
+                                bookCover = "Empty String",
+                                lastAccessed = "2025-11-01"
+                            )
+                            onParsed?.invoke(parsedBook)
                             println("Parsed ${result.chapters.size} chapters for '${result.title}'")
                         }
                         is ParseResult.Progress -> {

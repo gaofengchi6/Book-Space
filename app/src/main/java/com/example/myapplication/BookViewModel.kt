@@ -85,7 +85,9 @@ class BookViewModel @Inject constructor(
 //                        lastAccessed = System.currentTimeMillis().toString(),
 //                        chapters = emptyList(),
 //                    )
-//                    addBook(newBook)
+                    bookDownloadRepo.downloadAndProcessBook(url, name) {
+                        parsedBook -> addBook(parsedBook)
+                    }
                     statusForDownload = "Download and parsing complete!"
                 } else {
                     statusForDownload = "Download or parsing failed."

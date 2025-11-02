@@ -38,28 +38,27 @@ import com.example.myapplication.utility.rememberImmersiveController
 fun ReadingScreen(
     navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>
 ) {
-    val immersiveController = rememberImmersiveController()
-    LaunchedEffect(Unit) {
-        immersiveController.enterImmersive()
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            immersiveController.exitImmersive()
-        }
-    }
-
-    val context = LocalContext.current
-    val windowSize = calculateWindowSizeClass(context as Activity)
-
-    Scaffold(
-        modifier = Modifier.testTag("Scaffold"), bottomBar = {
-            if (!immersiveController.isImmersiveState) {
-                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
-            }
-        }) { padding ->
-        HorizontalScroll(viewModel, immersiveController, padding)
-    }
-
+//    val immersiveController = rememberImmersiveController()
+//    LaunchedEffect(Unit) {
+//        immersiveController.enterImmersive()
+//    }
+//    DisposableEffect(Unit) {
+//        onDispose {
+//            immersiveController.exitImmersive()
+//        }
+//    }
+//
+//    val context = LocalContext.current
+//    val windowSize = calculateWindowSizeClass(context as Activity)
+//
+//    Scaffold(
+//        modifier = Modifier.testTag("Scaffold"), bottomBar = {
+//            if (!immersiveController.isImmersiveState) {
+//                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+//            }
+//        }) { padding ->
+//        HorizontalScroll(viewModel, immersiveController, padding)
+//    }
 }
 
 /***
@@ -70,10 +69,10 @@ fun ReadingScreen(
  * https://medium.com/@domen.lanisnik/exploring-the-official-pager-in-compose-8c2698c49a98
  * https://developer.android.com/develop/ui/compose/layouts/pager
  */
-//@Composable
-//fun HorizontalScroll(
-//    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
-//) {
+@Composable
+fun HorizontalScroll(
+    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
+) {
 //    // Gets the list of chapters
 //    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
 //    val pagerState = rememberPagerState(pageCount = { chapterList.size })
@@ -91,4 +90,4 @@ fun ReadingScreen(
 //            Text(text = chapter.content)
 //        }
 //    }
-//}
+}

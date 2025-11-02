@@ -54,9 +54,12 @@ class HtmlBookParser {
             val doc: Document = Jsoup.parse(main, "UTF-8")
 
             // Extract title and author
-            val title = doc.selectFirst("title")?.text()?.trim()
+            val extractedTitle = doc.selectFirst("title")?.text()?.trim()
                 ?: doc.selectFirst("h1")?.text()?.trim()
                 ?: main.nameWithoutExtension
+
+            val title = cleanTitle(extractedTitle)
+
 
             val author = doc.select("meta[name=author]").firstOrNull()?.attr("content")
                 ?: doc.selectFirst("p:matchesOwn((?i)author)")?.text()
@@ -323,4 +326,24 @@ class HtmlBookParser {
      * Data class to hold chapter information (to me removed after room db implementation)
      */
     private data class Chapter(val title: String, val content: String)
+
+    /**
+     * Clean the title display
+     */
+    private fun cleanTitle(extractedText: String): String {
+        var title = extractedText
+
+
+        // NOTE: For most of the books so far, the author credit ends with a period and
+        //       then the snippet start. Feel free to change it if goes against certain book
+        // EX:  Progress: Found book: The Project Gutenberg eBook of A Christmas Carol, by Charles Dickens. by Much they saw, and far they went, and many homes
+        val removeAfterPeriodAuthor = Regex("""\.\s+by\s+""", RegexOption.IGNORE_CASE)
+
+        // remove description snippet from text
+        if (removeAfterPeriodAuthor.containsMatchIn(title)) {
+            title = title.substringBefore(removeAfterPeriodAuthor.find(title)!!.value)
+        }
+
+        return title.trim()
+    }
 }

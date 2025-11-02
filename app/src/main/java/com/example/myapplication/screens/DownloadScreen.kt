@@ -30,7 +30,7 @@ import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
-
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 // very basic for now
 /***

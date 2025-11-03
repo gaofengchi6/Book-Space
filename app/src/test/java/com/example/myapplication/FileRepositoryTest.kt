@@ -45,7 +45,7 @@ class FileRepositoryTest {
     }
 
     @Test
-    fun createFile() {
+    fun createFileTest() {
 
         val file = fileRepository.createFile("testDir", "testFile.txt")
 
@@ -58,7 +58,7 @@ class FileRepositoryTest {
     }
 
     @Test
-    fun listDirectoryContents() {
+    fun listDirectoryContentsTest() {
         val dir = File(mockFilesDir, "myDir")
         dir.mkdirs()
         val file1 = File(dir, "file1.txt").apply { createNewFile() }
@@ -71,7 +71,7 @@ class FileRepositoryTest {
     }
 
     @Test
-    fun downloadFile_returnsTrueOnSuccess() {
+    fun downloadFileTest() {
         // Mock OkHttp
         // reference: https://medium.com/%40anna972606/kotlin-unit-testing-with-mockk-4bd9c256f468
         // reference for the mock response: https://rommansabbir.com/android-mock-response-with-retrofit-okhttp

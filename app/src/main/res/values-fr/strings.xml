@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mon Application</string>
+    <string name="download_book">Télécharger le livre</string>
+    <string name="download_button">Télécharger</string>
+    <string name="home_navigation">Accueil</string>
+    <string name="table_of_content_navigation">Table des matières</string>
+    <string name="no_chapter_selected">Aucun chapitre sélectionné</string>
+    <string name="search_word">Rechercher un ou des mot(s) dans le livre</string>
+
+    <string name="msg_downloading_book">Téléchargement du livre…</string>
+    <string name="msg_extracting_files">Extraction des fichiers…</string>
+    <string name="msg_parsing_content">Analyse du contenu…</string>
+    <string name="msg_parsing_completed">Analyse terminée</string>
+    <string name="msg_failed_to_parse">Échec de l\'analyse : %1$s</string>
+    <string name="msg_parsed_chapters">%1$d chapitres analysés pour "%2$s"</string>
+    <string name="msg_parsing_progress">Analyse… %1$d%%</string>
+    <string-array name="book_urls">
+    </string-array>
+</resources>

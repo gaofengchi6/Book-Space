@@ -157,7 +157,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BookCover(item)
-                    BookInformation(item, navController)
+                    BookInformation(item, navController, viewModel)
                 }
             }
         }
@@ -189,7 +189,7 @@ fun BookCover(item: Book) {
  * REMOVED FOR NOW: When clicking on the title, the lastAccessed variable should change and hold the value of the current date
  */
 @Composable
-fun BookInformation(item: Book, navController: NavController){
+fun BookInformation(item: Book, navController: NavController, viewModel: BookViewModel){
     Column(
         modifier = Modifier.fillMaxWidth().testTag("BookColumn"),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -199,6 +199,7 @@ fun BookInformation(item: Book, navController: NavController){
             modifier = Modifier
                 // Goes the table of content and changes the last accessed date
                 .clickable {
+                    viewModel.selectBook(item)
                     navController.navigate(NavRoutes.TableOfContents.route)
                     // https://www.baeldung.com/kotlin/dates
                      item.lastAccessed = LocalDate.now().toString()

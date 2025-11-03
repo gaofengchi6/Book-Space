@@ -28,14 +28,15 @@ class Chapter {
     @ColumnInfo(name = "chapterContent")
     var chapterContent: String = ""
 
-//    @ColumnInfo(name = "lastAccessedLocation")
-//    var lastAccessedLocation: ...
+    @ColumnInfo(name = "lastAccessedLocation")
+    var lastAccessedLocation: Int = 0
 
 
     constructor()
-    constructor(bookId: Int, chapterName: String, chapterContent: String){
+    constructor(bookId: Int, chapterName: String, chapterContent: String, lastAccessedLocation: Int){
         this.bookId = bookId
         this.chapterName = chapterName
         this.chapterContent = chapterContent
+        this.lastAccessedLocation = lastAccessedLocation
     }
 }

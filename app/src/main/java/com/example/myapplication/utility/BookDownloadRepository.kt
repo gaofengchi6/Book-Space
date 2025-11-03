@@ -64,6 +64,8 @@ class BookDownloadRepository(val context: Context) {
                     when (result) {
                         is ParseResult.Success -> {
                             progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
+
+                            // CREATE BOOK
                             val parsedBook = Book(
                                 title = result.title,
                                 authorName = result.author ?: "Unknown",
@@ -75,7 +77,7 @@ class BookDownloadRepository(val context: Context) {
                             val parsedChapterBook = result.chapters.mapIndexed{ index, value ->
                                 val chapterHTML = value.readText()
                                 Chapter(
-                                    bookId = parsedBook.bookId,
+                                    bookId = 1,
                                     chapterName = "Chapter ${index + 1}",
                                     chapterContent = chapterHTML,
                                     lastAccessedLocation = 0

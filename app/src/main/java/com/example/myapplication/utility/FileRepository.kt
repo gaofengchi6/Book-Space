@@ -9,7 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 
-class FileRepository(private val context: Context) {
+open class FileRepository(private val context: Context) {
 
     fun createFile(directoryName: String, fileName: String): File {
         val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
@@ -22,7 +22,7 @@ class FileRepository(private val context: Context) {
         return downloadFolder.listFiles()?.map { it.name } ?: emptyList()
     }
 
-    fun downloadFile(url: String, file: File): Boolean {
+    open fun downloadFile(url: String, file: File): Boolean {
         return try {
             val client = OkHttpClient()
             val request = Request.Builder().url(url).build()

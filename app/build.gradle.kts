@@ -22,6 +22,16 @@ android {
         testInstrumentationRunner = "com.example.myapplication.HiltTestRunner"
     }
 
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/LICENSE.md"
+            excludes += "/META-INF/LICENSE-notice.md"
+            excludes += "/META-INF/*.md"
+        }
+    }
+
+
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
         arg("room.expandProjection", "true")
@@ -85,7 +95,6 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
-    annotationProcessor("androidx.room:room-compiler:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
@@ -93,4 +102,13 @@ dependencies {
 //    implementation("com.google.dagger:hilt-android:2.52")
 //    ksp("com.google.dagger:hilt-android-compiler:2.54")
 //    implementation("androidx.hilt:hilt-navigationcompose:1.3.0")
+
+    testImplementation("io.mockk:mockk:1.13.8")
+    androidTestImplementation("app.cash.turbine:turbine:1.0.0")
+    androidTestImplementation("androidx.room:room-testing:2.6.1")
+    androidTestImplementation("androidx.test:core:1.5.0")
+    androidTestImplementation("io.mockk:mockk:1.13.8")
+    androidTestImplementation("io.mockk:mockk-agent-jvm:1.13.8")
+
+
 }

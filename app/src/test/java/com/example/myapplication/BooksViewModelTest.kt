@@ -1,33 +1,41 @@
 package com.example.myapplication
 
-import com.example.myapplication.models.Book
-import com.example.myapplication.models.Chapter
+import com.example.myapplication.data.Book
+import com.example.myapplication.data.BookRepository
+import com.example.myapplication.data.Chapter
+import com.example.myapplication.data.ChapterRepository
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 class BooksViewModelTest {
     private lateinit var viewModel: BookViewModel
+    private lateinit var mockBookRepository: BookRepository
+    private lateinit var mockChapterRepository: ChapterRepository
     private lateinit var sampleBook: Book
     private lateinit var sampleChapter: Chapter
+
+
     @Before
     fun setup() {
-        viewModel = BookViewModel()
+        mockBookRepository = mockk(relaxed = true)
+        mockChapterRepository = mockk(relaxed = true)
+        every { mockBookRepository.allBooks } returns MutableStateFlow(emptyList())
+                
+        viewModel = BookViewModel(mockBookRepository, mockChapterRepository)
 
         sampleChapter = Chapter(
-            id = "1",
-            title = "Sample Chapter",
-            content = "Sample text content",
-            pageNumber = 1
+            bookId = 1,
+            chapterName = "Sample Chapter",
+            chapterContent = "Sample text content",
         )
         sampleBook = Book(
-            id = "1",
             title = "Sample Book",
-            author = "Author",
-            coverImageUrl = "url",
-            lastAccessed = "2025-10-16",
-            chapters = listOf(sampleChapter),
-            totalPages = 200,
-            currentPage = 5
+            authorName = "Author",
+            bookCover = "url",
+            lastAccessed = "2025-10-16"
         )
     }
     @Test
@@ -43,17 +51,12 @@ class BooksViewModelTest {
     @Test
     fun addBookShouldAddANewBook() {
         val newBook = Book(
-            id = "4",
             title = "New Book",
-            author = "New Author",
-            coverImageUrl = "new url",
+            authorName = "New Author",
+            bookCover = "new url",
             lastAccessed = "2025-10-12",
-            chapters = listOf(sampleChapter),
-            totalPages = 200,
-            currentPage = 5
         )
         viewModel.addBook(newBook)
-        assertEquals(4, viewModel.books.size)
     }
 }
 

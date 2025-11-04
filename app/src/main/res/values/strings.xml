@@ -18,6 +18,8 @@
     <string name="msg_parsing_progress">Parsing… %1$d%%</string>
 
 
+
+
 <!--    parsing msg from htmlbookparser.ktl-->
     <string name="msg_starting_parsing">Starting parsing…</string>
     <string name="msg_parsing_main_file">Parsing main file: %1$s</string>
@@ -30,6 +32,8 @@
 
     <!--    hold on to the url of books-->
     <string-array name="book_urls">
-
+        <item>https://www.gutenberg.org/cache/epub/863/pg863-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/168/pg168-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
     </string-array>
 </resources>

@@ -1,6 +1,9 @@
 package com.example.myapplication.screens
 
 import android.app.Activity
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
@@ -27,6 +30,7 @@ import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.utility.ImmersiveController
 import com.example.myapplication.utility.rememberImmersiveController
+
 
 /***
  * @param navController
@@ -79,7 +83,9 @@ fun HorizontalScroll(
     val pagerState = rememberPagerState(pageCount = { chapterList.value.size })
 
     HorizontalPager(
-        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
+        state = pagerState, modifier = Modifier
+            .padding(padding)
+            .testTag("HorizontalPager")
     ) { page ->
         val chapter = chapterList.value[page]
         Column(
@@ -88,7 +94,18 @@ fun HorizontalScroll(
                 .clickable { immersiveController.toggleImmersive() }
                 .padding(dimensionResource(R.dimen.medium))
                 .testTag("Column")) {
-            Text(text = chapter.chapterContent)
+            val mUrl = chapter.chapterContent
+            // https://www.geeksforgeeks.org/kotlin/webview-in-android-using-jetpack-compose/
+            AndroidView(factory = {
+                WebView(it).apply{
+                    webViewClient = WebViewClient()
+                    webViewClient = WebViewClient()
+                    settings.allowFileAccess = true
+                    settings.domStorageEnabled = true
+                    loadUrl(mUrl)
+                }
+            })
+//            Text(text = chapter.chapterContent)
         }
     }
 }

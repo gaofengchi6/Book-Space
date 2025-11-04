@@ -84,12 +84,14 @@ class BookDownloadRepository(val context: Context) {
                             )
                             onParsed?.invoke(parsedBook)
 
+                            // CREATE CHAPTER
                             val parsedChapterBook = result.chapters.mapIndexed{ index, value ->
                                 val chapterHTML = value.readText()
+                                val chapterPath = chaptersFolder.absolutePath
                                 Chapter(
                                     bookId = 1,
-                                    chapterName = "Chapter ${index + 1}",
-                                    chapterContent = chapterHTML,
+                                    chapterName = value.nameWithoutExtension,
+                                    chapterContent = value.absolutePath,
                                     lastAccessedLocation = 0
                                 )
                             }

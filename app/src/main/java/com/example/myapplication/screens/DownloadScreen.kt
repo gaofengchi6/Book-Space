@@ -56,7 +56,7 @@ fun DownloadScreen(
 
 
     LaunchedEffect(bookViewModel) {
-        bookViewModel.initBookRepository(context)
+        bookViewModel.initBookRepository()
     }
 
     Scaffold(
@@ -154,7 +154,7 @@ fun DownloadInputField(value: String, onValueChange: (String) -> Unit, enabled: 
         value = value,
         onValueChange = onValueChange,
         enabled = enabled,
-        placeholder = { Text("Enter book URL") },
+        placeholder = { Text(stringResource(R.string.enter_book_url))},
         modifier = Modifier
             .fillMaxWidth()
             .padding(dimensionResource(R.dimen.small))

@@ -16,16 +16,21 @@ abstract class AppRoomDatabase: RoomDatabase() {
             synchronized(this) {
                 var instance = INSTANCE
                 if (instance == null) {
-//                    context.deleteDatabase("books_database")
+                    // uncomment below to delete db and remake a new one
+                    // ONLY use for testing behaviour
+                    //context.deleteDatabase("books_database")
                     instance = Room.databaseBuilder(
                         context.applicationContext,
                         AppRoomDatabase::class.java,
                         "books_database"
                     ).build()
-                    AppRoomDatabase.Companion.INSTANCE = instance
+                     INSTANCE = instance
                 }
                 return instance
+
+
             }
         }
+
     }
 }

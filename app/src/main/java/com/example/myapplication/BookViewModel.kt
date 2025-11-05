@@ -26,6 +26,8 @@ import javax.inject.Inject
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.Chapter
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
@@ -47,6 +49,8 @@ class BookViewModel @Inject constructor(
     // Stores the date since the book was last accessed
     var lastAccessed by mutableStateOf("")
 
+    var scrollY = mutableStateOf(0)
+
     // create an instance of bookdownloadrepository
     lateinit var bookDownloadRepo: BookDownloadRepository
 
@@ -57,6 +61,7 @@ class BookViewModel @Inject constructor(
             }
         }
         loadBooksFromStrings()
+        trackUserPosition()
     }
 
     fun loadChapters(bookId: Long) {
@@ -65,6 +70,25 @@ class BookViewModel @Inject constructor(
                 _allChaptersForBook.value = chapters
             }
         }
+    }
+
+    fun trackUserPosition(){
+        viewModelScope.launch {
+            while(isActive){
+                delay(300)
+                val currentPosition = scrollY.value
+                currentChapter?.let { chapter ->
+                withContext(Dispatchers.IO){
+                        chapterRepository.updateLastAccessedLocation(chapter.chapterId, currentPosition)
+                    }
+                }
+            }
+        }
+    }
+
+    fun getLastUserPosition(chapterId: Long): Int{
+        val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
+        return chapter?.lastAccessedLocation ?: 0
     }
 
     fun selectBook(book: Book) {

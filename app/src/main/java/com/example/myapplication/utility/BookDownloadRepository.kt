@@ -1,15 +1,14 @@
 package com.example.myapplication.utility
 
 import android.content.Context
-import com.example.myapplication.R
 import android.os.Environment
+import com.example.myapplication.R
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.data.HtmlBookParser
-import com.example.myapplication.data.ParseResult
 import com.example.myapplication.data.ParseProgress
+import com.example.myapplication.data.ParseResult
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
@@ -27,9 +26,9 @@ class BookDownloadRepository(val context: Context) {
     suspend fun downloadAndProcessBook(
         url: String,
         bookName: String,
-        onParsed: ((Book) -> Unit)? = null,
-        onParsedChapter: ((Chapter) -> Unit)? = null): Boolean = withContext(Dispatchers.IO)  {
-         try {
+        onParsed: ((Book, List<Chapter>) -> Unit)? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
+        try {
             // Create folders
             val booksDir = File(context.getExternalFilesDir(null), "Books")
             if (!booksDir.exists()) booksDir.mkdirs()
@@ -62,77 +61,87 @@ class BookDownloadRepository(val context: Context) {
             progressCallback?.invoke(context.getString(R.string.msg_parsing_content), 50)
             var parsingSuccess = true
 
-             parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
-                    when (result) {
-                        is ParseResult.Success -> {
-                            progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
+            parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
+                when (result) {
+                    is ParseResult.Success -> {
+                        progressCallback?.invoke(
+                            "Parsed ${result.chapters.size} chapters for '${result.title}'",
+                            100
+                        )
 
-                            val msg = context.getString(
-                                R.string.msg_parsed_chapters,
-                                result.chapters.size,
-                                result.title
+                        val msg = context.getString(
+                            R.string.msg_parsed_chapters,
+                            result.chapters.size,
+                            result.title
+                        )
+
+                        progressCallback?.invoke(msg, 100)
+
+                        // CREATE BOOK
+                        /** The parsing succeeds, the parser returns the Book metadata snd creates the Book Object **/
+                        val parsedBook = Book(
+                            title = result.title,
+                            authorName = result.author ?: "Unknown",
+                            bookCover = "Empty String",
+                            lastAccessed = LocalDate.now().toString()
+                        )
+                        /** Calls the onParsed callback function to insert the Book into the DB **/
+//                        onParsed?.invoke(parsedBook)
+
+                        // CREATE CHAPTER
+                        /** Maps through each chapter files and for each returns the corresponding metadata **/
+                        val parsedChapterBook = result.chapters.mapIndexed { index, value ->
+                            Chapter(
+                                bookId = parsedBook.bookId,
+                                chapterName = value.nameWithoutExtension,
+                                chapterContent = value.absolutePath,
+                                lastAccessedLocation = 0
                             )
-
-                            progressCallback?.invoke(msg, 100)
-
-                            // CREATE BOOK
-                            val parsedBook = Book(
-                                title = result.title,
-                                authorName = result.author ?: "Unknown",
-                                bookCover = "Empty String",
-                                lastAccessed = LocalDate.now().toString()
-                            )
-                            onParsed?.invoke(parsedBook)
-
-                            val parsedChapterBook = result.chapters.mapIndexed{ index, value ->
-                                val chapterHTML = value.readText()
-                                Chapter(
-                                    bookId = 1,
-                                    chapterName = "Chapter ${index + 1}",
-                                    chapterContent = chapterHTML,
-                                    lastAccessedLocation = 0
-                                )
-                            }
-                            parsedChapterBook.forEach(){
-                                chapter -> onParsedChapter?.invoke(chapter)
-                            }
-
-                            println("Parsed ${result.chapters.size} chapters for '${result.title}'")
                         }
-                        is ParseResult.Progress -> {
-                            when (val progress = result.progress) {
-                                is ParseProgress.Message -> {
-                                    progressCallback?.invoke(progress.text, 50)
-                                    println("Progress: ${progress.text}")
-                                }
-                                is ParseProgress.Percent -> {
-                                    val scaledPercent = 50 + (progress.value / 2)
-                                    val msg = context.getString(R.string.msg_parsing_progress, progress.value)
-                                    progressCallback?.invoke(msg, scaledPercent)
-                                    println("Progress: ${progress.value}%")
-                                }
-                                is ParseProgress.Done -> {
-                                    progressCallback?.invoke("Parsing completed", 100)
-                                    println("Parsing completed")
-                                }
+
+                        onParsed?.invoke(parsedBook, parsedChapterBook)
+
+                        println("Parsed ${result.chapters.size} chapters for '${result.title}'")
+                    }
+
+                    is ParseResult.Progress -> {
+                        when (val progress = result.progress) {
+                            is ParseProgress.Message -> {
+                                progressCallback?.invoke(progress.text, 50)
+                                println("Progress: ${progress.text}")
                             }
-                        }
-                        is ParseResult.Failure -> {
-                            parsingSuccess = false
-                            progressCallback?.invoke("Failed to parse: ${result.throwable.message}", 0)
-                            println("Failed to parse: ${result.throwable.message}")
-                            result.throwable.printStackTrace()
+
+                            is ParseProgress.Percent -> {
+                                val scaledPercent = 50 + (progress.value / 2)
+                                val msg =
+                                    context.getString(R.string.msg_parsing_progress, progress.value)
+                                progressCallback?.invoke(msg, scaledPercent)
+                                println("Progress: ${progress.value}%")
+                            }
+
+                            is ParseProgress.Done -> {
+                                progressCallback?.invoke("Parsing completed", 100)
+                                println("Parsing completed")
+                            }
                         }
                     }
-             }
-             // delete extra folders
-             val downloadDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-             downloadDir?.listFiles()?.forEach { file ->
-                 file.delete()
-             }
-             downloadDir?.delete()
 
-             parsingSuccess
+                    is ParseResult.Failure -> {
+                        parsingSuccess = false
+                        progressCallback?.invoke("Failed to parse: ${result.throwable.message}", 0)
+                        println("Failed to parse: ${result.throwable.message}")
+                        result.throwable.printStackTrace()
+                    }
+                }
+            }
+            // delete extra folders
+            val downloadDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            downloadDir?.listFiles()?.forEach { file ->
+                file.delete()
+            }
+            downloadDir?.delete()
+
+            parsingSuccess
         } catch (e: Exception) {
             e.printStackTrace()
             false

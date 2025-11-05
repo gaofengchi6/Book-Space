@@ -33,7 +33,7 @@ import kotlinx.coroutines.delay
 class BookViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val chapterRepository: ChapterRepository,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context? = null
 ) : ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
@@ -133,9 +133,9 @@ class BookViewModel @Inject constructor(
     fun downloadBook(url: String, bookName: String) {
         viewModelScope.launch {
             try {
-                statusForDownload = context.getString(R.string.status_download_start)
+                statusForDownload = context?.getString(R.string.status_download_start) ?: "Starting download…"
                 isParsing = true
-                parsingProgress = context.getString(R.string.status_init_start)
+                parsingProgress = context?.getString(R.string.status_init_start) ?: "Initializing..."
                 parsingPercentage = 0
 
 
@@ -152,16 +152,16 @@ class BookViewModel @Inject constructor(
                 }
 
                 statusForDownload = if (success) {
-                    context.getString(R.string.status_download_success)
+                    context?.getString(R.string.status_download_success) ?: "Book downloaded and processed successfully!"
                 } else {
-                    context.getString(R.string.status_download_fail)
+                    context?.getString(R.string.status_download_fail) ?: "Failed to download and process boook"
                 }
 
             } catch (e: Exception) {
-                statusForDownload = context.getString(
+                statusForDownload = context?.getString(
                     R.string.status_download_error,
                     e.message ?: "Unknown error"
-                )
+                ) ?: ""
             } finally {
                 isParsing = false
                 parsingProgress = ""
@@ -181,6 +181,8 @@ class BookViewModel @Inject constructor(
 
     // initialized the repo for downloading book
     fun initBookRepository() {
+        if (context == null) return
+
         if (!::bookDownloadRepo.isInitialized) {
             bookDownloadRepo = BookDownloadRepository(context)
             bookDownloadRepo.setProgressCallback { message, percent ->
@@ -205,7 +207,7 @@ class BookViewModel @Inject constructor(
    private fun downloadBooksFromStrings() {
         initBookRepository()
 
-        val bookUrls = context.resources.getStringArray(R.array.book_urls)
+        val bookUrls = context?.resources?.getStringArray(R.array.book_urls) ?: emptyArray()
 
         viewModelScope.launch {
             bookUrls.forEach { url ->
@@ -217,6 +219,7 @@ class BookViewModel @Inject constructor(
 
     //load the books from the strings
     private fun loadBooksFromStrings() {
+        if( context == null) return
         viewModelScope.launch {
             val currentBooks = bookRepository.getAllBooksOnce()
             if (currentBooks.isEmpty()) {

@@ -98,6 +98,7 @@ class BookDownloadRepositoryTest {
     }
 
     @Test
+    // if you get an error in console, its bc of the printStackTrace, theres no error
     fun downloadAndProcessBook_ReturnFalseTest() = runBlocking {
         val fakeZip = File(tempDir, "book.zip")
 

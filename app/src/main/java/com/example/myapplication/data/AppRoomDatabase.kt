@@ -29,5 +29,6 @@ abstract class AppRoomDatabase: RoomDatabase() {
                 return instance
             }
         }
+
     }
 }

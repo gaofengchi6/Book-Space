@@ -44,7 +44,7 @@ class BookDownloadRepository(val context: Context) {
             if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
 
             // Download the book zip
-            progressCallback?.invoke("Downloading book...", 0)
+            progressCallback?.invoke(context.getString(R.string.msg_downloading_book), 0)
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
             val success = fileRepo.downloadFile(url, downloadFile)
             if (!success) return@withContext false
@@ -65,7 +65,8 @@ class BookDownloadRepository(val context: Context) {
              parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
                     when (result) {
                         is ParseResult.Success -> {
-                            progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
+
+//                            progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
 
                             val msg = context.getString(
                                 R.string.msg_parsed_chapters,
@@ -112,14 +113,15 @@ class BookDownloadRepository(val context: Context) {
                                     println("Progress: ${progress.value}%")
                                 }
                                 is ParseProgress.Done -> {
-                                    progressCallback?.invoke("Parsing completed", 100)
+                                    progressCallback?.invoke(context.getString(R.string.msg_parsing_completed), 100)
                                     println("Parsing completed")
                                 }
                             }
                         }
                         is ParseResult.Failure -> {
                             parsingSuccess = false
-                            progressCallback?.invoke("Failed to parse: ${result.throwable.message}", 0)
+                            val errorMsg = context.getString(R.string.msg_failed_to_parse, result.throwable.message ?: context.getString(R.string.unknown_error))
+                            progressCallback?.invoke(errorMsg, 0)
                             println("Failed to parse: ${result.throwable.message}")
                             result.throwable.printStackTrace()
                         }

@@ -28,6 +28,11 @@
     <string name="msg_creating_single_chapter">Creating single chapter…</string>
     <string name="msg_processing_chapter">Processing chapter %1$d/%2$d: %3$s…</string>
 
+    <string name="enter_book_url">Enter a book url</string>
+    <string name="unknown_error">Failed to parse: %1$s</string>
+    <string name="status_download_success">Book downloaded and processed successfully!</string>
+    <string name="status_download_fail">Failed to download and process book</string>
+    <string name="status_download_error">Error: %1$s</string>
 
 
     <!--    hold on to the url of books-->

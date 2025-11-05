@@ -119,13 +119,16 @@ class BookViewModel @Inject constructor(
                 }
 
                 statusForDownload = if (success) {
-                    "Book downloaded and processed successfully!"
+                    context.getString(R.string.status_download_success)
                 } else {
-                    "Failed to download and process book"
+                    context.getString(R.string.status_download_fail)
                 }
 
             } catch (e: Exception) {
-                statusForDownload = "Error: ${e.message}"
+                statusForDownload = context.getString(
+                    R.string.status_download_error,
+                    e.message ?: "Unknown error"
+                )
             } finally {
                 isParsing = false
                 parsingProgress = ""

@@ -22,11 +22,26 @@ class Book {
     @ColumnInfo(name = "lastAccessed")
     var lastAccessed: String = ""
 
+    @ColumnInfo(name = "storageURL")
+    var storageURL: String = ""
+
+    @ColumnInfo(name = "sourceURL")
+    var sourceURL: String = ""
+
     constructor()
-    constructor(title: String, authorName: String, bookCover: String, lastAccessed: String){
+
+    constructor(title: String,
+                authorName: String,
+                bookCover: String,
+                lastAccessed: String,
+                storageURL: String,
+                sourceURL: String
+    ){
         this.title = title
         this.authorName = authorName
         this.bookCover = bookCover
         this.lastAccessed = lastAccessed
+        this.storageURL = storageURL
+        this.sourceURL = sourceURL
     }
 }

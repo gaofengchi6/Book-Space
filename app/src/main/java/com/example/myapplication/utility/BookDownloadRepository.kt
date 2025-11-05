@@ -83,7 +83,9 @@ class BookDownloadRepository(val context: Context) {
                             title = result.title,
                             authorName = result.author ?: "Unknown",
                             bookCover = "Empty String",
-                            lastAccessed = LocalDate.now().toString()
+                            lastAccessed = LocalDate.now().toString(),
+                            storageURL = bookFolder.absolutePath,
+                            sourceURL = url
                         )
                         /** Calls the onParsed callback function to insert the Book into the DB **/
 //                        onParsed?.invoke(parsedBook)

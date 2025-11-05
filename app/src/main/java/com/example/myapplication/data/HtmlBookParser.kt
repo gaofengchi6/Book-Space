@@ -329,27 +329,7 @@ class HtmlBookParser(private val context: Context) {
 
         return sb.toString().trim()
     }
-
-    /**
-     * Check if an element should be included in chapter content
-     */
-    private fun shouldIncludeElement(element: Element): Boolean {
-        // don't include other chapter markers
-        if (isLikelyChapterMarker(element)){
-            return false
-        }
-        // don't include empty elements
-        if (element.text().isBlank() && element.children().isEmpty()) {
-            return false
-        }
-        // don't include elements that are parent of chapter markers
-        element.children().forEach { child ->
-            if (isLikelyChapterMarker(child)){
-                return false
-            }
-        }
-        return true
-    }
+    
     /**
      * Debug method to log what chapters are being detected (in case there's unhandled situation)
      */
@@ -362,26 +342,6 @@ class HtmlBookParser(private val context: Context) {
             println("$index: [$tag] [$classes] '$text'")
         }
     }
-
-    /**
-     * Check if we should include the content of a chapter marker element itself
-     */
-    private fun shouldIncludeElementContent(element: Element): Boolean {
-        val tag = element.tagName()
-        val text = element.text().trim()
-        // always include heading elements (h1-h6) as they contain the actual chapter title
-        if (tag.matches(Regex("h[1-6]"))) {
-            return true
-        }
-
-        // Include elements that have substantial content beyond just being a marker
-        if (text.length > 20 || element.children().isNotEmpty()) {
-            return true
-        }
-
-        return false
-    }
-
 
     /**
      * Write HTML content to file with proper structure

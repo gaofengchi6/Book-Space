@@ -5,7 +5,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = [Book::class, Chapter::class], version = 1)
+@Database(entities = [Book::class, Chapter::class], version = 2)
 abstract class AppRoomDatabase: RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun chapterDao(): ChapterDao
@@ -16,6 +16,7 @@ abstract class AppRoomDatabase: RoomDatabase() {
             synchronized(this) {
                 var instance = INSTANCE
                 if (instance == null) {
+//                    context.deleteDatabase("books_database")
                     instance = Room.databaseBuilder(
                         context.applicationContext,
                         AppRoomDatabase::class.java,

@@ -1,7 +1,6 @@
 package com.example.myapplication.screens
 
 import android.app.Activity
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
@@ -18,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -31,13 +31,6 @@ import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.utility.ImmersiveController
 import com.example.myapplication.utility.rememberImmersiveController
 
-
-/***
- * @param navController
- * @param viewModel
- * @param navBar
- * Creates an immersive screen that shows the content of a chapter
- */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun ReadingScreen(
@@ -76,14 +69,40 @@ fun ReadingScreen(
  */
 @Composable
 fun HorizontalScroll(
-    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
+    viewModel: BookViewModel,
+    immersiveController: ImmersiveController,
+    padding: PaddingValues,
 ) {
     // Gets the list of chapters
     val chapterList = viewModel.allChaptersForBook.collectAsState()
-    val pagerState = rememberPagerState(pageCount = { chapterList.value.size })
+    val currentChapter = viewModel.currentChapter
+    val initialPage = remember(chapterList.value, currentChapter) {
+        chapterList.value.indexOfFirst { it.chapterId == currentChapter?.chapterId }.coerceAtLeast(0)
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = initialPage,
+        pageCount = { chapterList.value.size }
+    )
+    // Update current chapter when user swipes
+    LaunchedEffect(pagerState.currentPage) {
+        val chapter = chapterList.value.getOrNull(pagerState.currentPage)
+        chapter?.let {
+            viewModel.selectChapter(it)
+            println("DEBUG: Switched to chapter: ${it.chapterName} at index ${pagerState.currentPage}")
+        }
+    }
+    // If currentChapter changes externally, scroll to it
+    LaunchedEffect(currentChapter) {
+        val newIndex = chapterList.value.indexOfFirst { it.chapterId == currentChapter?.chapterId }
+        if (newIndex >= 0 && newIndex != pagerState.currentPage) {
+            pagerState.scrollToPage(newIndex)
+        }
+    }
 
     HorizontalPager(
-        state = pagerState, modifier = Modifier
+        state = pagerState,
+        modifier = Modifier
             .padding(padding)
             .testTag("HorizontalPager")
     ) { page ->
@@ -93,19 +112,18 @@ fun HorizontalScroll(
                 .fillMaxSize()
                 .clickable { immersiveController.toggleImmersive() }
                 .padding(dimensionResource(R.dimen.medium))
-                .testTag("Column")) {
-            val mUrl = chapter.chapterContent
-            // https://www.geeksforgeeks.org/kotlin/webview-in-android-using-jetpack-compose/
-            AndroidView(factory = {
-                WebView(it).apply{
-                    webViewClient = WebViewClient()
+                .testTag("Column")
+        ) {
+            val filePath = chapter.chapterContent
+
+            AndroidView(factory = { context ->
+                WebView(context).apply {
                     webViewClient = WebViewClient()
                     settings.allowFileAccess = true
                     settings.domStorageEnabled = true
-                    loadUrl(mUrl)
+                    loadUrl("file://$filePath")
                 }
             })
-//            Text(text = chapter.chapterContent)
         }
     }
 }

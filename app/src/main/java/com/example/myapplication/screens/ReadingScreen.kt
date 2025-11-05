@@ -126,6 +126,7 @@ fun HorizontalScroll(
                     // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
                     scrollTo(0, savedScroll)
 
+                    // https://developer.android.com/reference/android/view/View.OnScrollChangeListener
                     setOnScrollChangeListener(){
                         _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
                     }

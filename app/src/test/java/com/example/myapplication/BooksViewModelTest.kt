@@ -53,7 +53,9 @@ class BooksViewModelTest {
             title = "Sample Book",
             authorName = "Author",
             bookCover = "url",
-            lastAccessed = "2025-10-16"
+            lastAccessed = "2025-10-16",
+            storageURL = "/extracted",
+            sourceURL = "link"
         )
     }
 
@@ -81,6 +83,8 @@ class BooksViewModelTest {
             authorName = "New Author",
             bookCover = "new url",
             lastAccessed = "2025-10-12",
+            storageURL = "/extracted",
+            sourceURL = "link"
         )
         viewModel.addBook(newBook, listOf(sampleChapter))
     }

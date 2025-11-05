@@ -86,7 +86,9 @@ class BookDownloadRepository(val context: Context) {
                             title = result.title,
                             authorName = result.author ?: "Unknown",
                             bookCover = coverPath ?: "",
-                            lastAccessed = LocalDate.now().toString()
+                            lastAccessed = LocalDate.now().toString(),
+                            storageURL = bookFolder.absolutePath,
+                            sourceURL = url
                         )
 
                         // CREATE CHAPTER

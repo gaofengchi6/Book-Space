@@ -32,6 +32,8 @@ import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
 import com.example.myapplication.utility.rememberImmersiveController
+import org.jsoup.Jsoup
+import java.io.File
 
 /***
  * @param navController
@@ -108,7 +110,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
 @Composable
 fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavController){
     Text(
-        text = chapter.chapterName,
+        text = formatChapterName(chapter.chapterName),
         modifier = Modifier
             .fillMaxWidth()
             .clickable{
@@ -127,4 +129,14 @@ fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavContr
             .padding(dimensionResource(R.dimen.medium))
             .testTag("TextBox2"),
     )
+}
+
+@Composable
+fun formatChapterName(fileName: String): String {
+    return fileName
+            .replace('_', ' ')
+            .split(' ')
+            .joinToString(" ") {
+                word -> word.replaceFirstChar { it.uppercaseChar() }
+            }
 }

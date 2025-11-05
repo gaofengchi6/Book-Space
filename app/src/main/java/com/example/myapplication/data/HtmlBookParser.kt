@@ -139,7 +139,7 @@ class HtmlBookParser(private val context: Context) {
             }
         } else {
             // Fallback to heading-based
-            val headings = doc.select("h1, h2, h3, h4, h5, h6").filter {isLikelyChapterHeading(it, bookTitle) }
+            val headings = doc.select("h1, h2, h3, h4, h5, h6").toList().filter{isLikelyChapterHeading(it, bookTitle) }
             for ((index, heading) in headings.withIndex()) {
                 val chapterContent = extractChapterContentFromHeading(heading, index, headings)
                 val title = extractChapterTitle(heading) ?: "Chapter ${index + 1}"
@@ -158,13 +158,13 @@ class HtmlBookParser(private val context: Context) {
         // find all potential chapter markers
         val allPotential = mutableListOf<Element>()
         //Look for header divs with chapter content
-        val headerDivs = doc.select("div.header").filter {
+        val headerDivs = doc.select("div.header").toList().filter{
             it.text().contains("CHAPTER", ignoreCase = true)
         }
         allPotential.addAll(headerDivs)
 
         // Look for h2 elements with chapter content
-        val h2Elements = doc.select("h2").filter {
+        val h2Elements = doc.select("h2").toList().filter {
             it.text().contains("CHAPTER", ignoreCase = true)
         }
         allPotential.addAll(h2Elements)

@@ -38,6 +38,7 @@ class BooksViewModelTest {
         Dispatchers.setMain(testDispatcher)
         mockBookRepository = mockk(relaxed = true)
         mockChapterRepository = mockk(relaxed = true)
+        mockContext = mockk(relaxed = true)
         every { mockBookRepository.allBooks } returns MutableStateFlow(emptyList())
                 
         viewModel = BookViewModel(mockBookRepository, mockChapterRepository, mockContext)
@@ -87,6 +88,19 @@ class BooksViewModelTest {
             sourceURL = "link"
         )
         viewModel.addBook(newBook, listOf(sampleChapter))
+    }
+
+    @Test
+    fun updateParsingProgressUpdateStatusTest() {
+        viewModel.updateParsingProgress(50.toString())
+        assertEquals(50.toString(), viewModel.parsingProgress)
+    }
+
+    @Test
+    fun clearStatusShouldResetProgressTest() {
+        viewModel.updateParsingProgress(80.toString())
+        viewModel.clearStatus()
+        assertEquals("", viewModel.parsingProgress)
     }
 }
 

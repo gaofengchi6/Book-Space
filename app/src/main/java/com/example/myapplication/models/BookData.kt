@@ -14,6 +14,8 @@ data class BookData(
     val authorName: String,
     val bookCover: String,
     var lastAccessed: String,
+    var storageURL: String,
+    var sourceURL: String
 //    val chapters: List<Chapter> = emptyList(),
 )
 /***

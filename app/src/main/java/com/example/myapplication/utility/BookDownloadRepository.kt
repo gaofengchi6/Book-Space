@@ -1,14 +1,16 @@
 package com.example.myapplication.utility
 
 import android.content.Context
-import android.os.Environment
 import com.example.myapplication.R
+import android.os.Environment
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.data.HtmlBookParser
-import com.example.myapplication.data.ParseProgress
 import com.example.myapplication.data.ParseResult
+import com.example.myapplication.data.ParseProgress
+
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
@@ -45,7 +47,7 @@ class BookDownloadRepository(val context: Context) {
             val coverImageFolder = File(extractedFolder, "images")
 
             // Download the book zip
-            progressCallback?.invoke("Downloading book...", 0)
+            progressCallback?.invoke(context.getString(R.string.msg_downloading_book), 0)
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
             val success = fileRepo.downloadFile(url, downloadFile)
             if (!success) return@withContext false
@@ -63,13 +65,11 @@ class BookDownloadRepository(val context: Context) {
             progressCallback?.invoke(context.getString(R.string.msg_parsing_content), 50)
             var parsingSuccess = true
 
-            parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
-                when (result) {
-                    is ParseResult.Success -> {
-                        progressCallback?.invoke(
-                            "Parsed ${result.chapters.size} chapters for '${result.title}'",
-                            100
-                        )
+             parser.parseBookFolder(extractedFolder, chaptersFolder).collect { result ->
+                    when (result) {
+                        is ParseResult.Success -> {
+
+//                            progressCallback?.invoke("Parsed ${result.chapters.size} chapters for '${result.title}'", 100)
 
                         val msg = context.getString(
                             R.string.msg_parsed_chapters,
@@ -87,6 +87,9 @@ class BookDownloadRepository(val context: Context) {
                             authorName = result.author ?: "Unknown",
                             bookCover = coverPath ?: "",
                             lastAccessed = LocalDate.now().toString()
+                            
+                            storageURL = bookFolder.absolutePath,
+                            sourceURL = url
                         )
 
                         // CREATE CHAPTER
@@ -121,7 +124,7 @@ class BookDownloadRepository(val context: Context) {
                             }
 
                             is ParseProgress.Done -> {
-                                progressCallback?.invoke("Parsing completed", 100)
+                                progressCallback?.invoke(context.getString(R.string.msg_parsing_completed), 100)
                                 println("Parsing completed")
                             }
                         }
@@ -129,8 +132,8 @@ class BookDownloadRepository(val context: Context) {
 
                     is ParseResult.Failure -> {
                         parsingSuccess = false
-                        progressCallback?.invoke("Failed to parse: ${result.throwable.message}", 0)
-                        println("Failed to parse: ${result.throwable.message}")
+                        val errorMsg = context.getString(R.string.msg_failed_to_parse, result.throwable.message ?: context.getString(R.string.unknown_error))
+                        progressCallback?.invoke(errorMsg, 0)
                         result.throwable.printStackTrace()
                     }
                 }
@@ -155,5 +158,7 @@ class BookDownloadRepository(val context: Context) {
         this.delete()
         return result
     }
+
+
 
 }

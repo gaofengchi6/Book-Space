@@ -109,9 +109,9 @@ class BookViewModel @Inject constructor(
     fun downloadBook(url: String, bookName: String) {
         viewModelScope.launch {
             try {
-                statusForDownload = "Starting download..."
+                statusForDownload = context.getString(R.string.status_download_start)
                 isParsing = true
-                parsingProgress = "Initializing..."
+                parsingProgress = context.getString(R.string.status_init_start)
                 parsingPercentage = 0
 
 

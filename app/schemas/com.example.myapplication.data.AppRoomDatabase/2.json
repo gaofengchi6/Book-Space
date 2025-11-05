@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "256193c06d0311d14ee49fe57056dea5",
+    "identityHash": "afe78d2a89d1d1e28e1a4506d11449d4",
     "entities": [
       {
         "tableName": "book",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`bookId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `authorName` TEXT NOT NULL, `bookCover` TEXT NOT NULL, `lastAccessed` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`bookId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `authorName` TEXT NOT NULL, `bookCover` TEXT NOT NULL, `lastAccessed` TEXT NOT NULL, `storageURL` TEXT NOT NULL, `sourceURL` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "bookId",
@@ -35,6 +35,18 @@
           {
             "fieldPath": "lastAccessed",
             "columnName": "lastAccessed",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "storageURL",
+            "columnName": "storageURL",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceURL",
+            "columnName": "sourceURL",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -108,7 +120,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '256193c06d0311d14ee49fe57056dea5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'afe78d2a89d1d1e28e1a4506d11449d4')"
     ]
   }
 }

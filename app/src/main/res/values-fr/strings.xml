@@ -28,6 +28,8 @@
     <string name="status_download_success">Le livre a été downloader et analyzer avec succès!</string>
     <string name="status_download_fail">Le livre n\'a pas pu être downloader et analyzer</string>
     <string name="status_download_error">Erreur: %1$s</string>
+    <string name="status_download_start">Commencement du download…</string>
+    <string name="status_init_start">Initialisation…</string>
 
     <string-array name="book_urls">
         <item>https://www.gutenberg.org/cache/epub/863/pg863-h.zip</item>

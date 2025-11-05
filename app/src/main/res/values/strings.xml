@@ -33,6 +33,8 @@
     <string name="status_download_success">Book downloaded and processed successfully!</string>
     <string name="status_download_fail">Failed to download and process book</string>
     <string name="status_download_error">Error: %1$s</string>
+    <string name="status_download_start">Starting download…</string>
+    <string name="status_init_start">Initializing…</string>
 
 
     <!--    hold on to the url of books-->

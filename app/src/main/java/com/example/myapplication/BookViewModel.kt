@@ -1,10 +1,12 @@
 package com.example.myapplication
 
+import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -27,7 +29,7 @@ import com.example.myapplication.data.Chapter
 @HiltViewModel
 class BookViewModel @Inject constructor(
     private val bookRepository: BookRepository,
-    private val chapterRepository: ChapterRepository
+    private val chapterRepository: ChapterRepository,
 ) : ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
@@ -98,7 +100,7 @@ class BookViewModel @Inject constructor(
     fun downloadBook(url: String, bookName: String) {
         viewModelScope.launch {
             try {
-                statusForDownload = "Starting download..."  // To be added to string resources
+                statusForDownload = "Starting download..."
                 isParsing = true
                 parsingProgress = "Initializing..."
                 parsingPercentage = 0
@@ -159,4 +161,20 @@ class BookViewModel @Inject constructor(
         parsingPercentage = 0
         isParsing = false
     }
+
+    // initialized the books from strings.xml
+    fun downloadBooksFromStrings(context: Context) {
+        initBookRepository(context)
+
+        val bookUrls = context.resources.getStringArray(R.array.book_urls)
+
+        viewModelScope.launch {
+            bookUrls.forEach { url ->
+                val bookName = url.substringAfterLast("/").substringBeforeLast(".")
+                downloadBook(url, bookName)
+            }
+        }
+    }
+
+
 }

@@ -6,18 +6,22 @@ import com.example.myapplication.data.BookRepository
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.data.ChapterRepository
 import io.mockk.every
-import io.mockk.mockk
+import io.mockk.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.*
 
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -30,7 +34,7 @@ class BooksViewModelTest {
     private lateinit var sampleBook: Book
     private lateinit var sampleChapter: Chapter
 
-    private val testDispatcher = UnconfinedTestDispatcher()
+    private val testDispatcher = StandardTestDispatcher()
 
 
     @Before
@@ -102,5 +106,9 @@ class BooksViewModelTest {
         viewModel.clearStatus()
         assertEquals("", viewModel.parsingProgress)
     }
+
+
+
+
 }
 

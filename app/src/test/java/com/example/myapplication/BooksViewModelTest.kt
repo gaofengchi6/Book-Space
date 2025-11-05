@@ -21,7 +21,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.*
 
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -107,7 +106,36 @@ class BooksViewModelTest {
         assertEquals("", viewModel.parsingProgress)
     }
 
+    @Test
+    fun addBookToDBTest() = runTest {
+        val newBook = Book(
+            title = "New Book",
+            authorName = sampleBook.authorName,
+            bookCover = sampleBook.bookCover,
+            lastAccessed = sampleBook.lastAccessed,
+            storageURL = sampleBook.storageURL,
+            sourceURL = sampleBook.sourceURL
+        )
 
+        val chapters = listOf(sampleChapter)
+
+        coEvery { mockBookRepository.insertBook(any()) } returns 1L
+        coEvery { mockChapterRepository.insertChapter(any()) } just Runs
+
+        viewModel.addBook(newBook, chapters)
+
+        coVerify { mockBookRepository.insertBook(newBook) }
+        coVerify(exactly = chapters.size) { mockChapterRepository.insertChapter(any()) }
+    }
+
+    @Test
+    fun addChapterToDBTest() = runTest {
+        coEvery { mockChapterRepository.insertChapter(any()) } just Runs
+
+        viewModel.addChapter(sampleChapter)
+
+        coVerify { mockChapterRepository.insertChapter(sampleChapter) }
+    }
 
 
 }

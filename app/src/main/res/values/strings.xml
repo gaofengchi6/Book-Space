@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">My Application</string>
+    <string name="download_book">Download Book</string>
+    <string name="download_button">Download</string>
+    <string name="home_navigation">Home</string>
+    <string name="table_of_content_navigation">Table of Content</string>
+    <string name="no_chapter_selected">No chapter selected</string>
+    <string name="search_word">Search for word(s) in book</string>
 </resources>

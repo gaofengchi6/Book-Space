@@ -17,4 +17,8 @@ class ChapterRepository @Inject constructor(
     suspend fun insertChapter(chapter: Chapter){
         return chapterDao.insertChapter(chapter)
     }
+
+    suspend fun updateLastAccessedLocation(chapterId: Long, scrollY: Int){
+        return chapterDao.updateLastAccessedLocation(chapterId, scrollY)
+    }
 }

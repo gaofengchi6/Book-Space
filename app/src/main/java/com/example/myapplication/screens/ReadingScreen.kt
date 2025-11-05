@@ -115,13 +115,20 @@ fun HorizontalScroll(
                 .testTag("Column")
         ) {
             val filePath = chapter.chapterContent
-
+            val savedScroll = viewModel.getLastUserPosition(chapter.chapterId)
             AndroidView(factory = { context ->
                 WebView(context).apply {
                     webViewClient = WebViewClient()
                     settings.allowFileAccess = true
                     settings.domStorageEnabled = true
                     loadUrl("file://$filePath")
+
+                    // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
+                    scrollTo(0, savedScroll)
+
+                    setOnScrollChangeListener(){
+                        _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
+                    }
                 }
             })
         }

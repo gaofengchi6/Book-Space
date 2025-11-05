@@ -119,7 +119,6 @@ class BookViewModel @Inject constructor(
                                 addBook(parsedBook, parsedChapterBook)
                             }
                                    },
-//                        onParsedChapter = { parsedChapterBook -> addChapter(parsedChapterBook) }
                     )
                 }
 

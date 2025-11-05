@@ -27,7 +27,6 @@ class BookDownloadRepository(val context: Context) {
         url: String,
         bookName: String,
         onParsed: ((Book, List<Chapter>) -> Unit)? = null,
-//        onParsedChapter: ((Chapter) -> Unit)? = null
     ): Boolean = withContext(Dispatchers.IO) {
         try {
             // Create folders
@@ -99,10 +98,6 @@ class BookDownloadRepository(val context: Context) {
                                 lastAccessedLocation = 0
                             )
                         }
-                        /*** After building the chapter list, it invokes the callback **/
-//                        parsedChapterBook.forEach() { chapter ->
-//                            onParsedChapter?.invoke(chapter)
-//                        }
 
                         onParsed?.invoke(parsedBook, parsedChapterBook)
 

@@ -11,10 +11,10 @@ interface ChapterDao {
     suspend fun insertChapter(chapter: Chapter)
 
     @Query("SELECT * FROM chapter WHERE bookId = :bookId")
-    fun findChaptersForBook(bookId: Int):Flow<List<Chapter>>
+    fun findChaptersForBook(bookId: Long):Flow<List<Chapter>>
 
     @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
-    fun findChapter(chapterId: Int):Flow<List<Chapter>>
+    fun findChapter(chapterId: Long):Flow<List<Chapter>>
 
 //    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
 //    fun deleteChapter(chapterId: Int)

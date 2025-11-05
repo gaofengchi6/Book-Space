@@ -6,11 +6,11 @@ import javax.inject.Inject
 class ChapterRepository @Inject constructor(
     private val chapterDao: ChapterDao
 ) {
-    fun allChaptersForBook(bookId: Int): Flow<List<Chapter>>{
+    fun allChaptersForBook(bookId: Long): Flow<List<Chapter>>{
         return chapterDao.findChaptersForBook(bookId)
     }
 
-    fun findChapter(chapterId: Int): Flow<List<Chapter>>{
+    fun findChapter(chapterId: Long): Flow<List<Chapter>>{
         return chapterDao.findChapter(chapterId)
     }
 

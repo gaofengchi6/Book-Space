@@ -17,10 +17,10 @@ import androidx.room.Entity
 class Chapter {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "chapterId")
-    var chapterId: Int = 0
+    var chapterId: Long = 0L
 
     @ColumnInfo(name = "bookId")
-    var bookId: Int = 0
+    var bookId: Long = 0L
 
     @ColumnInfo(name = "chapterName")
     var chapterName: String = ""
@@ -33,7 +33,7 @@ class Chapter {
 
 
     constructor()
-    constructor(bookId: Int, chapterName: String, chapterContent: String, lastAccessedLocation: Int){
+    constructor(bookId: Long, chapterName: String, chapterContent: String, lastAccessedLocation: Int){
         this.bookId = bookId
         this.chapterName = chapterName
         this.chapterContent = chapterContent

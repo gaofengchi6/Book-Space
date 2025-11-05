@@ -12,9 +12,9 @@ class BookRepository @Inject constructor(
         return bookDao.findBook(title)
     }
 
-    suspend fun insertBook(newBook: Book): Int {
+    suspend fun insertBook(newBook: Book): Long {
         val iD = bookDao.insertBook(newBook)
-        return iD.toInt()
+        return iD
     }
 
     suspend fun deleteBook(title: String){

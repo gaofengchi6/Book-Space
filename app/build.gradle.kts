@@ -110,5 +110,5 @@ dependencies {
     androidTestImplementation("io.mockk:mockk:1.13.8")
     androidTestImplementation("io.mockk:mockk-agent-jvm:1.13.8")
 
-
+    implementation(libs.coil.compose)
 }

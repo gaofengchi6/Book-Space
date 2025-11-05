@@ -355,6 +355,12 @@ class HtmlBookParser(private val context: Context) {
                         <meta charset="UTF-8">
                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
                         <title>Chapter</title>
+                        <style>
+                            img { 
+                                max-width: 100%; 
+                                height: auto; 
+                            }
+                        </style>
                         
                     </head>
                     <body>

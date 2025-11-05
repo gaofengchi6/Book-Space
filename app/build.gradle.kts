@@ -110,5 +110,9 @@ dependencies {
     androidTestImplementation("io.mockk:mockk:1.13.8")
     androidTestImplementation("io.mockk:mockk-agent-jvm:1.13.8")
 
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+
+
     implementation(libs.coil.compose)
 }

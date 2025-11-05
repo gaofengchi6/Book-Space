@@ -44,6 +44,8 @@ class BookDownloadRepository(val context: Context) {
             val chaptersFolder = File(bookFolder, "chapters")
             if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
 
+            val coverImageFolder = File(extractedFolder, "images")
+
             // Download the book zip
             progressCallback?.invoke(context.getString(R.string.msg_downloading_book), 0)
             val downloadFile = fileRepo.createFile(bookName, "$bookName.zip")
@@ -79,16 +81,13 @@ class BookDownloadRepository(val context: Context) {
 
                         // CREATE BOOK
                         /** The parsing succeeds, the parser returns the Book metadata snd creates the Book Object **/
+                        val coverPath = findCoverImage(extractedFolder)
                         val parsedBook = Book(
                             title = result.title,
                             authorName = result.author ?: "Unknown",
-                            bookCover = "Empty String",
-                            lastAccessed = LocalDate.now().toString(),
-                            storageURL = bookFolder.absolutePath,
-                            sourceURL = url
+                            bookCover = coverPath ?: "",
+                            lastAccessed = LocalDate.now().toString()
                         )
-                        /** Calls the onParsed callback function to insert the Book into the DB **/
-//                        onParsed?.invoke(parsedBook)
 
                         // CREATE CHAPTER
                         /** Maps through each chapter files and for each returns the corresponding metadata **/

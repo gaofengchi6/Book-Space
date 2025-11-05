@@ -34,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.data.Book
@@ -170,8 +171,10 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
  */
 @Composable
 fun BookCover(item: Book) {
-    Image(
-        painter = painterResource(id = R.drawable.ic_launcher_foreground),
+    val coverPath = item.bookCover
+    println("Cover path: ${item.bookCover}")
+    AsyncImage(
+        model = coverPath,
         contentDescription = item.title,
         modifier = Modifier
             .size(

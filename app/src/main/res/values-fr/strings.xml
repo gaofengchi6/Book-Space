@@ -15,6 +15,23 @@
     <string name="msg_failed_to_parse">Échec de l\'analyse : %1$s</string>
     <string name="msg_parsed_chapters">%1$d chapitres analysés pour "%2$s"</string>
     <string name="msg_parsing_progress">Analyse… %1$d%%</string>
+
+    <string name="msg_starting_parsing">Commencement de l\'analyze…</string>
+    <string name="msg_parsing_main_file">Analyse du document principal: %1$s</string>
+    <string name="msg_found_book">Livre Trouver: %1$s par %2$s</string>
+    <string name="msg_found_chapters">Trouver %1$d chapitres</string>
+    <string name="msg_creating_single_chapter">Créer un seul chapitre…</string>
+    <string name="msg_processing_chapter">Traitement du chapitre %1$d/%2$d: %3$s…</string>
+
+    <string name="enter_book_url">Entrer le lien du livre</string>
+    <string name="unknown_error">Erreur durant l\'analyze: %1$s</string>
+    <string name="status_download_success">Le livre a été downloader et analyzer avec succès!</string>
+    <string name="status_download_fail">Le livre n\'a pas pu être downloader et analyzer</string>
+    <string name="status_download_error">Erreur: %1$s</string>
+
     <string-array name="book_urls">
+        <item>https://www.gutenberg.org/cache/epub/863/pg863-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/168/pg168-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
     </string-array>
 </resources>

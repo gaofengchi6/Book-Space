@@ -20,4 +20,10 @@ class BookRepository @Inject constructor(
     suspend fun deleteBook(title: String){
         bookDao.deleteBook(title)
     }
+
+    // for strings.xml
+    suspend fun getAllBooksOnce(): List<Book> {
+        return bookDao.getAllBooksOnce()
+    }
+
 }

@@ -18,4 +18,8 @@ interface BookDao {
 
     @Query("SELECT * FROM book")
     fun getAllBooks(): Flow<List<Book>>
+
+    // its for the string.xml fetch on first app open
+    @Query("SELECT * FROM book")
+    suspend fun getAllBooksOnce(): List<Book>
 }

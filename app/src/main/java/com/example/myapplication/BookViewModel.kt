@@ -25,11 +25,13 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import com.example.myapplication.data.Book
 import com.example.myapplication.data.Chapter
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val chapterRepository: ChapterRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
@@ -54,6 +56,7 @@ class BookViewModel @Inject constructor(
                 books -> _allBooks.value = books
             }
         }
+        loadBooksFromStrings()
     }
 
     fun loadChapters(bookId: Int){
@@ -141,7 +144,7 @@ class BookViewModel @Inject constructor(
 //    }
 
     // initialized the repo for downloading book
-    fun initBookRepository(context: Context) {
+    fun initBookRepository() {
         if (!::bookDownloadRepo.isInitialized) {
             bookDownloadRepo = BookDownloadRepository(context)
             bookDownloadRepo.setProgressCallback { message, percent ->
@@ -163,8 +166,8 @@ class BookViewModel @Inject constructor(
     }
 
     // initialized the books from strings.xml
-    fun downloadBooksFromStrings(context: Context) {
-        initBookRepository(context)
+   private fun downloadBooksFromStrings() {
+        initBookRepository()
 
         val bookUrls = context.resources.getStringArray(R.array.book_urls)
 
@@ -172,6 +175,16 @@ class BookViewModel @Inject constructor(
             bookUrls.forEach { url ->
                 val bookName = url.substringAfterLast("/").substringBeforeLast(".")
                 downloadBook(url, bookName)
+            }
+        }
+    }
+
+    //load the books from the strings
+    private fun loadBooksFromStrings() {
+        viewModelScope.launch {
+            val currentBooks = bookRepository.getAllBooksOnce()
+            if (currentBooks.isEmpty()) {
+                downloadBooksFromStrings()
             }
         }
     }

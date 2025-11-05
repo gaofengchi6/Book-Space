@@ -56,7 +56,7 @@ fun DownloadScreen(
 
 
     LaunchedEffect(bookViewModel) {
-        bookViewModel.initBookRepository(context)
+        bookViewModel.initBookRepository()
     }
 
     Scaffold(

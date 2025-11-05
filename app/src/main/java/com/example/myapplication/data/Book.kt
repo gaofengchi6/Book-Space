@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 class Book {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "bookId")
-    var bookId: Int = 0
+    var bookId: Long = 0L
 
     @ColumnInfo(name = "title")
     var title: String = ""

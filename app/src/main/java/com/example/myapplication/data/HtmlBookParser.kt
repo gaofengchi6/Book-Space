@@ -92,7 +92,8 @@ class HtmlBookParser(private val context: Context) {
                 emit(ParseResult.Progress(ParseProgress.Message(context.getString(R.string.msg_processing_chapter, index + 1, chapters.size, chapter.title.take(50)))))
 
                 val chapterFile = File(chaptersDir, "chapter_${index + 1}.html")
-                writeHtmlFile(chapterFile, chapter.content)
+                val processedContent = processImagePaths(chapter.content)
+                writeHtmlFile(chapterFile, processedContent)
                 chaptersFiles.add(chapterFile)
                 val percent = ((index + 1).toFloat() / chapters.size * 100).toInt()
                 emit(ParseResult.Progress(ParseProgress.Percent(percent)))
@@ -276,7 +277,7 @@ class HtmlBookParser(private val context: Context) {
     }
 
     /**
-     * Extract chapter content starting from a chapter marker
+     * Extract everything between two chapter markers, inclusive of the title heading.
      */
     private fun extractChapterContentFromMarker(
         chapterStart: Element,
@@ -284,42 +285,26 @@ class HtmlBookParser(private val context: Context) {
         allMarkers: List<Element>
     ): String {
         val sb = StringBuilder()
-
-        // handle both h2 directly and div.header containing h2
-        val titleElement = if (chapterStart.hasClass("header")){
-            chapterStart.select("h2").firstOrNull() ?: chapterStart
+        // Handle both h2 directly and div.header containing h2
+        val titleElement = if (chapterStart.hasClass("header")) {
+            chapterStart.selectFirst("h2") ?: chapterStart
         } else {
             chapterStart
         }
-
         val title = extractChapterTitle(titleElement) ?: "Chapter ${index + 1}"
         sb.append("<h1>").append(escape(title)).append("</h1>\n")
-
         // Find the next chapter marker in document order
         val nextMarker = allMarkers.getOrNull(index + 1)
-        // Start collecting from the element after the current chapter marker
-        var currentElement: Element? = chapterStart.nextElementSibling()
-        // Collect content until we reach the next chapter marker OR the end
-        while (currentElement != null) {
-            // Stop if we hit the next chapter marker
-            if (currentElement == nextMarker) {
-                break
-            }
-
-            // Also stop if this element is any chapter marker (except our starting one)
-            if (currentElement != chapterStart && allMarkers.contains(currentElement)) {
-                break
-            }
-            // Include the element if it passes our filters
-            if (shouldIncludeElement(currentElement)) {
-                sb.append(currentElement.outerHtml()).append("\n")
-            }
-            // Move to the next sibling
-            currentElement = currentElement.nextElementSibling()
+        // Collect everything from immediately after this marker
+        var current = chapterStart.nextElementSibling()
+        while (current != null && current != nextMarker) {
+            sb.append(current.outerHtml()).append("\n")
+            current = current.nextElementSibling()
         }
 
-        return sb.toString()
+        return sb.toString().trim()
     }
+
 
 
     /**
@@ -335,42 +320,16 @@ class HtmlBookParser(private val context: Context) {
         sb.append("<h1>").append(escape(title)).append("</h1>\n")
 
         val nextHeading = allHeadings.getOrNull(index + 1)
+        var current = heading.nextElementSibling()
 
-        // Include the heading itself
-        if (shouldIncludeElementContent(heading)) {
-            sb.append(heading.outerHtml()).append("\n")
-        }
-        // Collect all elements after this heading until the next heading
-        var currentElement = heading.nextElementSibling()
-        while (currentElement != null && currentElement != nextHeading) {
-            if (shouldIncludeElement(currentElement)) {
-                sb.append(currentElement.outerHtml()).append("\n")
-            }
-            currentElement = currentElement.nextElementSibling()
+        while (current != null && current != nextHeading) {
+            sb.append(current.outerHtml()).append("\n")
+            current = current.nextElementSibling()
         }
 
-        return sb.toString()
+        return sb.toString().trim()
     }
-    /**
-     * Check if an element should be included in chapter content
-     */
-    private fun shouldIncludeElement(element: Element): Boolean {
-        // don't include other chapter markers
-        if (isLikelyChapterMarker(element)){
-            return false
-        }
-        // don't include empty elements
-        if (element.text().isBlank() && element.children().isEmpty()) {
-            return false
-        }
-        // don't include elements that are parent of chapter markers
-        element.children().forEach { child ->
-            if (isLikelyChapterMarker(child)){
-                return false
-            }
-        }
-        return true
-    }
+    
     /**
      * Debug method to log what chapters are being detected (in case there's unhandled situation)
      */
@@ -383,26 +342,6 @@ class HtmlBookParser(private val context: Context) {
             println("$index: [$tag] [$classes] '$text'")
         }
     }
-
-    /**
-     * Check if we should include the content of a chapter marker element itself
-     */
-    private fun shouldIncludeElementContent(element: Element): Boolean {
-        val tag = element.tagName()
-        val text = element.text().trim()
-        // always include heading elements (h1-h6) as they contain the actual chapter title
-        if (tag.matches(Regex("h[1-6]"))) {
-            return true
-        }
-
-        // Include elements that have substantial content beyond just being a marker
-        if (text.length > 20 || element.children().isNotEmpty()) {
-            return true
-        }
-
-        return false
-    }
-
 
     /**
      * Write HTML content to file with proper structure
@@ -426,6 +365,22 @@ class HtmlBookParser(private val context: Context) {
             }
         }
     }
+    private fun processImagePaths(htmlContent: String): String {
+        val doc = Jsoup.parseBodyFragment(htmlContent)
+
+        // Update all img tags
+        doc.select("img").forEach { img ->
+            val src = img.attr("src")
+            if (src.isNotBlank()) {
+                // Extract just the filename from the path
+                val fileName = File(src).name
+                // Update src to point to our images directory
+                img.attr("src", "../extracted/images/$fileName")
+            }
+        }
+        return doc.body().html()
+    }
+
 
     /**
      * handle special characters

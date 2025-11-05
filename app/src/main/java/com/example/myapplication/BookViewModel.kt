@@ -40,29 +40,29 @@ class BookViewModel @Inject constructor(
     private val _allChaptersForBook = MutableStateFlow<List<Chapter>>(emptyList())
     val allChaptersForBook: StateFlow<List<Chapter>> = _allChaptersForBook.asStateFlow()
 
-//    var books by mutableStateOf<List<Book>>(emptyList())
+    //    var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
 
     // Stores the date since the book was last accessed
-     var lastAccessed by mutableStateOf("")
+    var lastAccessed by mutableStateOf("")
 
     // create an instance of bookdownloadrepository
     lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
         viewModelScope.launch {
-            bookRepository.allBooks.collect{
-                books -> _allBooks.value = books
+            bookRepository.allBooks.collect { books ->
+                _allBooks.value = books
             }
         }
         loadBooksFromStrings()
     }
 
-    fun loadChapters(bookId: Int){
+    fun loadChapters(bookId: Long) {
         viewModelScope.launch {
-            chapterRepository.allChaptersForBook(bookId).collect{
-                    chapters -> _allChaptersForBook.value = chapters
+            chapterRepository.allChaptersForBook(bookId).collect { chapters ->
+                _allChaptersForBook.value = chapters
             }
         }
     }
@@ -78,18 +78,24 @@ class BookViewModel @Inject constructor(
 
 
     // ADD DOWNLOADED BOOK
-    fun addBook(book: Book) {
+    fun addBook(book: Book, chapters: List<Chapter>) {
         viewModelScope.launch {
-            bookRepository.insertBook(book)
+            val bookId = bookRepository.insertBook(book)
+            chapters.forEach { chapter -> chapter.bookId = bookId }
+            chapters.forEach { chapter -> chapterRepository.insertChapter(chapter) }
         }
     }
 
     // ADD CHAPTER OF DOWNLOADED BOOK
-    fun addChapter(chapter: Chapter){
+    fun addChapter(chapter: Chapter) {
         viewModelScope.launch {
             chapterRepository.insertChapter(chapter)
         }
     }
+
+//    suspend fun addBook(book: Book){
+//        bookRepository.insertBook(book)
+//    }
 
     // Parsing progress indicators
     var parsingProgress by mutableStateOf("")
@@ -109,12 +115,15 @@ class BookViewModel @Inject constructor(
                 parsingPercentage = 0
 
 
-                val success = withContext(Dispatchers.IO){
+                val success = withContext(Dispatchers.IO) {
                     bookDownloadRepo.downloadAndProcessBook(
                         url,
                         bookName,
-                        onParsed = {parsedBook -> addBook(parsedBook)},
-                        onParsedChapter = {parsedChapterBook -> addChapter(parsedChapterBook)}
+                        onParsed = { parsedBook, parsedChapterBook ->
+                            viewModelScope.launch {
+                                addBook(parsedBook, parsedChapterBook)
+                            }
+                                   },
                     )
                 }
 

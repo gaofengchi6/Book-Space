@@ -123,10 +123,9 @@ fun HorizontalScroll(
                     settings.domStorageEnabled = true
                     loadUrl("file://$filePath")
 
-                    // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
+                    // Automatically scrolls to where the user left of
                     scrollTo(0, savedScroll)
 
-                    // https://developer.android.com/reference/android/view/View.OnScrollChangeListener
                     setOnScrollChangeListener(){
                         _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
                     }

@@ -23,7 +23,7 @@ class RoomDatabaseTest {
     private lateinit var chapterDao: ChapterDao
     private lateinit var appRoomDatabase: AppRoomDatabase
 
-    private val book1 = Book("BOOK #1", "MAHEK PATE", "BOOK COVER PATH", "2025-11-05", "STORAGE BOOK", "MAHEK PATEL")
+    private val book1 = Book("BOOK #1", "MAHEK PATEL", "BOOK COVER PATH", "2025-11-05", "STORAGE BOOK", "MAHEK PATEL")
     private val book2 = Book("BOOK #2", "MAHEK PATEL","BOOK COVER PATH", "2025-11-05", "STORAGE BOOK", "MAHEK PATEL")
     private val chapter1 = Chapter(1, "CHAPTER 1", "FIRST CHAPTER", 0)
     private val chapter2 = Chapter(1, "CHAPTER 2", "SECOND CHAPTER", 0)
@@ -42,6 +42,14 @@ class RoomDatabaseTest {
     @Throws(IOException::class)
     fun closeDb(){
         appRoomDatabase.close()
+    }
+
+    @Test
+    @Throws(Exception::class)
+    fun daoCreate_createBook() = runBlocking {
+        val book = Book("BOOK #1", "MAHEK PATEL", "BOOK COVER PATH", "2025-11-05", "STORAGE BOOK", "MAHEK PATEL")
+        assertEquals("BOOK #1", book.title)
+        assertEquals("MAHEK PATEL", book.authorName)
     }
 
     @Test

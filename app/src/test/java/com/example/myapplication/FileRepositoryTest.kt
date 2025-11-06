@@ -5,6 +5,7 @@ import android.os.Environment
 import com.example.myapplication.utility.FileRepository
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkConstructor
 import io.mockk.unmockkAll
 import junit.framework.TestCase
 import okhttp3.Call
@@ -222,7 +223,7 @@ class FileRepositoryTest {
         TestCase.assertEquals("Hello World", outputFile.readText())
     }
 
-    
+
     @Test
     fun downloadFile_ThrowsIOException_Test() {
         val mockClient = mockk<OkHttpClient>()
@@ -291,6 +292,91 @@ class FileRepositoryTest {
         }
 
         val result = repository.downloadFile("http://test", file)
+        TestCase.assertFalse(result)
+    }
+
+    @Test
+    fun downloadFile_Success_ReturnsTrueTest() {
+        // Mock the actual OkHttpClient behavior
+        val mockClient = mockk<OkHttpClient>()
+        val mockCall = mockk<Call>()
+        val mockResponseBody = mockk<ResponseBody>()
+        val mockResponse = Response.Builder()
+            .request(Request.Builder().url("http://test").build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .body(mockResponseBody)
+            .build()
+
+        mockkConstructor(OkHttpClient::class)
+        every { anyConstructed<OkHttpClient>().newCall(any()) } returns mockCall
+        every { mockCall.execute() } returns mockResponse
+        every { mockResponseBody.byteStream() } returns "hello".byteInputStream()
+
+        val file = File(mockFilesDir, "downloaded.txt")
+
+
+        val result = fileRepository.downloadFile("http://test", file)
+
+        TestCase.assertTrue(result)
+        TestCase.assertEquals("hello", file.readText())
+    }
+
+    @Test
+    fun downloadFile_IOException_ReturnsFalseTest() {
+
+        mockkConstructor(OkHttpClient::class)
+        every { anyConstructed<OkHttpClient>().newCall(any()) } throws IOException("Network error")
+
+        val file = File(mockFilesDir, "downloaded.txt")
+        val result = fileRepository.downloadFile("http://test", file)
+
+        TestCase.assertFalse(result)
+    }
+
+    @Test
+    fun downloadFile_UnsuccessfulResponse_ReturnsFalseTest() {
+        val mockClient = mockk<OkHttpClient>()
+        val mockCall = mockk<Call>()
+        val mockResponse = Response.Builder()
+            .request(Request.Builder().url("http://test").build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(404)
+            .message("Not Found")
+            .body(null)
+            .build()
+
+        mockkConstructor(OkHttpClient::class)
+        every { anyConstructed<OkHttpClient>().newCall(any()) } returns mockCall
+        every { mockCall.execute() } returns mockResponse
+
+        val file = File(mockFilesDir, "downloaded.txt")
+
+        val result = fileRepository.downloadFile("http://test", file)
+
+        TestCase.assertFalse(result)
+    }
+
+    @Test
+    fun downloadFile_SuccessfulButNullBody_FalseTest() {
+        val mockClient = mockk<OkHttpClient>()
+        val mockCall = mockk<Call>()
+        val mockResponse = Response.Builder()
+            .request(Request.Builder().url("http://test").build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .body(null)
+            .build()
+
+        mockkConstructor(OkHttpClient::class)
+        every { anyConstructed<OkHttpClient>().newCall(any()) } returns mockCall
+        every { mockCall.execute() } returns mockResponse
+
+        val file = File(mockFilesDir, "downloaded.txt")
+        val result = fileRepository.downloadFile("http://test", file)
+
         TestCase.assertFalse(result)
     }
 

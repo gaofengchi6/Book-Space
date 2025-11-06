@@ -157,4 +157,29 @@ class UnzipTest {
         largeZip.delete()
     }
 
+    @Test
+    fun unzip_DestinationNotExists_CreatesDirectoryTest() {
+        val nonExistentDir = File(tempDir, "nonexistent/subdir/deep/path")
+
+        // Directory should not exist initially
+        TestCase.assertFalse(nonExistentDir.exists())
+
+        // test mkdir
+        UnzipUtils.unzip(tempZip, nonExistentDir.absolutePath)
+
+        val rootFile = File(nonExistentDir, "file1.txt")
+        TestCase.assertTrue(nonExistentDir.exists())
+        TestCase.assertTrue(rootFile.exists())
+    }
+
+    @Test
+    fun unzip_DestinationAlreadyExists_NoMkdirsTest() {
+        // Create destination in advance
+        val existingDir = File(tempDir, "existing").apply { mkdirs() }
+        UnzipUtils.unzip(tempZip, existingDir.absolutePath)
+
+        val rootFile = File(existingDir, "file1.txt")
+        TestCase.assertTrue(rootFile.exists())
+    }
+
 }

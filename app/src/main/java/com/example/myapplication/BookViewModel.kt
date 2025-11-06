@@ -55,13 +55,15 @@ class BookViewModel @Inject constructor(
     lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
-        viewModelScope.launch {
-            bookRepository.allBooks.collect { books ->
-                _allBooks.value = books
+            viewModelScope.launch {
+                bookRepository.allBooks.collect { books ->
+                    _allBooks.value = books
+                }
             }
-        }
-        loadBooksFromStrings()
-        trackUserPosition()
+            loadBooksFromStrings()
+            trackUserPosition()
+
+
     }
 
     fun loadChapters(bookId: Long) {
@@ -73,6 +75,7 @@ class BookViewModel @Inject constructor(
     }
 
     fun trackUserPosition(){
+        if (context == null) return
         viewModelScope.launch {
             while(isActive){
                 delay(300)

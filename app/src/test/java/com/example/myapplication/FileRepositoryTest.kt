@@ -106,4 +106,69 @@ class FileRepositoryTest {
         TestCase.assertTrue(result)
         TestCase.assertEquals("hello", file.readText())
     }
+
+    @Test
+    fun createFile_DirectoryAlreadyExists_PositiveTest() {
+        // Create directory in advance
+        File(mockFilesDir, "existingDir").mkdirs()
+
+        val file = fileRepository.createFile("existingDir", "testFile.txt")
+
+        TestCase.assertTrue(file.parentFile.exists())
+        TestCase.assertEquals("testFile.txt", file.name)
+    }
+
+    @Test
+    fun listDirectoryContents_EmptyDirectory_PositiveTest() {
+        val contents = fileRepository.listDirectoryContents("nonExistentDir")
+
+        // check if dir is empty
+        TestCase.assertEquals(0, contents.size)
+        TestCase.assertTrue(contents.isEmpty())
+    }
+
+    @Test
+    fun listDirectoryContents_NonExistentDirectory_PositiveTest() {
+        val contents = fileRepository.listDirectoryContents("doesNotExist")
+
+        TestCase.assertEquals(0, contents.size)
+    }
+
+
+
+    @Test
+    fun downloadFile_FailResponse_FailTest() {
+        val mockClient = mockk<OkHttpClient>()
+        val mockCall = mockk<Call>()
+        val mockResponse = Response.Builder()
+            .request(Request.Builder().url("http://test").build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(404)
+            .message("Not Found")
+            .body(null)
+            .build()
+
+        every { mockClient.newCall(any()) } returns mockCall
+        every { mockCall.execute() } returns mockResponse
+
+        val file = File(mockFilesDir, "downloaded.txt")
+        val repository = object : FileRepository(mockContext) {
+            override fun downloadFile(url: String, file: File): Boolean {
+                val request = Request.Builder().url(url).build()
+                val response = mockClient.newCall(request).execute()
+
+                if (!response.isSuccessful || response.body == null) return false
+
+                response.body!!.byteStream().use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                return true
+            }
+        }
+
+        val result = repository.downloadFile("http://test", file)
+        TestCase.assertFalse(result)
+    }
 }

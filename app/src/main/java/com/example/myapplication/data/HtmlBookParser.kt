@@ -174,6 +174,7 @@ class HtmlBookParser(private val context: Context) {
             ".nobreak",
             "p.chapter"
         )
+
         additionalSelectors.forEach { selector ->
             try {
                 allPotential.addAll(doc.select(selector))

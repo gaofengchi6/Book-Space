@@ -44,7 +44,7 @@ open class FileRepository(private val context: Context) {
         }
     }
 
-    private fun copyStream(input: InputStream, output: FileOutputStream) {
+    fun copyStream(input: InputStream, output: FileOutputStream) {
         val buffer = ByteArray(1024)
         var length: Int
         while (input.read(buffer).also { length = it } > 0) {

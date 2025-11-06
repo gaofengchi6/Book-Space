@@ -133,4 +133,28 @@ class UnzipTest {
         deepZip.delete()
     }
 
+    @Test
+    fun unzip_LargeFile_positiveTest() {
+        val largeZip = Files.createTempFile("large", ".zip").toFile()
+        // big file
+        val largeContent = "A".repeat(10000)
+
+        ZipOutputStream(FileOutputStream(largeZip)).use { zipOut ->
+            val entry = ZipEntry("largefile.txt")
+            zipOut.putNextEntry(entry)
+            zipOut.write(largeContent.toByteArray())
+            zipOut.closeEntry()
+        }
+
+        UnzipUtils.unzip(largeZip, tempDir.absolutePath)
+
+        val largeFile = File(tempDir, "largefile.txt")
+
+        TestCase.assertTrue(largeFile.exists())
+        TestCase.assertEquals(largeContent, largeFile.readText())
+        TestCase.assertEquals(10000, largeFile.readText().length)
+
+        largeZip.delete()
+    }
+
 }

@@ -33,8 +33,7 @@ import kotlinx.coroutines.delay
 class BookViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val chapterRepository: ChapterRepository,
-    @ApplicationContext private val context: Context? = null,
-
+    @ApplicationContext private val context: Context? = null
 ) : ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
@@ -56,7 +55,6 @@ class BookViewModel @Inject constructor(
     lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
-
             viewModelScope.launch {
                 bookRepository.allBooks.collect { books ->
                     _allBooks.value = books
@@ -64,6 +62,7 @@ class BookViewModel @Inject constructor(
             }
             loadBooksFromStrings()
             trackUserPosition()
+
 
     }
 
@@ -76,6 +75,7 @@ class BookViewModel @Inject constructor(
     }
 
     fun trackUserPosition(){
+        if (context == null) return
         viewModelScope.launch {
             while(isActive){
                 delay(300)

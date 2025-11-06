@@ -11,7 +11,6 @@ import com.example.myapplication.data.ParseProgress
 import com.example.myapplication.utility.UnzipUtils
 import io.mockk.*
 import junit.framework.TestCase
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -66,7 +65,7 @@ class BookDownloadRepositoryTest {
 
     @Test
     fun downloadAndProcessBookTest() = runBlocking {
-        // given
+
         val fakeZip = File(tempDir, "book.zip").apply { writeText("fake") }
 
         every { mockFileRepo.createFile(any(), any()) } returns fakeZip
@@ -119,6 +118,121 @@ class BookDownloadRepositoryTest {
 
         TestCase.assertFalse(result)
         verify { UnzipUtils.unzip(any(), any()) }
+    }
+
+    @Test
+    fun downloadAndProcessBook_NonZipFile_FailTest() = runBlocking {
+        val fakeFile = File(tempDir, "book.epub").apply { writeText("fake epub content") }
+
+        every { mockFileRepo.createFile(any(), any()) } returns fakeFile
+        every { mockFileRepo.downloadFile(any(), any()) } returns true
+
+        coEvery {
+            mockParser.parseBookFolder(any(), any())
+        } returns flow {
+            emit(ParseResult.Progress(ParseProgress.Done))
+            emit(ParseResult.Success("My Book", "Author", emptyList()))
+        }
+
+        mockkObject(UnzipUtils)
+        every { UnzipUtils.unzip(any(), any()) } just runs
+
+        val result = repository.downloadAndProcessBook("https://example.com/book.epub", "MyBook")
+
+        TestCase.assertTrue(result)
+        verify(exactly = 0) { UnzipUtils.unzip(any(), any()) }
+    }
+
+    @Test
+    fun downloadAndProcessBook_Exception_FailTest() = runBlocking {
+        every { mockFileRepo.createFile(any(), any()) } throws Exception("File creation failed")
+
+        val result = repository.downloadAndProcessBook("https://example.com/book.zip", "MyBook")
+
+        TestCase.assertFalse(result)
+    }
+
+    @Test
+    fun downloadAndProcessBook_ProgressTest() = runBlocking {
+        val fakeZip = File(tempDir, "book.zip").apply { writeText("fake") }
+        val progressMessages = mutableListOf<String>()
+        val progressPercentages = mutableListOf<Int>()
+
+        repository.setProgressCallback { message, percent ->
+            progressMessages.add(message)
+            progressPercentages.add(percent)
+        }
+
+        every { mockFileRepo.createFile(any(), any()) } returns fakeZip
+        every { mockFileRepo.downloadFile(any(), any()) } returns true
+
+        coEvery {
+            mockParser.parseBookFolder(any(), any())
+
+        } returns flow {
+            emit(ParseResult.Progress(ParseProgress.Message("Parsing chapter 1")))
+            emit(ParseResult.Progress(ParseProgress.Percent(50)))
+            emit(ParseResult.Progress(ParseProgress.Done))
+            emit(ParseResult.Success("Test Book", "Author", emptyList()))
+        }
+
+        mockkObject(UnzipUtils)
+        every { UnzipUtils.unzip(any(), any()) } just runs
+
+        val result = repository.downloadAndProcessBook("https://example.com/book.zip", "MyBook")
+
+        TestCase.assertTrue(result)
+        TestCase.assertTrue(progressMessages.isNotEmpty())
+        TestCase.assertTrue(progressPercentages.isNotEmpty())
+    }
+
+    @Test
+    fun downloadAndProcessBook_NoChapterTest() = runBlocking {
+        val fakeZip = File(tempDir, "book.zip").apply { writeText("fake") }
+
+        every { mockFileRepo.createFile(any(), any()) } returns fakeZip
+        every { mockFileRepo.downloadFile(any(), any()) } returns true
+
+        coEvery {
+            mockParser.parseBookFolder(any(), any())
+        } returns flow {
+            emit(ParseResult.Progress(ParseProgress.Done))
+            emit(ParseResult.Success("Empty Book", "Author", emptyList()))
+        }
+
+        mockkObject(UnzipUtils)
+        every { UnzipUtils.unzip(any(), any()) } just runs
+
+        val result = repository.downloadAndProcessBook("https://example.com/book.zip", "MyBook")
+
+        TestCase.assertTrue(result)
+    }
+
+    @Test
+    fun downloadAndProcessBook_FolderAlreadyExistTest() = runBlocking {
+        val booksDir = File(tempDir, "Books").apply { mkdirs() }
+        val bookFolder = File(booksDir, "MyBook").apply { mkdirs() }
+        val extractedFolder = File(bookFolder, "extracted").apply { mkdirs() }
+        val chaptersFolder = File(bookFolder, "chapters").apply { mkdirs() }
+
+        val fakeZip = File(tempDir, "book.zip").apply { writeText("fake") }
+
+        every { mockFileRepo.createFile(any(), any()) } returns fakeZip
+        every { mockFileRepo.downloadFile(any(), any()) } returns true
+
+        coEvery {
+            mockParser.parseBookFolder(any(), any())
+        } returns flow {
+            emit(ParseResult.Progress(ParseProgress.Done))
+            emit(ParseResult.Success("Test Book", "Author", emptyList()))
+        }
+
+        mockkObject(UnzipUtils)
+        every { UnzipUtils.unzip(any(), any()) } just runs
+
+        val result = repository.downloadAndProcessBook("https://example.com/book.zip", "MyBook")
+
+        TestCase.assertTrue(result)
     }
 
 }

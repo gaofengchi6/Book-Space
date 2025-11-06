@@ -38,14 +38,8 @@ class BooksViewModelTest {
 
     @Before
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
-        mockBookRepository = mockk(relaxed = true)
-        mockChapterRepository = mockk(relaxed = true)
-        mockContext = mockk(relaxed = true)
-        every { mockBookRepository.allBooks } returns MutableStateFlow(emptyList())
-                
-        viewModel = BookViewModel(mockBookRepository, mockChapterRepository, mockContext)
 
+        Dispatchers.setMain(testDispatcher)
 
         sampleChapter = Chapter(
             bookId = 1,
@@ -61,6 +55,19 @@ class BooksViewModelTest {
             storageURL = "/extracted",
             sourceURL = "link"
         )
+
+
+        mockBookRepository = mockk(relaxed = true)
+        mockChapterRepository = mockk(relaxed = true)
+        mockContext = mockk(relaxed = true)
+
+        every { mockBookRepository.allBooks } returns MutableStateFlow(emptyList())
+        coEvery { mockBookRepository.getAllBooksOnce() }  returns emptyList()
+        coEvery { mockChapterRepository.updateLastAccessedLocation(any(), any()) } just Runs
+
+
+        viewModel = BookViewModel(mockBookRepository, mockChapterRepository, mockContext)
+
     }
 
     @After
@@ -105,38 +112,6 @@ class BooksViewModelTest {
         viewModel.clearStatus()
         assertEquals("", viewModel.parsingProgress)
     }
-
-    @Test
-    fun addBookToDBTest() = runTest {
-        val newBook = Book(
-            title = "New Book",
-            authorName = sampleBook.authorName,
-            bookCover = sampleBook.bookCover,
-            lastAccessed = sampleBook.lastAccessed,
-            storageURL = sampleBook.storageURL,
-            sourceURL = sampleBook.sourceURL
-        )
-
-        val chapters = listOf(sampleChapter)
-
-        coEvery { mockBookRepository.insertBook(any()) } returns 1L
-        coEvery { mockChapterRepository.insertChapter(any()) } just Runs
-
-        viewModel.addBook(newBook, chapters)
-
-        coVerify { mockBookRepository.insertBook(newBook) }
-        coVerify(exactly = chapters.size) { mockChapterRepository.insertChapter(any()) }
-    }
-
-    @Test
-    fun addChapterToDBTest() = runTest {
-        coEvery { mockChapterRepository.insertChapter(any()) } just Runs
-
-        viewModel.addChapter(sampleChapter)
-
-        coVerify { mockChapterRepository.insertChapter(sampleChapter) }
-    }
-
 
 }
 

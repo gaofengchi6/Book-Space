@@ -171,4 +171,42 @@ class FileRepositoryTest {
         val result = repository.downloadFile("http://test", file)
         TestCase.assertFalse(result)
     }
+
+    @Test
+    fun deleteDirectoryContents_WithFiles_PositiveTest() {
+        // Create directory with files
+        val dir = File(mockFilesDir, "deleteDir")
+        dir.mkdirs()
+        val file1 = File(dir, "file1.txt").apply {
+            createNewFile()
+            writeText("content1")
+        }
+        val file2 = File(dir, "file2.txt").apply {
+            createNewFile()
+            writeText("content2")
+        }
+
+        TestCase.assertTrue(file1.exists())
+        TestCase.assertTrue(file2.exists())
+
+        fileRepository.deleteDirectoryContents("deleteDir")
+        // delete files
+        TestCase.assertFalse(file1.exists())
+        TestCase.assertFalse(file2.exists())
+        // directory exists
+        TestCase.assertTrue(dir.exists())
+    }
+
+
+    @Test
+    fun deleteDirectoryContents_EmptyDirectory_PositiveTest() {
+        val dir = File(mockFilesDir, "emptyDir")
+        dir.mkdirs()
+
+        fileRepository.deleteDirectoryContents("emptyDir")
+
+        TestCase.assertTrue(dir.exists())
+    }
+
+
 }

@@ -66,6 +66,7 @@ class BookViewModel @Inject constructor(
 
     }
 
+    // Returns all the chapters of a book
     fun loadChapters(bookId: Long) {
         viewModelScope.launch {
             chapterRepository.allChaptersForBook(bookId).collect { chapters ->
@@ -74,6 +75,7 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    // Updates the user position in the db column
     fun trackUserPosition(){
         if (context == null) return
         viewModelScope.launch {
@@ -89,6 +91,7 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    // Get the current position of the user
     fun getLastUserPosition(chapterId: Long): Int{
         val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
         return chapter?.lastAccessedLocation ?: 0

@@ -6,19 +6,33 @@ import javax.inject.Inject
 class ChapterRepository @Inject constructor(
     private val chapterDao: ChapterDao
 ) {
+    /***
+     * @param bookId
+     * @return Flow<List<Chapter>>
+     * Returns a flow list of chapters with the corresponding BOOK ID
+     */
     fun allChaptersForBook(bookId: Long): Flow<List<Chapter>>{
         return chapterDao.findChaptersForBook(bookId)
     }
 
-    fun findChapter(chapterId: Long): Flow<List<Chapter>>{
-        return chapterDao.findChapter(chapterId)
-    }
-
+    /***
+     * @param chapter
+     * Inserts a chapter into the DB
+     */
     suspend fun insertChapter(chapter: Chapter){
         return chapterDao.insertChapter(chapter)
     }
 
+    /***
+     * @param chapterId
+     * @param scrollY
+     * Update the last position of the chapter with the new scrollY value
+     */
     suspend fun updateLastAccessedLocation(chapterId: Long, scrollY: Int){
         return chapterDao.updateLastAccessedLocation(chapterId, scrollY)
     }
+
+//    fun findChapter(chapterId: Long): Flow<List<Chapter>>{
+//        return chapterDao.findChapter(chapterId)
+//    }
 }

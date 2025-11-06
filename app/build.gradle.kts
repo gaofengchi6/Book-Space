@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.runner)
     implementation(libs.androidx.material3.window.size.class1.android)
+    implementation(libs.core.ktx)
+    implementation(libs.androidx.junit.ktx)
     kapt(libs.hilt.android.compiler)
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.androidx.work.runtime.ktx)
@@ -115,4 +117,8 @@ dependencies {
 
 
     implementation(libs.coil.compose)
+
+    // Testing
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
 }

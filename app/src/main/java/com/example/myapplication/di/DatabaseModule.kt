@@ -19,6 +19,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
     @Provides
+    // Provides the Room database
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context):
             AppRoomDatabase{
@@ -26,11 +27,13 @@ object DatabaseModule {
     }
 
     @Provides
+    // Provides the Book DAO from the DB
     fun provideBookDao(database: AppRoomDatabase): BookDao{
         return database.bookDao()
     }
 
     @Provides
+    // Provides the Chapter DAO from the DB
     fun provideChapterDao(database: AppRoomDatabase): ChapterDao{
         return database.chapterDao()
     }

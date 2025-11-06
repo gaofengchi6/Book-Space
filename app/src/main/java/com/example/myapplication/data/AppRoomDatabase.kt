@@ -6,31 +6,28 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
 @Database(entities = [Book::class, Chapter::class], version = 2)
-abstract class AppRoomDatabase: RoomDatabase() {
+abstract class AppRoomDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun chapterDao(): ChapterDao
 
-    companion object{
+    companion object {
         private var INSTANCE: AppRoomDatabase? = null
-        fun getInstance(context: Context): AppRoomDatabase{
+        fun getInstance(context: Context): AppRoomDatabase {
             synchronized(this) {
                 var instance = INSTANCE
                 if (instance == null) {
-                    // uncomment below to delete db and remake a new one
-                    // ONLY use for testing behaviour
+                    // uncomment below to delete the db and remake a new one
+                    // ONLY use this for testing behaviour
                     context.deleteDatabase("books_database")
                     instance = Room.databaseBuilder(
                         context.applicationContext,
                         AppRoomDatabase::class.java,
                         "books_database"
                     ).build()
-                     INSTANCE = instance
+                    INSTANCE = instance
                 }
                 return instance
-
-
             }
         }
-
     }
 }

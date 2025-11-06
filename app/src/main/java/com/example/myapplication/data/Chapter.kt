@@ -5,7 +5,6 @@ import androidx.room.PrimaryKey
 import androidx.room.ForeignKey
 import androidx.room.Entity
 
-// Foreign Key: https://stackoverflow.com/questions/47511750/how-to-use-foreign-key-in-room-persistence-library
 @Entity(
     tableName = "chapter",
     foreignKeys = [ForeignKey(
@@ -31,8 +30,8 @@ class Chapter {
     @ColumnInfo(name = "lastAccessedLocation")
     var lastAccessedLocation: Int = 0
 
-
     constructor()
+
     constructor(bookId: Long, chapterName: String, chapterContent: String, lastAccessedLocation: Int){
         this.bookId = bookId
         this.chapterName = chapterName

@@ -54,7 +54,7 @@ class AppNavigationTest {
         composeRule.onNodeWithText("Chapter 1: The Beginning")
             .performClick() // Click on chapter 1
         composeRule.onNodeWithTag("Scaffold")
-            .performClick() // Exit full screen mode
+            .performClick() // Exit full screen mode (Also test immersive mode)
         composeRule.onNodeWithContentDescription("Search", useUnmergedTree = true)
             .assertExists() // Test Search exists on Reading screen
         composeRule.onNodeWithContentDescription("Download", useUnmergedTree = true)

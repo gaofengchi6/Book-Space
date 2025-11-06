@@ -119,8 +119,6 @@ class HtmlBookParser(private val context: Context) {
 
         // Look for chapter markers
         var chapterElements = findChapterElements(doc)
-        // Debug: see what we found (in case there's unhandled cases from other books that haven't been tested)
-        debugChapterDetection(chapterElements)
         chapterElements = chapterElements.filter {
             val text = it.text().trim()
             !(text.equals("CONTENTS", true) || text.equals("LIST OF ILLUSTRATIONS", true)|| text.length < 10) // handle table of content
@@ -330,18 +328,7 @@ class HtmlBookParser(private val context: Context) {
         return sb.toString().trim()
     }
     
-    /**
-     * Debug method to log what chapters are being detected (in case there's unhandled situation)
-     */
-    private fun debugChapterDetection(chapterElements: List<Element>) {
-        println("Found ${chapterElements.size} potential chapters:")
-        chapterElements.forEachIndexed {index, element ->
-            val text = element.text().take(50)
-            val tag = element.tagName()
-            val classes = element.className()
-            println("$index: [$tag] [$classes] '$text'")
-        }
-    }
+
 
     /**
      * Write HTML content to file with proper structure

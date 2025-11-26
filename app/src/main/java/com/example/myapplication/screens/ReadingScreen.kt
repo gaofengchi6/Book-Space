@@ -1,5 +1,6 @@
 package com.example.myapplication.screens
 
+import android.app.Activity
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
@@ -49,19 +50,23 @@ fun ReadingScreen(
     }
 
     val context = LocalContext.current
+    val windowSize = calculateWindowSizeClass(context as Activity)
+
 
     Scaffold(
         modifier = Modifier.testTag("Scaffold"), bottomBar = {
+
             if (!immersiveController.isImmersiveState) {
+
                 Column {
-                        TtsControls(
-                            bookViewModel = viewModel,
-                            ttsViewModel = ttsViewModel,
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+                    TtsControls(
+                        bookViewModel = viewModel,
+                        ttsViewModel = ttsViewModel,
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                 }
-                //AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
             }
         }) { padding ->
         HorizontalScroll(viewModel, immersiveController, padding)

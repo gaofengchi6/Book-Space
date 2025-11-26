@@ -26,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.BookViewModel
+import com.example.myapplication.R
+
 @Composable
 fun TtsControls(
     bookViewModel: BookViewModel,
@@ -46,11 +49,11 @@ fun TtsControls(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(dimensionResource(R.dimen.small))
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(dimensionResource(R.dimen.medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.small))
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -59,7 +62,7 @@ fun TtsControls(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.small))
                 ) {
                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Text to Speech")
                     Text(
@@ -118,13 +121,13 @@ fun TtsControls(
                 if (isPlaying) {
                     IconButton(
                         onClick = { ttsViewModel.pause() },
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
                         Icon(Icons.Default.Pause, contentDescription = "Pause", tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(
                         onClick = { ttsViewModel.stop() },
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
                         Icon(Icons.Default.Stop, contentDescription = "Stop", tint = MaterialTheme.colorScheme.error)
                     }
@@ -136,7 +139,7 @@ fun TtsControls(
                                 ttsViewModel.playChapterFromFile(filePath)
                             }
                         },
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = MaterialTheme.colorScheme.primary)
                     }

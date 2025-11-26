@@ -19,6 +19,7 @@ import com.example.myapplication.screens.SearchScreen
 import com.example.myapplication.screens.TableOfContentsScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.myapplication.tts.TtsViewModel
 
 /***
  * @param navController
@@ -28,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostController){
 //    val navController = rememberNavController()
     val bookViewModel : BookViewModel =  hiltViewModel()
+    val ttsViewModel : TtsViewModel = hiltViewModel()
     NavHost(navController = navController, startDestination = NavRoutes.Home.route){
         composable(NavRoutes.TableOfContents.route) {
             val tableNavBar = listOf(
@@ -79,6 +81,7 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
             ReadingScreen(
                 navController = navController,
                 viewModel = bookViewModel,
+                ttsViewModel = ttsViewModel,
                 navBar = readingNavBar
             )
 

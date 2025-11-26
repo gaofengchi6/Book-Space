@@ -1,0 +1,147 @@
+package com.example.myapplication.tts
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.BookViewModel
+@Composable
+fun TtsControls(
+    bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
+    modifier: Modifier = Modifier
+) {
+    val isPlaying by ttsViewModel.isPlaying.collectAsState()
+    val currentSentence by ttsViewModel.currentSentence.collectAsState()
+    val progress by ttsViewModel.progress.collectAsState()
+    val speechRate by ttsViewModel.speechRate.collectAsState()
+    val pitch by ttsViewModel.pitch.collectAsState()
+
+    var showSettings by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Text to Speech")
+                    Text(
+                        text = "Text to Speech",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+                IconButton(onClick = { showSettings = !showSettings }) {
+                    Icon(Icons.Default.Settings, contentDescription = "TTS Settings")
+                }
+            }
+
+            // Settings panel
+            if (showSettings) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Speech Rate: ${"%.1f".format(speechRate)}x")
+                    Slider(
+                        value = speechRate,
+                        onValueChange = { ttsViewModel.setSpeechRate(it) },
+                        valueRange = 0.5f..2.0f,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Text("Pitch: ${"%.1f".format(pitch)}")
+                    Slider(
+                        value = pitch,
+                        onValueChange = { ttsViewModel.setPitch(it) },
+                        valueRange = 0.5f..2.0f,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // Current sentence highlight
+            currentSentence?.let { sentence ->
+                Text(
+                    text = sentence,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // Progress bar
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            // Control buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                if (isPlaying) {
+                    IconButton(
+                        onClick = { ttsViewModel.pause() },
+                        modifier = Modifier.padding(8.dp)
+                    ) {
+                        Icon(Icons.Default.Pause, contentDescription = "Pause", tint = MaterialTheme.colorScheme.primary)
+                    }
+                    IconButton(
+                        onClick = { ttsViewModel.stop() },
+                        modifier = Modifier.padding(8.dp)
+                    ) {
+                        Icon(Icons.Default.Stop, contentDescription = "Stop", tint = MaterialTheme.colorScheme.error)
+                    }
+                } else {
+                    IconButton(
+                        onClick = {
+                            val filePath = bookViewModel.getCurrentChapterFilePath()
+                            if (filePath != null) {
+                                ttsViewModel.playChapterFromFile(filePath)
+                            }
+                        },
+                        modifier = Modifier.padding(8.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+    }
+}

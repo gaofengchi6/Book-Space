@@ -1,12 +1,12 @@
 package com.example.myapplication.screens
 
-import android.app.Activity
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -28,13 +28,15 @@ import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
+import com.example.myapplication.tts.TtsControls
+import com.example.myapplication.tts.TtsViewModel
 import com.example.myapplication.utility.ImmersiveController
 import com.example.myapplication.utility.rememberImmersiveController
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun ReadingScreen(
-    navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>
+    navController: NavController, viewModel: BookViewModel, ttsViewModel: TtsViewModel, navBar: List<NavBarButton>
 ) {
     val immersiveController = rememberImmersiveController()
     LaunchedEffect(Unit) {
@@ -47,12 +49,19 @@ fun ReadingScreen(
     }
 
     val context = LocalContext.current
-    val windowSize = calculateWindowSizeClass(context as Activity)
 
     Scaffold(
         modifier = Modifier.testTag("Scaffold"), bottomBar = {
             if (!immersiveController.isImmersiveState) {
-                AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+                Column {
+                        TtsControls(
+                            bookViewModel = viewModel,
+                            ttsViewModel = ttsViewModel,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                }
+                //AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
             }
         }) { padding ->
         HorizontalScroll(viewModel, immersiveController, padding)

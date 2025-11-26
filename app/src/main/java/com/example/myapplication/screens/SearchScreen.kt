@@ -41,88 +41,88 @@ import com.example.myapplication.navigation.AdaptNavigationBar
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun SearchScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {
-//    var searchQuery by remember { mutableStateOf("") }
-//    val context = LocalContext.current
-//    val windowSize = calculateWindowSizeClass(context as Activity)
-//    val book = viewModel.currentBook
-//
-//    val resultBook = remember(searchQuery, book) {
-//        viewModel.searchWordBook(book, searchQuery)
-//    }
-//
-//    Scaffold(
-//        bottomBar = {
-//            AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
-//        }
-//    ) { innerPadding ->
-//        Column(
-//            horizontalAlignment = Alignment.CenterHorizontally,
-//            verticalArrangement = Arrangement.Center,
-//            modifier = Modifier
-//                .padding(innerPadding)
-//                .padding(dimensionResource(R.dimen.small))
-//                .fillMaxHeight()
-//        ) {
-//            SearchScreenContent(
-//                searchQuery = searchQuery,
-//                onQueryChange = { searchQuery = it },
-//                results = resultBook,
-//                navController = navController,
-//                viewModel = viewModel
-//            )
-//        }
-//    }
+    var searchQuery by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val windowSize = calculateWindowSizeClass(context as Activity)
+    val book = viewModel.currentBook
+
+    val resultBook = remember(searchQuery, book) {
+        //viewModel.searchWordBook(book, searchQuery)
+    }
+
+    Scaffold(
+        bottomBar = {
+            AdaptNavigationBar(navController, navBar, windowSize.widthSizeClass)
+        }
+    ) { innerPadding ->
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(dimensionResource(R.dimen.small))
+                .fillMaxHeight()
+        ) {
+            SearchScreenContent(
+                searchQuery = searchQuery,
+                onQueryChange = { searchQuery = it },
+                results = "",
+                navController = navController,
+                viewModel = viewModel
+            )
+        }
+    }
 }
 
 
-//@Composable
-//fun SearchScreenContent(
-//    searchQuery: String,
-//    onQueryChange: (String) -> Unit,
-//    results: List<Chapter>,
-//    navController: NavController,
-//    viewModel: BookViewModel
-//) {
-//    Column(
-//        horizontalAlignment = Alignment.CenterHorizontally,
-//        verticalArrangement = Arrangement.Center,
-//        modifier = Modifier
-//            .padding(dimensionResource(R.dimen.small))
-//            .fillMaxHeight()
-//            // this is for test
-//            .testTag("searchContentTest")
-//    ) {
-//        Text(
-//            text = stringResource(R.string.search_word),
-//            style = MaterialTheme.typography.titleLarge,
-//            color = MaterialTheme.colorScheme.primary,
-//        )
-//        SearchInputField(searchQuery, onQueryChange)
-//
-//        // for displaying in the future
-////        results.forEach { chapter ->
-////            Text(
-////                text = chapter.title,
-////                modifier = Modifier
-////                    .clickable {
-////                        viewModel.selectChapter(chapter)
-////
-////                    }
-////            )
-////        }
-//    }
-//}
-//
-//// the bar that change as we type
-//@Composable
-//fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
-//    TextField(
-//        value = value,
-//        onValueChange = onValueChange,
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .padding(dimensionResource(R.dimen.small))
-//            // this is for testing
-//            .testTag("searchInputTest")
-//    )
-//}
+@Composable
+fun SearchScreenContent(
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    results: List<Chapter>,
+    navController: NavController,
+    viewModel: BookViewModel
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.small))
+            .fillMaxHeight()
+            // this is for test
+            .testTag("searchContentTest")
+    ) {
+        Text(
+            text = stringResource(R.string.search_word),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        SearchInputField(searchQuery, onQueryChange)
+
+         for displaying in the future
+        results.forEach { chapter ->
+            Text(
+                text = chapter.title,
+                modifier = Modifier
+                    .clickable {
+                        viewModel.selectChapter(chapter)
+
+                    }
+            )
+        }
+    }
+}
+
+// the bar that change as we type
+@Composable
+fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(dimensionResource(R.dimen.small))
+            // this is for testing
+            .testTag("searchInputTest")
+    )
+}

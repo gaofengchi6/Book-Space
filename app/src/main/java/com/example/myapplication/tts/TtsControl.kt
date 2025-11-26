@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.BookViewModel
@@ -64,21 +65,21 @@ fun TtsControls(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.small))
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Text to Speech")
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.content_description_tts))
                     Text(
-                        text = "Text to Speech",
+                        text = stringResource(R.string.label_text_to_speech),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
                 IconButton(onClick = { showSettings = !showSettings }) {
-                    Icon(Icons.Default.Settings, contentDescription = "TTS Settings")
+                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.content_description_tts_settings))
                 }
             }
 
             // Settings panel
             if (showSettings) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Speech Rate: ${"%.1f".format(speechRate)}x")
+                    Text(stringResource(R.string.label_speech_rate, speechRate))
                     Slider(
                         value = speechRate,
                         onValueChange = { ttsViewModel.setSpeechRate(it) },
@@ -86,7 +87,7 @@ fun TtsControls(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Text("Pitch: ${"%.1f".format(pitch)}")
+                    Text(stringResource(R.string.label_pitch, pitch))
                     Slider(
                         value = pitch,
                         onValueChange = { ttsViewModel.setPitch(it) },
@@ -123,13 +124,13 @@ fun TtsControls(
                         onClick = { ttsViewModel.pause() },
                         modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
-                        Icon(Icons.Default.Pause, contentDescription = "Pause", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.Pause, contentDescription = stringResource(R.string.content_description_pause), tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(
                         onClick = { ttsViewModel.stop() },
                         modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
-                        Icon(Icons.Default.Stop, contentDescription = "Stop", tint = MaterialTheme.colorScheme.error)
+                        Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.content_description_stop), tint = MaterialTheme.colorScheme.error)
                     }
                 } else {
                     IconButton(
@@ -141,7 +142,7 @@ fun TtsControls(
                         },
                         modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.content_description_play), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

@@ -36,4 +36,12 @@
         <item>https://www.gutenberg.org/cache/epub/168/pg168-h.zip</item>
         <item>https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
     </string-array>
+    <string name="content_description_tts">Synthèse vocale</string>
+    <string name="content_description_tts_settings">Paramètres TTS</string>
+    <string name="content_description_pause">Pause</string>
+    <string name="content_description_stop">Arrêter</string>
+    <string name="content_description_play">Lecture</string>
+    <string name="label_text_to_speech">Synthèse vocale</string>
+    <string name="label_speech_rate">Débit de parole: %1$.1fx</string>
+    <string name="label_pitch">Tonalité: %1$.1f</string>
 </resources>

@@ -36,6 +36,17 @@
     <string name="status_download_start">Starting download…</string>
     <string name="status_init_start">Initializing…</string>
 
+    <!-- tts controls -->
+    <string name="content_description_tts">Text to Speech</string>
+    <string name="content_description_tts_settings">TTS Settings</string>
+    <string name="content_description_pause">Pause</string>
+    <string name="content_description_stop">Stop</string>
+    <string name="content_description_play">Play</string>
+    <!-- UI Text Labels -->
+    <string name="label_text_to_speech">Text to Speech</string>
+    <string name="label_speech_rate">Speech Rate: %1$.1fx</string>
+    <string name="label_pitch">Pitch: %1$.1f</string>
+
 
     <!--    hold on to the url of books-->
     <string-array name="book_urls">

@@ -1,6 +1,8 @@
 package com.example.myapplication.screens
 
 import android.app.Activity
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,16 +11,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
@@ -27,12 +31,6 @@ import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.utility.ImmersiveController
 import com.example.myapplication.utility.rememberImmersiveController
 
-/***
- * @param navController
- * @param viewModel
- * @param navBar
- * Creates an immersive screen that shows the content of a chapter
- */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun ReadingScreen(
@@ -59,7 +57,6 @@ fun ReadingScreen(
         }) { padding ->
         HorizontalScroll(viewModel, immersiveController, padding)
     }
-
 }
 
 /***
@@ -72,23 +69,68 @@ fun ReadingScreen(
  */
 @Composable
 fun HorizontalScroll(
-    viewModel: BookViewModel, immersiveController: ImmersiveController, padding: PaddingValues
+    viewModel: BookViewModel,
+    immersiveController: ImmersiveController,
+    padding: PaddingValues,
 ) {
     // Gets the list of chapters
-    val chapterList = viewModel.currentBook?.chapters ?: emptyList()
-    val pagerState = rememberPagerState(pageCount = { chapterList.size })
+    val chapterList = viewModel.allChaptersForBook.collectAsState()
+    val currentChapter = viewModel.currentChapter
+    val initialPage = remember(chapterList.value, currentChapter) {
+        chapterList.value.indexOfFirst { it.chapterId == currentChapter?.chapterId }.coerceAtLeast(0)
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = initialPage,
+        pageCount = { chapterList.value.size }
+    )
+    // Update current chapter when user swipes
+    LaunchedEffect(pagerState.currentPage) {
+        val chapter = chapterList.value.getOrNull(pagerState.currentPage)
+        chapter?.let {
+            viewModel.selectChapter(it)
+            println("DEBUG: Switched to chapter: ${it.chapterName} at index ${pagerState.currentPage}")
+        }
+    }
+    // If currentChapter changes externally, scroll to it
+    LaunchedEffect(currentChapter) {
+        val newIndex = chapterList.value.indexOfFirst { it.chapterId == currentChapter?.chapterId }
+        if (newIndex >= 0 && newIndex != pagerState.currentPage) {
+            pagerState.scrollToPage(newIndex)
+        }
+    }
 
     HorizontalPager(
-        state = pagerState, modifier = Modifier.padding(padding).testTag("HorizontalPager")
+        state = pagerState,
+        modifier = Modifier
+            .padding(padding)
+            .testTag("HorizontalPager")
     ) { page ->
-        val chapter = chapterList[page]
+        val chapter = chapterList.value[page]
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .clickable { immersiveController.toggleImmersive() }
                 .padding(dimensionResource(R.dimen.medium))
-                .testTag("Column")) {
-            Text(text = chapter.content)
+                .testTag("Column")
+        ) {
+            val filePath = chapter.chapterContent
+            val savedScroll = viewModel.getLastUserPosition(chapter.chapterId)
+            AndroidView(factory = { context ->
+                WebView(context).apply {
+                    webViewClient = WebViewClient()
+                    settings.allowFileAccess = true
+                    settings.domStorageEnabled = true
+                    loadUrl("file://$filePath")
+
+                    // Automatically scrolls to where the user left of
+                    scrollTo(0, savedScroll)
+
+                    setOnScrollChangeListener(){
+                        _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
+                    }
+                }
+            })
         }
     }
 }

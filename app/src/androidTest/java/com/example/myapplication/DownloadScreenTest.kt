@@ -30,7 +30,7 @@ class DownloadScreenTest {
     fun download_hasButtonText() {
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val viewModel = BookViewModel()
+            val viewModel: BookViewModel = hiltViewModel()
             val navBar: List<NavBarButton> = emptyList()
             DownloadScreen(
                 bookViewModel = viewModel,
@@ -49,7 +49,7 @@ class DownloadScreenTest {
     fun download_updateTyping() {
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val viewModel = BookViewModel()
+            val viewModel: BookViewModel= hiltViewModel()
             val navBar: List<NavBarButton> = emptyList()
             DownloadScreen(
                 bookViewModel = viewModel,

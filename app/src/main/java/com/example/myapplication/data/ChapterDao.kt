@@ -1,0 +1,24 @@
+package com.example.myapplication.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ChapterDao {
+    @Insert
+    suspend fun insertChapter(chapter: Chapter)
+
+    @Query("SELECT * FROM chapter WHERE bookId = :bookId")
+    fun findChaptersForBook(bookId: Long):Flow<List<Chapter>>
+
+    @Query("UPDATE chapter SET lastAccessedLocation = :scrollY WHERE chapterId = :chapterId")
+    fun updateLastAccessedLocation(chapterId: Long, scrollY: Int)
+
+//    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
+//    fun findChapter(chapterId: Long):Flow<List<Chapter>>
+
+//    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
+//    fun deleteChapter(chapterId: Int)
+}

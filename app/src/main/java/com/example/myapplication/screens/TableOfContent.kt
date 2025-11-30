@@ -17,6 +17,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,11 +26,14 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
-import com.example.myapplication.models.Chapter
+//import com.example.myapplication.models.Chapter
+import com.example.myapplication.data.Chapter
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
 import com.example.myapplication.utility.rememberImmersiveController
+import org.jsoup.Jsoup
+import java.io.File
 
 /***
  * @param navController
@@ -75,6 +79,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("TextBox1")
                 )
+                val chapters = viewModel.allChaptersForBook.collectAsState()
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -86,8 +91,8 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                             )
                             .testTag("LazyColumn")
                     ) {
-                        items(book.chapters.size) { index ->
-                            val chapter  =book.chapters[index]
+                        items(chapters.value.size) { index ->
+                            val chapter = chapters.value[index]
                             Chapters(chapter, viewModel, navController)
                         }
                     }
@@ -105,7 +110,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
 @Composable
 fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavController){
     Text(
-        text = chapter.title,
+        text = formatChapterName(chapter.chapterName),
         modifier = Modifier
             .fillMaxWidth()
             .clickable{
@@ -124,4 +129,14 @@ fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavContr
             .padding(dimensionResource(R.dimen.medium))
             .testTag("TextBox2"),
     )
+}
+
+@Composable
+fun formatChapterName(fileName: String): String {
+    return fileName
+            .replace('_', ' ')
+            .split(' ')
+            .joinToString(" ") {
+                word -> word.replaceFirstChar { it.uppercaseChar() }
+            }
 }

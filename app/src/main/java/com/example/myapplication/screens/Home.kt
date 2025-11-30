@@ -1,5 +1,6 @@
 package com.example.myapplication.screens
 
+//import com.example.myapplication.models.Book
 import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -32,12 +34,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
-import com.example.myapplication.models.Book
+import com.example.myapplication.data.Book
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
 import com.example.myapplication.navigation.NavRoutes
+import java.time.LocalDate
 
 /***
  * @param navController
@@ -127,7 +131,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
             )
             .testTag("BookshelfColumn")
     ) {
-        for (item in viewModel.books) {
+        for (item in viewModel.allBooks.collectAsState().value) {
             Surface(
                 tonalElevation = dimensionResource(R.dimen.small),
                 modifier = Modifier
@@ -154,7 +158,7 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BookCover(item)
-                    BookInformation(item, navController)
+                    BookInformation(item, navController, viewModel)
                 }
             }
         }
@@ -167,8 +171,10 @@ fun DisplayBookshelf(viewModel: BookViewModel, navController: NavController) {
  */
 @Composable
 fun BookCover(item: Book) {
-    Image(
-        painter = painterResource(id = R.drawable.ic_launcher_foreground),
+    val coverPath = item.bookCover
+    println("Cover path: ${item.bookCover}")
+    AsyncImage(
+        model = coverPath,
         contentDescription = item.title,
         modifier = Modifier
             .size(
@@ -186,7 +192,7 @@ fun BookCover(item: Book) {
  * REMOVED FOR NOW: When clicking on the title, the lastAccessed variable should change and hold the value of the current date
  */
 @Composable
-fun BookInformation(item: Book, navController: NavController){
+fun BookInformation(item: Book, navController: NavController, viewModel: BookViewModel){
     Column(
         modifier = Modifier.fillMaxWidth().testTag("BookColumn"),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -196,9 +202,10 @@ fun BookInformation(item: Book, navController: NavController){
             modifier = Modifier
                 // Goes the table of content and changes the last accessed date
                 .clickable {
+                    viewModel.selectBook(item)
                     navController.navigate(NavRoutes.TableOfContents.route)
                     // https://www.baeldung.com/kotlin/dates
-                    // item.lastAccessed = LocalDate.now().toString()
+                     item.lastAccessed = LocalDate.now().toString()
                 }
                 .testTag("BookText"),
             style = MaterialTheme.typography.titleLarge,

@@ -51,3 +51,8 @@ While not fully utilized yet, we also have a working MainActivity.
   - https://developer.android.com/develop/ui/compose/layouts/pager
 - Tests: Lecture Notes
 - Theming: https://developer.android.com/codelabs/basic-android-kotlin-compose-material-theming#0
+- Database creation & manipulation: Week 12 Example Code 
+- How to add a foreign key: https://stackoverflow.com/questions/47511750/how-to-use-foreign-key-in-room-persistence-library
+- https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
+- https://developer.android.com/reference/android/view/View.OnScrollChangeListener
+- Read and update Room db: https://developer.android.com/codelabs/basic-android-kotlin-compose-update-data-room#4

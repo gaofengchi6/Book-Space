@@ -9,11 +9,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.screens.DownloadScreen
-import com.example.myapplication.screens.SearchInputField
+//import com.example.myapplication.screens.SearchInputField
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performTextInput
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.myapplication.screens.SearchScreen
 
 
@@ -32,7 +33,7 @@ class SearchScreenTest {
     fun searchScreen_hasInputField() {
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val viewModel = BookViewModel()
+            val viewModel: BookViewModel = hiltViewModel()
             val navBar: List<NavBarButton> = emptyList()
             SearchScreen(navController, viewModel, navBar)
         }
@@ -48,7 +49,7 @@ class SearchScreenTest {
     fun searchScreen_inputUpdate() {
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val viewModel = BookViewModel()
+            val viewModel: BookViewModel = hiltViewModel()
             val navBar: List<NavBarButton> = emptyList()
             SearchScreen(navController, viewModel, navBar)
         }
@@ -70,7 +71,7 @@ class SearchScreenTest {
     fun searchScreen_contentExist() {
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val viewModel = BookViewModel()
+            val viewModel: BookViewModel = hiltViewModel()
             val navBar: List<NavBarButton> = emptyList()
             SearchScreen(navController, viewModel, navBar)
         }

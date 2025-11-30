@@ -1,82 +1,105 @@
 package com.example.myapplication
 
-import android.app.DownloadManager
+import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.net.toUri
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
-import com.example.myapplication.models.Book
-import com.example.myapplication.models.Chapter
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapplication.data.BookRepository
+import com.example.myapplication.data.ChapterRepository
+//import com.example.myapplication.models.Book
+//import com.example.myapplication.models.Chapter
+import com.example.myapplication.utility.BookDownloadRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import com.example.myapplication.data.Book
+import com.example.myapplication.data.Chapter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val bookRepository: BookRepository,
+    private val chapterRepository: ChapterRepository,
+    @ApplicationContext private val context: Context? = null
+) : ViewModel() {
 
-class BookViewModel() : ViewModel() {
-    var books by mutableStateOf<List<Book>>(emptyList())
+    private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
+    val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+
+    private val _allChaptersForBook = MutableStateFlow<List<Chapter>>(emptyList())
+    val allChaptersForBook: StateFlow<List<Chapter>> = _allChaptersForBook.asStateFlow()
+
+    //    var books by mutableStateOf<List<Book>>(emptyList())
     var currentBook by mutableStateOf<Book?>(null)
     var currentChapter by mutableStateOf<Chapter?>(null)
 
     // Stores the date since the book was last accessed
-    // var lastAccessed by mutableStateOf("")
+    var lastAccessed by mutableStateOf("")
+
+    var scrollY = mutableStateOf(0)
+
+    // create an instance of bookdownloadrepository
+    lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
-        loadMockBooks()
+            viewModelScope.launch {
+                bookRepository.allBooks.collect { books ->
+                    _allBooks.value = books
+                }
+            }
+            loadBooksFromStrings()
+            trackUserPosition()
+
+
     }
 
-    fun loadMockBooks() {
-        val sampleChapters = listOf(
-            Chapter("1", "Chapter 1: The Beginning", "This is the first sample chapter.", 1),
-            Chapter("2", "Chapter 2: The Journey", "This is the second sample chapter.", 2),
-            Chapter("3", "Chapter 3: The End", "This is the last sample chapter.", 3)
-        )
-        books = listOf(
-            Book(
-                id = "1",
-                title = "Book 1",
-                author = "Author 1",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-16",
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-            Book(
-                id = "2",
-                title = "Book 2",
-                author = "Author 2",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-16",
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-            Book(
-                id = "3",
-                title = "Book 3",
-                author = "Author 3",
-                coverImageUrl = "url",
-                lastAccessed = "2025-10-16",
-                chapters = sampleChapters,
-                totalPages = 120,
-                currentPage = 1
-            ),
-        )
+    // Returns all the chapters of a book
+    fun loadChapters(bookId: Long) {
+        viewModelScope.launch {
+            chapterRepository.allChaptersForBook(bookId).collect { chapters ->
+                _allChaptersForBook.value = chapters
+            }
+        }
+    }
 
-        currentBook = Book(
-            id = "2",
-            title = "Book 2",
-            author = "Author 2",
-            coverImageUrl = "url",
-            lastAccessed = "2025-10-16",
-            chapters = sampleChapters,
-            totalPages = 120,
-            currentPage = 1
-        )
+    // Updates the user position in the db column
+    fun trackUserPosition(){
+        if (context == null) return
+        viewModelScope.launch {
+            while(isActive){
+                delay(300)
+                val currentPosition = scrollY.value
+                currentChapter?.let { chapter ->
+                withContext(Dispatchers.IO){
+                        chapterRepository.updateLastAccessedLocation(chapter.chapterId, currentPosition)
+                    }
+                }
+            }
+        }
+    }
 
+    // Get the current position of the user
+    fun getLastUserPosition(chapterId: Long): Int{
+        val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
+        return chapter?.lastAccessedLocation ?: 0
     }
 
     fun selectBook(book: Book) {
         currentBook = book
+        loadChapters(book.bookId)
     }
 
     fun selectChapter(chapter: Chapter) {
@@ -84,59 +107,132 @@ class BookViewModel() : ViewModel() {
     }
 
 
-    // add book
-    fun addBook(book: Book) {
-        books += book
+    // ADD DOWNLOADED BOOK
+    fun addBook(book: Book, chapters: List<Chapter>) {
+        viewModelScope.launch {
+            val bookId = bookRepository.insertBook(book)
+            chapters.forEach { chapter -> chapter.bookId = bookId }
+            chapters.forEach { chapter -> chapterRepository.insertChapter(chapter) }
+        }
     }
 
-    // download book
-    fun downloadBook(context: Context, url: String) {
-        // https://developer.android.com/reference/android/app/DownloadManager.Request#setDestinationInExternalFilesDir(android.content.Context,%20java.lang.String,%20java.lang.String)
-        // https://developer.android.com/reference/android/app/DownloadManager
-        //
-        try {
-            var link = url.toUri()
-            val request = DownloadManager.Request(link)
-            // once we decided where to store book, uncomment below
-            //    .setDestinationInExternalFilesDir( context, String dirType, String subPath)
+    // ADD CHAPTER OF DOWNLOADED BOOK
+    fun addChapter(chapter: Chapter) {
+        viewModelScope.launch {
+            chapterRepository.insertChapter(chapter)
+        }
+    }
 
-            val downloadManager =
-                context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+//    suspend fun addBook(book: Book){
+//        bookRepository.insertBook(book)
+//    }
 
-            // download
-            val downloadResult = downloadManager.enqueue(request)
+    // Parsing progress indicators
+    var parsingProgress by mutableStateOf("")
+    var parsingPercentage by mutableIntStateOf(0)
+    var isParsing by mutableStateOf(false)
 
-            //create book, parameters are tempo
-            val newBook = Book(
-                id = downloadResult.toString(),
-                title = "placeholder",
-                author = "placeholder",
-                coverImageUrl = "placeholder",
-                lastAccessed = "placeholder",
-                chapters = emptyList(),
-                totalPages = 0,
-                currentPage = 0
-            )
+    // have a status message to handle error
+    var statusForDownload by mutableStateOf("")
 
-            // add to library
-            addBook(newBook)
+    // download book in an async way
+    fun downloadBook(url: String, bookName: String) {
+        viewModelScope.launch {
+            try {
+                statusForDownload = context?.getString(R.string.status_download_start) ?: "Starting download…"
+                isParsing = true
+                parsingProgress = context?.getString(R.string.status_init_start) ?: "Initializing..."
+                parsingPercentage = 0
 
-        } catch (e: Exception) {
-            // failure message or something
+
+                val success = withContext(Dispatchers.IO) {
+                    bookDownloadRepo.downloadAndProcessBook(
+                        url,
+                        bookName,
+                        onParsed = { parsedBook, parsedChapterBook ->
+                            viewModelScope.launch {
+                                addBook(parsedBook, parsedChapterBook)
+                            }
+                                   },
+                    )
+                }
+
+                statusForDownload = if (success) {
+                    context?.getString(R.string.status_download_success) ?: "Book downloaded and processed successfully!"
+                } else {
+                    context?.getString(R.string.status_download_fail) ?: "Failed to download and process boook"
+                }
+
+            } catch (e: Exception) {
+                statusForDownload = context?.getString(
+                    R.string.status_download_error,
+                    e.message ?: "Unknown error"
+                ) ?: ""
+            } finally {
+                isParsing = false
+                parsingProgress = ""
+                parsingPercentage = 0
+            }
         }
     }
 
     // search word inside book
-    fun searchWordBook(book: Book?, query: String): List<Chapter> {
-        if (book == null || query.isBlank()) return emptyList()
+//    fun searchWordBook(book: Book?, query: String): List<Chapter> {
+//        if (book == null || query.isBlank()) return emptyList()
+//
+//        return book.chapters.filter { chapter ->
+//            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
+//        }
+//    }
 
-        return book.chapters.filter { chapter ->
-            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
+    // initialized the repo for downloading book
+    fun initBookRepository() {
+        if (context == null) return
+
+        if (!::bookDownloadRepo.isInitialized) {
+            bookDownloadRepo = BookDownloadRepository(context)
+            bookDownloadRepo.setProgressCallback { message, percent ->
+                updateParsingProgress(message, percent)
+            }
         }
     }
 
+    fun updateParsingProgress(message: String, percent: Int = 0) {
+        parsingProgress = message
+        parsingPercentage = percent
+    }
+
+    fun clearStatus() {
+        statusForDownload = ""
+        parsingProgress = ""
+        parsingPercentage = 0
+        isParsing = false
+    }
+
+    // initialized the books from strings.xml
+   private fun downloadBooksFromStrings() {
+        initBookRepository()
+
+        val bookUrls = context?.resources?.getStringArray(R.array.book_urls) ?: emptyArray()
+
+        viewModelScope.launch {
+            bookUrls.forEach { url ->
+                val bookName = url.substringAfterLast("/").substringBeforeLast(".")
+                downloadBook(url, bookName)
+            }
+        }
+    }
+
+    //load the books from the strings
+    private fun loadBooksFromStrings() {
+        if( context == null) return
+        viewModelScope.launch {
+            val currentBooks = bookRepository.getAllBooksOnce()
+            if (currentBooks.isEmpty()) {
+                downloadBooksFromStrings()
+            }
+        }
+    }
+
+
 }
-
-
-
-

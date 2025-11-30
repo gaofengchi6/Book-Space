@@ -5,7 +5,10 @@
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="AppNavigationTest">
+      <SelectionState runConfigName="RoomDatabaseTest">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
+      <SelectionState runConfigName="daoCreate_createBook()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
     </selectionStates>

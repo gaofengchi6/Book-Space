@@ -233,6 +233,9 @@ class BookViewModel @Inject constructor(
             }
         }
     }
+    fun getCurrentChapterFilePath(): String? {
+        return currentChapter?.chapterContent
+    }
 
 
 }

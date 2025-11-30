@@ -45,6 +45,7 @@ fun ReadingScreen(
     }
     DisposableEffect(Unit) {
         onDispose {
+            ttsViewModel.stop()
             immersiveController.exitImmersive()
         }
     }

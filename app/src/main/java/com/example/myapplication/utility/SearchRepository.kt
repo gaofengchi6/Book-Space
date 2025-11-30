@@ -8,13 +8,16 @@ import kotlinx.coroutines.Dispatchers
 
 class SearchRepository{
 
+    // Based on the given query
+    // get all chapters available from book and search in them for the query
     suspend fun searchQuery(chapters: List<Chapter>, query:String): List<SearchData>{
         return withContext(Dispatchers.Default) {
-            chapters.flatMap {chapter -> SearchQueryChapter(chapter, query)}
+            chapters.flatMap {chapter -> searchQueryChapter(chapter, query)}
         }
     }
 
-    fun SearchQueryChapter(chapter: Chapter, query: String): List<SearchData> {
+    //  create the list of all matching instances inside a chapter and return it
+    fun searchQueryChapter(chapter: Chapter, query: String): List<SearchData> {
         val matches = findMatchesInstance(chapter.chapterContent, query)
 
         return matches.map { index ->
@@ -28,7 +31,7 @@ class SearchRepository{
         }
     }
 
-
+    // get instances of where it appears
     fun findMatchesInstance(text: String, query: String): List<Int> {
         val matches = mutableListOf<Int>()
         var index = text.indexOf(query, ignoreCase = true)
@@ -41,7 +44,7 @@ class SearchRepository{
         return matches
     }
 
-
+    // create a snippet to display on screen
     fun createSnippet(text: String, query: String, index: Int): String {
         val startText = maxOf(0, index - 60)
         val endText = minOf(text.length, index + query.length + 140)
@@ -49,6 +52,7 @@ class SearchRepository{
     }
 
 
+    // get the index of where the text is
     fun getSnippetMatchIndex(index: Int): Int {
         val start = maxOf(0, index - 60)
         return index - start

@@ -16,6 +16,7 @@ class SearchViewModel @Inject constructor(
     private val searchRepository: SearchRepository
 ): ViewModel()  {
     val searchResults = MutableStateFlow<List<SearchData>>(emptyList())
+    val selectedResult = MutableStateFlow<SearchData?>(null)
 
     fun search(query: String, chapters: List<Chapter>) {
         if (query.isBlank()) {
@@ -26,5 +27,11 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             searchResults.value = searchRepository.searchQuery(chapters, query)
         }
+    }
+
+
+    // for nav jump later
+    fun selectResult(result: SearchData) {
+        selectedResult.value = result
     }
 }

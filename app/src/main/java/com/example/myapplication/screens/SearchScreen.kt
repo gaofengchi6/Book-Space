@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,10 +30,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
-//import com.example.myapplication.models.Chapter
+import com.example.myapplication.SearchViewModel
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.navigation.AdaptNavigationBar
+import com.example.myapplication.models.SearchData
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.lazy.items
+
 /***
  * This is the screen for the search screen of our app
  * @param bookViewModel An instance of our bookviewmodel to manage the download
@@ -40,14 +48,39 @@ import com.example.myapplication.navigation.AdaptNavigationBar
  */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun SearchScreen(navController: NavController, viewModel: BookViewModel, navBar: List<NavBarButton>) {
+fun SearchScreen(navController: NavController, bookViewModel: BookViewModel, searchViewModel: SearchViewModel, navBar: List<NavBarButton>) {
     var searchQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
     val windowSize = calculateWindowSizeClass(context as Activity)
-    val book = viewModel.currentBook
+    val book = bookViewModel.currentBook
 
-    val resultBook = remember(searchQuery, book) {
-        //viewModel.searchWordBook(book, searchQuery)
+    var chaptersWithContent by remember { mutableStateOf<List<Chapter>>(emptyList()) }
+
+    val searchResults by searchViewModel.searchResults.collectAsState()
+
+    // handle selected book
+    LaunchedEffect(book) {
+        if (book != null) {
+
+            val chapters = bookViewModel.getChaptersForBook(book.bookId)
+
+            chaptersWithContent = withContext(Dispatchers.IO) {
+                bookViewModel.loadAllChapterContents(chapters)
+            }
+
+        } else {
+            chaptersWithContent  = emptyList()
+        }
+    }
+
+
+    // handle the query
+    LaunchedEffect(searchQuery, chaptersWithContent ) {
+        if (searchQuery.isNotBlank() && chaptersWithContent .isNotEmpty()) {
+            searchViewModel.search(searchQuery, chaptersWithContent )
+        } else {
+            searchViewModel.search("", emptyList())
+        }
     }
 
     Scaffold(
@@ -66,22 +99,27 @@ fun SearchScreen(navController: NavController, viewModel: BookViewModel, navBar:
             SearchScreenContent(
                 searchQuery = searchQuery,
                 onQueryChange = { searchQuery = it },
-                results = "",
+                results = searchResults,
                 navController = navController,
-                viewModel = viewModel
+                bookViewModel = bookViewModel,
+                searchViewModel = searchViewModel,
             )
+
+            // display query on screen
         }
     }
 }
+
 
 
 @Composable
 fun SearchScreenContent(
     searchQuery: String,
     onQueryChange: (String) -> Unit,
-    results: List<Chapter>,
+    results: List<SearchData>,
     navController: NavController,
-    viewModel: BookViewModel
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -99,17 +137,32 @@ fun SearchScreenContent(
         )
         SearchInputField(searchQuery, onQueryChange)
 
-         for displaying in the future
-        results.forEach { chapter ->
-            Text(
-                text = chapter.title,
-                modifier = Modifier
-                    .clickable {
-                        viewModel.selectChapter(chapter)
+        if (searchQuery.isNotBlank()) {
+            if (results.isEmpty()) {
+                Text("No results found for \"$searchQuery\"")
+            } else {
 
+                LazyColumn{
+                    items(results) { searchData ->
+                        SearchResultItem(
+                            searchData = searchData,
+                            onSearchClick = {
+                                handleSearchResultClick(
+                                    searchData = searchData,
+                                    bookViewModel = bookViewModel,
+                                    searchViewModel = searchViewModel,
+                                    navController = navController
+                                )
+                            }
+                        )
                     }
-            )
+                }
+            }
+
+        }else{
+            Text("Search for term")
         }
+
     }
 }
 
@@ -125,4 +178,41 @@ fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
             // this is for testing
             .testTag("searchInputTest")
     )
+}
+
+// handle the navigation to the content we want
+fun handleSearchResultClick(
+    searchData: SearchData,
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    navController: NavController
+) {
+
+    searchViewModel.selectResult(searchData)
+    bookViewModel.selectChapterById(searchData.chapterId)
+    navController.navigate("reading")
+}
+
+// A result item that contains a match with the query
+// when clicked on send to the chapter
+@Composable
+fun SearchResultItem(
+    searchData: SearchData,
+    onSearchClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSearchClick)
+            .padding(dimensionResource(R.dimen.small))
+    ) {
+        Text(
+            text = searchData.chapterTitle,
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            text = searchData.snippet,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }

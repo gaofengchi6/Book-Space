@@ -28,6 +28,8 @@ import com.example.myapplication.data.Chapter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import java.io.File
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
@@ -123,9 +125,6 @@ class BookViewModel @Inject constructor(
         }
     }
 
-//    suspend fun addBook(book: Book){
-//        bookRepository.insertBook(book)
-//    }
 
     // Parsing progress indicators
     var parsingProgress by mutableStateOf("")
@@ -160,7 +159,7 @@ class BookViewModel @Inject constructor(
                 statusForDownload = if (success) {
                     context?.getString(R.string.status_download_success) ?: "Book downloaded and processed successfully!"
                 } else {
-                    context?.getString(R.string.status_download_fail) ?: "Failed to download and process boook"
+                    context?.getString(R.string.status_download_fail) ?: "Failed to download and process book"
                 }
 
             } catch (e: Exception) {
@@ -184,6 +183,72 @@ class BookViewModel @Inject constructor(
 //            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
 //        }
 //    }
+
+    // currently chaptercontent return path
+    // get content from the path
+    suspend fun loadChapterContent(chapter: Chapter): String {
+        return withContext(Dispatchers.IO) {
+            try {
+                val file = File(chapter.chapterContent)
+                if (file.exists()) {
+                    file.readText()
+                } else {
+                    ""
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                ""
+            }
+        }
+    }
+
+
+    suspend fun loadAllChapterContents(chapters: List<Chapter>): List<Chapter> {
+        return chapters.map { chapter ->
+            val content = loadChapterContent(chapter)
+            Chapter(
+                bookId = chapter.bookId,
+                chapterName = chapter.chapterName,
+                chapterContent = content,
+                lastAccessedLocation = chapter.lastAccessedLocation
+            ).apply {
+                chapterId = chapter.chapterId
+            }
+        }
+    }
+
+    // to send to exact chapter text position
+    val scrollPosition = MutableStateFlow<Pair<Long, Int>?>(null)
+
+    fun setScrollPosition(chapterId: Long, position: Int) {
+        scrollPosition.value = Pair(chapterId, position)
+    }
+
+    // send to chapter
+    // it send around the area of the query, doesnt work super well for some book
+    fun selectChapterById(chapterId: Long, scrollToPosition: Int? = null) {
+        viewModelScope.launch {
+            val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
+            if (chapter != null) {
+                currentChapter = chapter
+
+                scrollToPosition?.let { position ->
+                    setScrollPosition(chapterId, position)
+                }
+            }
+        }
+    }
+
+    // get all chapters os a book
+    // used for the search
+    suspend fun getChaptersForBook(bookId: Long): List<Chapter> {
+        return try {
+            chapterRepository.allChaptersForBook(bookId).first()
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
 
     // initialized the repo for downloading book
     fun initBookRepository() {
@@ -233,6 +298,5 @@ class BookViewModel @Inject constructor(
             }
         }
     }
-
 
 }

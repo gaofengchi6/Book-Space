@@ -43,12 +43,25 @@ class SearchRepository @Inject constructor(){
     // get instances of where it appears
     fun findMatchesInstance(text: String, query: String): List<Int> {
         val matches = mutableListOf<Int>()
-        var index = text.indexOf(query, ignoreCase = true)
+        var index = 0
 
-        while (index >= 0) {
-            matches.add(index)
-            index = text.indexOf(query, index + 1, ignoreCase = true)
+        // until our index reach the end of the text
+        // go through the logic
+        while (index < text.length){
+            // search in text for matching query, ignoring cap
+            val matchingIndex = text.indexOf(query, index, ignoreCase = true)
+
+            // not match found, break the loop
+            if (matchingIndex == -1) {
+                break
+            }
+
+            matches.add(matchingIndex)
+
+            // continue the search in the text
+            index = matchingIndex + query.length
         }
+
 
         return matches
     }

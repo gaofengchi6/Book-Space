@@ -95,6 +95,9 @@ fun HorizontalScroll(
         chapterList.value.indexOfFirst { it.chapterId == currentChapter?.chapterId }.coerceAtLeast(0)
     }
 
+    val scrollPosition = viewModel.scrollPosition.collectAsState()
+    val searchQuery = viewModel.searchQueryToHighlight.collectAsState()
+
     val pagerState = rememberPagerState(
         initialPage = initialPage,
         pageCount = { chapterList.value.size }
@@ -133,9 +136,38 @@ fun HorizontalScroll(
             val savedScroll = viewModel.getLastUserPosition(chapter.chapterId)
             AndroidView(factory = { context ->
                 WebView(context).apply {
-                    webViewClient = WebViewClient()
+                    webViewClient = object: WebViewClient(){
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+
+                            // check if correct chapter
+                            if (scrollPosition.value?.first == chapter.chapterId) {
+                                val scrollY = scrollPosition.value?.second ?: 0
+
+                                // If valid qeery, use javascript
+                                if (searchQuery.value != null) {
+                                    val query = searchQuery.value!!.replace("'", "\\'")
+                                    val js = "window.find('$query'); undefined;"
+
+                                    // https://developer.android.com/reference/android/webkit/WebView#evaluateJavascript(java.lang.String,%20android.webkit.ValueCallback%3Cjava.lang.String%3E)
+                                    view?.evaluateJavascript(js, null)
+                                }
+
+                                // scroll to that position
+                                view?.scrollTo(0, scrollY)
+
+                                // Clear value
+                                viewModel.searchQueryToHighlight.value = null
+                                viewModel.scrollPosition.value = null
+                            } else {
+                                // fallback
+                                view?.scrollTo(0, savedScroll)
+                            }
+                        }
+                    }
                     settings.allowFileAccess = true
                     settings.domStorageEnabled = true
+                    settings.javaScriptEnabled = true
                     loadUrl("file://$filePath")
 
                     // Automatically scrolls to where the user left of
@@ -144,6 +176,7 @@ fun HorizontalScroll(
                     setOnScrollChangeListener(){
                         _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
                     }
+
                 }
             })
         }

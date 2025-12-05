@@ -39,6 +39,12 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+
 
 /***
  * This is the screen for the search screen of our app
@@ -105,7 +111,6 @@ fun SearchScreen(navController: NavController, bookViewModel: BookViewModel, sea
                 searchViewModel = searchViewModel,
             )
 
-            // display query on screen
         }
     }
 }
@@ -210,9 +215,60 @@ fun SearchResultItem(
             text = searchData.chapterTitle,
             style = MaterialTheme.typography.titleMedium
         )
+
+        val highlightedText = createHighlightText(searchData.snippet)
         Text(
-            text = searchData.snippet,
+            text = highlightedText,
             style = MaterialTheme.typography.bodyMedium
         )
+    }
+}
+
+
+// create the highlight
+fun createHighlightText(text: String): AnnotatedString {
+    return buildAnnotatedString {
+        val highlightStartTag = "[start]"
+        val highlightEndTag = "[end]"
+
+        var currentIndex = 0
+
+        while (true) {
+            val highlightStart = text.indexOf(highlightStartTag, currentIndex)
+
+            // No more highlights, add remaining text
+            if (highlightStart == -1) {
+                append(text.substring(currentIndex))
+                break
+            }
+
+            // Add text before highlight
+            append(text.substring(currentIndex, highlightStart))
+
+            val highlightEnd = text.indexOf(highlightEndTag, highlightStart)
+            // if indexof return -1, no more matching text so return the rest of test
+            if (highlightEnd == -1){
+                append(text.substring(highlightStart + highlightStartTag.length))
+                break
+            }
+
+            // reach the index start of the queried word
+            val highlightedText = text.substring(
+                highlightStart  + highlightStartTag.length,
+                highlightEnd
+            )
+
+            // for the background highlight
+            withStyle(
+                style = SpanStyle(
+                    background = Color.Yellow,
+                    color = Color.Black
+                )
+            ) {
+                append(highlightedText)
+            }
+
+            currentIndex = highlightEnd + highlightEndTag.length
+        }
     }
 }

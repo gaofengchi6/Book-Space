@@ -196,13 +196,11 @@ fun handleSearchResultClick(
 ) {
 
     searchViewModel.selectResult(searchData)
-//    bookViewModel.selectChapterById(searchData.chapterId)
     bookViewModel.selectChapterWithSearch(
         chapterId = searchData.chapterId,
         searchQuery = searchQuery,
         characterIndex = searchData.index
     )
-
     navController.navigate("reading")
 }
 

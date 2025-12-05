@@ -176,15 +176,7 @@ class BookViewModel @Inject constructor(
             }
         }
     }
-
-    // search word inside book
-//    fun searchWordBook(book: Book?, query: String): List<Chapter> {
-//        if (book == null || query.isBlank()) return emptyList()
-//
-//        return book.chapters.filter { chapter ->
-//            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
-//        }
-//    }
+    
 
     // currently chaptercontent return path
     // get content from the path

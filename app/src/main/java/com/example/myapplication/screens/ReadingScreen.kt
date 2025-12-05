@@ -140,9 +140,7 @@ fun HorizontalScroll(
                         override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
 
-                            // check if correct chapter
-                            if (scrollPosition.value?.first == chapter.chapterId) {
-                                val scrollY = scrollPosition.value?.second ?: 0
+                            val scrollY = scrollPosition.value?.second ?: 0
 
                                 // If valid qeery, use javascript
                                 if (searchQuery.value != null) {
@@ -159,10 +157,6 @@ fun HorizontalScroll(
                                 // Clear value
                                 viewModel.searchQueryToHighlight.value = null
                                 viewModel.scrollPosition.value = null
-                            } else {
-                                // fallback
-                                view?.scrollTo(0, savedScroll)
-                            }
                         }
                     }
                     settings.allowFileAccess = true

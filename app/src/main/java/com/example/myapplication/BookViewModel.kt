@@ -301,4 +301,5 @@ class BookViewModel @Inject constructor(
         return currentChapter?.chapterContent
     }
 
+
 }

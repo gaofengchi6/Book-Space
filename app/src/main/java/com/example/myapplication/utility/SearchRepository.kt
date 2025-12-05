@@ -58,7 +58,7 @@ class SearchRepository @Inject constructor(){
 
             matches.add(matchingIndex)
 
-            // continue the search in the text
+            // continue the search in the
             index = matchingIndex + query.length
         }
 
@@ -70,7 +70,38 @@ class SearchRepository @Inject constructor(){
     fun createSnippet(text: String, query: String, index: Int): String {
         val startText = maxOf(0, index - 30)
         val endText = minOf(text.length, index + query.length + 90)
-        return text.substring(startText, endText)
+        val snippet = text.substring(startText, endText)
+
+        // to create a pattern that will find words matching the query
+        val pattern = java.util.regex.Pattern.compile(
+            java.util.regex.Pattern.quote(query),
+            java.util.regex.Pattern.CASE_INSENSITIVE
+        )
+        val matchingWord = pattern.matcher(snippet)
+
+        // create highlighted message
+        val stringBuilder = StringBuilder()
+        var endLine = 0
+
+        // find matches from our snippet
+        while (matchingWord.find()) {
+
+            stringBuilder.append(snippet.substring(endLine, matchingWord.start()))
+
+           // highlight
+            stringBuilder.append("[start]")
+            stringBuilder.append(snippet.substring(matchingWord.start(), matchingWord.end()))
+            stringBuilder.append("[end]")
+
+            endLine = matchingWord.end()
+        }
+
+        // Add remaining text after match word
+        if (endLine < snippet.length) {
+            stringBuilder.append(snippet.substring(endLine))
+        }
+
+        return stringBuilder.toString()
     }
 
     // get the index of where the text is
@@ -78,6 +109,5 @@ class SearchRepository @Inject constructor(){
         val start = maxOf(0, index - 30)
         return index - start
     }
-
 
 }

@@ -232,29 +232,11 @@ class BookViewModel @Inject constructor(
             if (chapter != null) {
                 currentChapter = chapter
                 searchQueryToHighlight.value = searchQuery
-
-                // Simple estimation: each line is about 24 pixels
-                val estimatedScroll = (characterIndex / 80) * 24
-                setScrollPosition(chapterId, estimatedScroll)
+                setScrollPosition(chapterId, 10)
             }
         }
     }
 
-
-    // send to chapter
-    // it send around the area of the query, doesnt work super well for some book
-//    fun selectChapterById(chapterId: Long, scrollToPosition: Int? = null) {
-//        viewModelScope.launch {
-//            val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
-//            if (chapter != null) {
-//                currentChapter = chapter
-//
-//                scrollToPosition?.let { position ->
-//                    setScrollPosition(chapterId, position)
-//                }
-//            }
-//        }
-//    }
 
     // get all chapters os a book
     // used for the search

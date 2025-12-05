@@ -53,6 +53,8 @@ class BookViewModel @Inject constructor(
 
     var scrollY = mutableStateOf(0)
 
+    val searchQueryToHighlight = MutableStateFlow<String?>(null)
+
     // create an instance of bookdownloadrepository
     lateinit var bookDownloadRepo: BookDownloadRepository
 
@@ -224,20 +226,35 @@ class BookViewModel @Inject constructor(
         scrollPosition.value = Pair(chapterId, position)
     }
 
-    // send to chapter
-    // it send around the area of the query, doesnt work super well for some book
-    fun selectChapterById(chapterId: Long, scrollToPosition: Int? = null) {
+    fun selectChapterWithSearch(chapterId: Long, searchQuery: String, characterIndex: Int) {
         viewModelScope.launch {
             val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
             if (chapter != null) {
                 currentChapter = chapter
+                searchQueryToHighlight.value = searchQuery
 
-                scrollToPosition?.let { position ->
-                    setScrollPosition(chapterId, position)
-                }
+                // Simple estimation: each line is about 24 pixels
+                val estimatedScroll = (characterIndex / 80) * 24
+                setScrollPosition(chapterId, estimatedScroll)
             }
         }
     }
+
+
+    // send to chapter
+    // it send around the area of the query, doesnt work super well for some book
+//    fun selectChapterById(chapterId: Long, scrollToPosition: Int? = null) {
+//        viewModelScope.launch {
+//            val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
+//            if (chapter != null) {
+//                currentChapter = chapter
+//
+//                scrollToPosition?.let { position ->
+//                    setScrollPosition(chapterId, position)
+//                }
+//            }
+//        }
+//    }
 
     // get all chapters os a book
     // used for the search

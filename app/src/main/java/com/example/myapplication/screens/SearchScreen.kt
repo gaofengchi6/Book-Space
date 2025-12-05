@@ -154,6 +154,7 @@ fun SearchScreenContent(
                             onSearchClick = {
                                 handleSearchResultClick(
                                     searchData = searchData,
+                                    searchQuery = searchQuery,
                                     bookViewModel = bookViewModel,
                                     searchViewModel = searchViewModel,
                                     navController = navController
@@ -188,13 +189,20 @@ fun SearchInputField(value: String, onValueChange: (String) -> Unit) {
 // handle the navigation to the content we want
 fun handleSearchResultClick(
     searchData: SearchData,
+    searchQuery: String,
     bookViewModel: BookViewModel,
     searchViewModel: SearchViewModel,
     navController: NavController
 ) {
 
     searchViewModel.selectResult(searchData)
-    bookViewModel.selectChapterById(searchData.chapterId)
+//    bookViewModel.selectChapterById(searchData.chapterId)
+    bookViewModel.selectChapterWithSearch(
+        chapterId = searchData.chapterId,
+        searchQuery = searchQuery,
+        characterIndex = searchData.index
+    )
+
     navController.navigate("reading")
 }
 

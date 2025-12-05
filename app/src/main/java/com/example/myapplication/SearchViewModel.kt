@@ -30,8 +30,11 @@ class SearchViewModel @Inject constructor(
     }
 
 
-    // for nav jump later
+    // to select the result we want to jump to
     fun selectResult(result: SearchData) {
         selectedResult.value = result
+
     }
+
+
 }

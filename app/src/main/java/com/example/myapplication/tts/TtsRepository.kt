@@ -17,6 +17,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import org.jsoup.Jsoup
 import java.io.File
+import android.util.Log
+// LOG MSG: https://stackoverflow.com/questions/16780294/how-to-print-to-the-console-in-android-studio
 
 @Singleton
 class TtsRepository @Inject constructor(
@@ -118,6 +120,7 @@ class TtsRepository @Inject constructor(
 
     fun speakChapter(htmlContent: String, utteranceId: String = "chapter_tts") {
         if (!isInitialized) return
+
         currentChapterContent = htmlContent
         val extractedText = extractTextFromHtml(htmlContent)
         currentText = extractedText
@@ -127,20 +130,18 @@ class TtsRepository @Inject constructor(
             _ttsState.value = TtsState.Error("No text content found in chapter")
             return
         }
+
         val params = HashMap<String, String>()
         params[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID] = utteranceId
-        // Split long text into chunks
-        if (extractedText.length > TextToSpeech.getMaxSpeechInputLength()) {
-            speakInChunks(extractedText, params)
-        } else {
-            textToSpeech?.speak(extractedText, TextToSpeech.QUEUE_FLUSH, params)
-            _ttsState.value = TtsState.Playing
-        }
+
+        // Always split text into chunks [sentences]
+        speakInChunks(extractedText, params)
     }
 
     private fun speakInChunks(text: String, params: HashMap<String, String>) {
+        val regex = Regex("(?<=[.!?])\\s+")
         // Split text into sentences or paragraphs for long content
-        val sentences = text.split(". ").filter { it.isNotBlank() }
+        val sentences = text.split(regex).filter { it.isNotBlank() }
         var utteranceCount = 0
         sentences.forEachIndexed { index, sentence ->
             val sentenceParams = HashMap(params)

@@ -97,16 +97,16 @@ fun TtsControls(
                 }
             }
 
-            // Current sentence highlight
-            currentSentence?.let { sentence ->
-                Text(
-                    text = sentence,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+//            // Current sentence highlight
+//            currentSentence?.let { sentence ->
+//                Text(
+//                    text = sentence,
+//                    style = MaterialTheme.typography.bodyLarge,
+//                    color = MaterialTheme.colorScheme.primary,
+//                    maxLines = 2,
+//                    overflow = TextOverflow.Ellipsis
+//                )
+//            }
 
             // Progress bar
             LinearProgressIndicator(

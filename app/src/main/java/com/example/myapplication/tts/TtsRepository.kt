@@ -17,8 +17,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import org.jsoup.Jsoup
 import java.io.File
-import android.util.Log
-// LOG MSG: https://stackoverflow.com/questions/16780294/how-to-print-to-the-console-in-android-studio
 
 @Singleton
 class TtsRepository @Inject constructor(
@@ -39,6 +37,10 @@ class TtsRepository @Inject constructor(
     private var currentText: String = ""
     private var utteranceId: String = ""
     private var currentChapterContent: String = ""
+
+    private var sentences: List<String> = emptyList()
+    private var currentSentenceIndex: Int = 0
+
     init {
         initializeTts()
     }
@@ -58,14 +60,22 @@ class TtsRepository @Inject constructor(
 
     private fun setupUtteranceListener() {
         textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+
             override fun onStart(utteranceId: String?) {
                 _ttsState.value = TtsState.Playing
             }
 
             override fun onDone(utteranceId: String?) {
-                _ttsState.value = TtsState.Completed
-                _currentSentence.value = null
-                _progress.value = 1f
+                currentSentenceIndex++
+                if(currentSentenceIndex < sentences.size){
+                    val params = HashMap<String, String>()
+                    params[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID] = "$utteranceId"
+                    speakNextSentence(params)
+                } else {
+                    _ttsState.value = TtsState.Completed
+                    _currentSentence.value = null
+                    _progress.value = 1f
+                }
             }
 
             override fun onError(utteranceId: String?) {
@@ -121,7 +131,7 @@ class TtsRepository @Inject constructor(
     fun speakChapter(htmlContent: String, utteranceId: String = "chapter_tts") {
         if (!isInitialized) return
 
-        currentChapterContent = htmlContent
+//        currentChapterContent = htmlContent
         val extractedText = extractTextFromHtml(htmlContent)
         currentText = extractedText
         this.utteranceId = utteranceId
@@ -140,22 +150,36 @@ class TtsRepository @Inject constructor(
 
     private fun speakInChunks(text: String, params: HashMap<String, String>) {
         val regex = Regex("(?<=[.!?])\\s+")
-        // Split text into sentences or paragraphs for long content
-        val sentences = text.split(regex).filter { it.isNotBlank() }
-        var utteranceCount = 0
-        sentences.forEachIndexed { index, sentence ->
-            val sentenceParams = HashMap(params)
-            sentenceParams[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID] = "${params[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID]}_$index"
+        sentences = text.split(regex).filter { it.isNotBlank() }
+        currentSentenceIndex = 0
 
-            if (index == 0) {
-                textToSpeech?.speak("$sentence.", TextToSpeech.QUEUE_FLUSH, sentenceParams)
-            } else {
-                textToSpeech?.speak("$sentence.", TextToSpeech.QUEUE_ADD, sentenceParams)
-            }
-            utteranceCount++
+        if(sentences.isEmpty()){
+            _ttsState.value = TtsState.Error("No sentences stored to speak")
+            return
         }
-        _ttsState.value = TtsState.Playing
+
+        speakNextSentence(params)
     }
+
+    private fun speakNextSentence(params: HashMap<String, String>){
+        if(currentSentenceIndex >= sentences.size){
+            _ttsState.value = TtsState.Completed
+            _currentSentence.value = null
+            _progress.value = 1f
+            return
+        }
+
+        val sentence = sentences[currentSentenceIndex]
+        val sentenceParams = HashMap(params)
+        sentenceParams[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID] = "${utteranceId}_$currentSentenceIndex"
+
+        if (currentSentenceIndex == 0) {
+            textToSpeech?.speak("$sentence.", TextToSpeech.QUEUE_FLUSH, sentenceParams)
+        } else {
+            textToSpeech?.speak("$sentence.", TextToSpeech.QUEUE_ADD, sentenceParams)
+        }
+    }
+
     fun pause() {
         if (textToSpeech?.isSpeaking == true) {
             textToSpeech?.stop()
@@ -165,10 +189,12 @@ class TtsRepository @Inject constructor(
 
     fun resume() {
         if (isInitialized && _ttsState.value is TtsState.Paused) {
-            // this resumes the the current text from beginning
-            speakChapter(currentChapterContent, utteranceId)
+            val params = HashMap<String, String>()
+            params[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID] = "${utteranceId}_$currentSentenceIndex"
+            speakNextSentence(params)
         }
     }
+
     fun stop() {
         textToSpeech?.stop()
         _ttsState.value = TtsState.Idle

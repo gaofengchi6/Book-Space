@@ -46,6 +46,7 @@
     <string name="label_text_to_speech">Text to Speech</string>
     <string name="label_speech_rate">Speech Rate: %1$.1fx</string>
     <string name="label_pitch">Pitch: %1$.1f</string>
+    <string name="resume">Resume</string>
 
 
     <!--    hold on to the url of books-->

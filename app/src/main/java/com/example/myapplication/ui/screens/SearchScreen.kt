@@ -1,11 +1,10 @@
-package com.example.myapplication.screens
+package com.example.myapplication.ui.screens
 
 import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +32,7 @@ import com.example.myapplication.R
 import com.example.myapplication.SearchViewModel
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.navigation.AdaptNavigationBar
+import com.example.myapplication.ui.navigation.AdaptNavigationBar
 import com.example.myapplication.models.SearchData
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +43,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 
 /***
@@ -54,7 +54,7 @@ import androidx.compose.ui.text.withStyle
  */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun SearchScreen(navController: NavController, bookViewModel: BookViewModel, searchViewModel: SearchViewModel, navBar: List<NavBarButton>) {
+fun SearchScreen(navController: NavController, bookViewModel: BookViewModel = hiltViewModel(), searchViewModel: SearchViewModel = hiltViewModel(), navBar: List<NavBarButton>) {
     var searchQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
     val windowSize = calculateWindowSizeClass(context as Activity)

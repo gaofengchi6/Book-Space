@@ -4,14 +4,9 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,6 +32,13 @@ class TtsRepository @Inject constructor(
     private var currentText: String = ""
     private var utteranceId: String = ""
     private var currentChapterContent: String = ""
+
+    // for testing
+    internal fun setTextToSpeechForTesting(tts: TextToSpeech) {
+        this.textToSpeech = tts
+        this.isInitialized = true
+    }
+
     init {
         initializeTts()
     }

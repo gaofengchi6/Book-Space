@@ -176,7 +176,7 @@ class BookViewModel @Inject constructor(
             }
         }
     }
-    
+
 
     // currently chaptercontent return path
     // get content from the path
@@ -224,7 +224,7 @@ class BookViewModel @Inject constructor(
             if (chapter != null) {
                 currentChapter = chapter
                 searchQueryToHighlight.value = searchQuery
-                setScrollPosition(chapterId, 10)
+                setScrollPosition(chapterId, characterIndex)
             }
         }
     }

@@ -140,23 +140,89 @@ fun HorizontalScroll(
                         override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
 
-                            val scrollY = scrollPosition.value?.second ?: 0
+                            // check if correct chapter
+                            if (scrollPosition.value?.first == chapter.chapterId) {
 
-                                // If valid qeery, use javascript
+                                // If valid query, use javascript
                                 if (searchQuery.value != null) {
                                     val query = searchQuery.value!!.replace("'", "\\'")
-                                    val js = "window.find('$query'); undefined;"
+                                    val occurrenceNumber = scrollPosition.value?.second ?: 0
 
-                                    // https://developer.android.com/reference/android/webkit/WebView#evaluateJavascript(java.lang.String,%20android.webkit.ValueCallback%3Cjava.lang.String%3E)
+                                    val js = """
+                                        (function() {
+                                            var searchText = '$query';
+                                            var targetOccurrence = $occurrenceNumber;
+                                            
+                                            
+                                            var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                                            var node;
+                                            var occurrenceCount = 0;
+                                            var found = false;
+                                            
+                                           
+                                            while (node = walker.nextNode()) {
+                                                var nodeText = node.textContent;
+                                                var searchIndex = 0;
+                                                
+                                                
+                                                while (searchIndex < nodeText.length) {
+                                                    var matchIndex = nodeText.toLowerCase().indexOf(searchText.toLowerCase(), searchIndex);
+                                                    if (matchIndex === -1) break;
+                                                    
+                                                    
+                                                    if (occurrenceCount === targetOccurrence) {
+                                                        var range = document.createRange();
+                                                        range.setStart(node, matchIndex);
+                                                        range.setEnd(node, Math.min(matchIndex + searchText.length, nodeText.length));        
+                                                        
+                                                        var span = document.createElement('span');
+                                                        span.style.backgroundColor = 'yellow';
+                                                        var fragment = range.extractContents();
+                                                        span.appendChild(fragment);
+                                                        range.insertNode(span);
+                                                        
+                                                       
+                                                        var rect = span.getBoundingClientRect();
+                                                        var scrollY = window.scrollY + rect.top - (window.innerHeight / 3);
+                                                        window.scrollTo(0, Math.max(0, scrollY));
+                                                        
+                                                        setTimeout(function() {
+                                                            var parent = span.parentNode;
+                                                            while (span.firstChild) {
+                                                                parent.insertBefore(span.firstChild, span);
+                                                            }
+                                                            parent.removeChild(span);
+                                                        }, 3000);
+                                                        
+                                                        found = true;
+                                                        break;
+                                                    }
+                                                   
+                                                    occurrenceCount++;
+                                                    searchIndex = matchIndex + 1;
+                                                }
+                                                if (found) {
+                                                    break;
+                                                }
+                                            }
+                                            return found;
+                                        })();
+                                    """.trimIndent()
+
                                     view?.evaluateJavascript(js, null)
+                                } else {
+                                    // No search query, just scroll to position
+                                    val scrollY = scrollPosition.value?.second ?: 0
+                                    view?.scrollTo(0, scrollY)
                                 }
 
-                                // scroll to that position
-                                view?.scrollTo(0, scrollY)
-
-                                // Clear value
+                                // Clear values after using them
                                 viewModel.searchQueryToHighlight.value = null
                                 viewModel.scrollPosition.value = null
+                            } else {
+                                // Normal scroll to saved position (not from search)
+                                view?.scrollTo(0, savedScroll)
+                            }
                         }
                     }
                     settings.allowFileAccess = true
@@ -165,8 +231,7 @@ fun HorizontalScroll(
                     loadUrl("file://$filePath")
 
                     // Automatically scrolls to where the user left of
-                    scrollTo(0, savedScroll)
-
+                    //scrollTo(0, savedScroll)
                     setOnScrollChangeListener(){
                         _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
                     }

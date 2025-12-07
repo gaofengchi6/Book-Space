@@ -195,11 +195,19 @@ fun handleSearchResultClick(
     navController: NavController
 ) {
 
-    searchViewModel.selectResult(searchData)
+    val allResults = searchViewModel.searchResults.value
+    val resultsInSameChapter = allResults.filter { result ->
+        result.chapterId == searchData.chapterId
+    }
+
+    val occurrenceNumber = resultsInSameChapter.indexOfFirst { result ->
+        result.index == searchData.index
+    }
+
     bookViewModel.selectChapterWithSearch(
         chapterId = searchData.chapterId,
         searchQuery = searchQuery,
-        characterIndex = searchData.index
+        characterIndex = occurrenceNumber.coerceAtLeast(0)
     )
     navController.navigate("reading")
 }

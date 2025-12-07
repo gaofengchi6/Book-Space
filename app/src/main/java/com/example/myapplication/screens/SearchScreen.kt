@@ -116,7 +116,6 @@ fun SearchScreen(navController: NavController, bookViewModel: BookViewModel, sea
 }
 
 
-
 @Composable
 fun SearchScreenContent(
     searchQuery: String,
@@ -144,7 +143,7 @@ fun SearchScreenContent(
 
         if (searchQuery.isNotBlank()) {
             if (results.isEmpty()) {
-                Text("No results found for \"$searchQuery\"")
+                Text(stringResource(R.string.no_results_found, searchQuery))
             } else {
 
                 LazyColumn{
@@ -166,7 +165,7 @@ fun SearchScreenContent(
             }
 
         }else{
-            Text("Search for term")
+            Text(stringResource(R.string.msg_search))
         }
 
     }

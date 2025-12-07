@@ -1,4 +1,4 @@
-package com.example.myapplication.navigation
+package com.example.myapplication.ui.navigation
 
 sealed class NavRoutes(val route: String) {
     object Home : NavRoutes("home")

@@ -1,15 +1,16 @@
 package com.example.myapplication
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.screens.*
+import com.example.myapplication.tts.TtsViewModel
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.ui.screens.ReadingScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +29,8 @@ class ReadingScreenTest {
                 val navController = rememberNavController()
                 val bookViewModel: BookViewModel = viewModel()
                 val navBar: List<NavBarButton> = emptyList()
-                ReadingScreen(navController, bookViewModel, navBar)
+                val ttsViewmodel: TtsViewModel = hiltViewModel()
+                ReadingScreen(navController, bookViewModel, ttsViewmodel, navBar)
             }
         }
         composeTestRule.onNodeWithTag("Scaffold").assertExists().assertIsDisplayed()
@@ -42,7 +44,8 @@ class ReadingScreenTest {
                 val navController = rememberNavController()
                 val bookViewModel: BookViewModel = viewModel()
                 val navBar: List<NavBarButton> = emptyList()
-                ReadingScreen(navController, bookViewModel, navBar)
+                val ttsViewmodel: TtsViewModel = hiltViewModel()
+                ReadingScreen(navController, bookViewModel, ttsViewmodel, navBar)
             }
         }
         composeTestRule.onNodeWithTag("Column").assertExists().assertIsDisplayed()
@@ -56,7 +59,8 @@ class ReadingScreenTest {
                 val navController = rememberNavController()
                 val bookViewModel: BookViewModel = viewModel()
                 val navBar: List<NavBarButton> = emptyList()
-                ReadingScreen(navController, bookViewModel, navBar)
+                val ttsViewmodel: TtsViewModel = hiltViewModel()
+                ReadingScreen(navController, bookViewModel, ttsViewmodel, navBar)
             }
         }
         composeTestRule.onNodeWithTag("HorizontalPager").assertExists().assertIsDisplayed()

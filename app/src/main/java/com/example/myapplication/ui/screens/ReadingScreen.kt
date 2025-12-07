@@ -1,4 +1,4 @@
-package com.example.myapplication.screens
+package com.example.myapplication.ui.screens
 
 import android.app.Activity
 import android.webkit.WebView
@@ -24,11 +24,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.navigation.AdaptNavigationBar
+import com.example.myapplication.ui.navigation.AdaptNavigationBar
 import com.example.myapplication.tts.TtsControls
 import com.example.myapplication.tts.TtsViewModel
 import com.example.myapplication.utility.ImmersiveController
@@ -37,7 +38,7 @@ import com.example.myapplication.utility.rememberImmersiveController
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun ReadingScreen(
-    navController: NavController, viewModel: BookViewModel, ttsViewModel: TtsViewModel, navBar: List<NavBarButton>
+    navController: NavController, viewModel: BookViewModel = hiltViewModel(), ttsViewModel: TtsViewModel = hiltViewModel(), navBar: List<NavBarButton>
 ) {
     val immersiveController = rememberImmersiveController()
     LaunchedEffect(Unit) {

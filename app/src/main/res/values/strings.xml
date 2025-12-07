@@ -17,7 +17,15 @@
     <string name="msg_parsed_chapters">Parsed %1$d chapters for "%2$s"</string>
     <string name="msg_parsing_progress">Parsing… %1$d%%</string>
 
+<!--    message for searching screen-->
+    <string name="msg_search">Search for term</string>
+    <string name="no_results_found">No results found for \"%1$s\"</string>
 
+<!--    navbar name-->
+    <string name="nav_home">Home</string>
+    <string name="nav_download">Download</string>
+    <string name="nav_table_of_contents">Table of contents</string>
+    <string name="nav_search">Search</string>
 
 
 <!--    parsing msg from htmlbookparser.ktl-->

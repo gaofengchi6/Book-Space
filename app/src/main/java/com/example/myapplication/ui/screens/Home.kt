@@ -1,4 +1,4 @@
-package com.example.myapplication.screens
+package com.example.myapplication.ui.screens
 
 //import com.example.myapplication.models.Book
 import android.app.Activity
@@ -39,8 +39,8 @@ import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.data.Book
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.navigation.AdaptNavigationBar
-import com.example.myapplication.navigation.NavRoutes
+import com.example.myapplication.ui.navigation.AdaptNavigationBar
+import com.example.myapplication.ui.navigation.NavRoutes
 import java.time.LocalDate
 
 /***

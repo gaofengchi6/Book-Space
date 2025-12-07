@@ -1,4 +1,4 @@
-package com.example.myapplication.screens
+package com.example.myapplication.ui.screens
 
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
@@ -33,8 +33,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.BookViewModel
 import com.example.myapplication.R
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.navigation.AdaptNavigationBar
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.myapplication.ui.navigation.AdaptNavigationBar
 
 // very basic for now
 /***

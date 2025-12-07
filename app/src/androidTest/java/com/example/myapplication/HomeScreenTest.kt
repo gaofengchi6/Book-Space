@@ -10,12 +10,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.screens.Home
+import com.example.myapplication.ui.screens.Home
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import org.junit.Rule
 import org.junit.Test

@@ -1,7 +1,7 @@
 package com.example.myapplication.models
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.myapplication.navigation.NavRoutes
+import com.example.myapplication.ui.navigation.NavRoutes
 
 /***
  * Represent a button for the navigation bar

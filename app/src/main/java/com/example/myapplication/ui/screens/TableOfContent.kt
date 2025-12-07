@@ -1,4 +1,4 @@
-package com.example.myapplication.screens
+package com.example.myapplication.ui.screens
 
 import android.app.Activity
 import androidx.compose.foundation.background
@@ -30,11 +30,9 @@ import com.example.myapplication.R
 //import com.example.myapplication.models.Chapter
 import com.example.myapplication.data.Chapter
 import com.example.myapplication.models.NavBarButton
-import com.example.myapplication.navigation.AdaptNavigationBar
-import com.example.myapplication.navigation.NavRoutes
+import com.example.myapplication.ui.navigation.AdaptNavigationBar
+import com.example.myapplication.ui.navigation.NavRoutes
 import com.example.myapplication.utility.rememberImmersiveController
-import org.jsoup.Jsoup
-import java.io.File
 
 /***
  * @param navController

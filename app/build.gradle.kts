@@ -14,11 +14,10 @@ android {
 
     defaultConfig {
         applicationId = "com.example.myapplication"
-        minSdk = 30
+        minSdk = 35
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "com.example.myapplication.HiltTestRunner"
     }
 
@@ -114,8 +113,8 @@ dependencies {
     androidTestImplementation("app.cash.turbine:turbine:1.0.0")
     androidTestImplementation("androidx.room:room-testing:2.6.1")
     androidTestImplementation("androidx.test:core:1.5.0")
-    androidTestImplementation("io.mockk:mockk:1.13.8")
-    androidTestImplementation("io.mockk:mockk-agent-jvm:1.13.8")
+    androidTestImplementation("io.mockk:mockk-android:1.13.8")
+//    androidTestImplementation("io.mockk:mockk-agent-jvm:1.13.8")
 
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")

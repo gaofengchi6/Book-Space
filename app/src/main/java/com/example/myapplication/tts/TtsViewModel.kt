@@ -107,7 +107,7 @@ class TtsViewModel @Inject constructor(
         return ttsRepository.getAvailableLanguages()
     }
 
-    override fun onCleared() {
+    public override fun onCleared() {
         super.onCleared()
         ttsRepository.release()
     }

@@ -42,6 +42,14 @@ class TtsRepository @Inject constructor(
     // Points to the index of the spoken sentence
     private var currentSentenceIndex: Int = 0
 
+    private var currentChapterContent: String = ""
+
+    // for testing
+    internal fun setTextToSpeechForTesting(tts: TextToSpeech) {
+        this.textToSpeech = tts
+        this.isInitialized = true
+    }
+
     init {
         initializeTts()
     }

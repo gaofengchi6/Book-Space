@@ -1,6 +1,7 @@
 package com.example.myapplication.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class ChapterRepository @Inject constructor(
@@ -13,6 +14,11 @@ class ChapterRepository @Inject constructor(
      */
     fun allChaptersForBook(bookId: Long): Flow<List<Chapter>>{
         return chapterDao.findChaptersForBook(bookId)
+    }
+
+    // for search
+    suspend fun getChaptersForBookOnce(bookId: Long): List<Chapter> {
+        return chapterDao.findChaptersForBook(bookId).first()
     }
 
     /***

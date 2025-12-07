@@ -13,6 +13,9 @@ interface ChapterDao {
     @Query("SELECT * FROM chapter WHERE bookId = :bookId")
     fun findChaptersForBook(bookId: Long):Flow<List<Chapter>>
 
+    @Query("SELECT * FROM chapter WHERE bookId = :bookId")
+    suspend fun getChaptersForBookOnce(bookId: Long): List<Chapter>
+
     @Query("UPDATE chapter SET lastAccessedLocation = :scrollY WHERE chapterId = :chapterId")
     suspend fun updateLastAccessedLocation(chapterId: Long, scrollY: Int)
 

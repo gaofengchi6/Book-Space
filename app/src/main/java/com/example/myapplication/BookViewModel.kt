@@ -1,19 +1,14 @@
 package com.example.myapplication
 
-import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.BookRepository
 import com.example.myapplication.data.ChapterRepository
-//import com.example.myapplication.models.Book
-//import com.example.myapplication.models.Chapter
 import com.example.myapplication.utility.BookDownloadRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +23,8 @@ import com.example.myapplication.data.Chapter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import java.io.File
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
@@ -51,6 +48,8 @@ class BookViewModel @Inject constructor(
 
     var scrollY = mutableStateOf(0)
 
+    val searchQueryToHighlight = MutableStateFlow<String?>(null)
+
     // create an instance of bookdownloadrepository
     lateinit var bookDownloadRepo: BookDownloadRepository
 
@@ -62,8 +61,6 @@ class BookViewModel @Inject constructor(
             }
             loadBooksFromStrings()
             trackUserPosition()
-
-
     }
 
     // Returns all the chapters of a book
@@ -106,7 +103,6 @@ class BookViewModel @Inject constructor(
         currentChapter = chapter
     }
 
-
     // ADD DOWNLOADED BOOK
     fun addBook(book: Book, chapters: List<Chapter>) {
         viewModelScope.launch {
@@ -122,10 +118,6 @@ class BookViewModel @Inject constructor(
             chapterRepository.insertChapter(chapter)
         }
     }
-
-//    suspend fun addBook(book: Book){
-//        bookRepository.insertBook(book)
-//    }
 
     // Parsing progress indicators
     var parsingProgress by mutableStateOf("")
@@ -143,7 +135,6 @@ class BookViewModel @Inject constructor(
                 isParsing = true
                 parsingProgress = context?.getString(R.string.status_init_start) ?: "Initializing..."
                 parsingPercentage = 0
-
 
                 val success = withContext(Dispatchers.IO) {
                     bookDownloadRepo.downloadAndProcessBook(
@@ -176,14 +167,66 @@ class BookViewModel @Inject constructor(
         }
     }
 
-    // search word inside book
-//    fun searchWordBook(book: Book?, query: String): List<Chapter> {
-//        if (book == null || query.isBlank()) return emptyList()
-//
-//        return book.chapters.filter { chapter ->
-//            chapter.title.contains(query, ignoreCase = true) || chapter.content.contains(query, ignoreCase = true)
-//        }
-//    }
+    // currently chaptercontent return path
+    // get content from the path
+    suspend fun loadChapterContent(chapter: Chapter): String {
+        return withContext(Dispatchers.IO) {
+            try {
+                val file = File(chapter.chapterContent)
+                if (file.exists()) {
+                    file.readText()
+                } else {
+                    ""
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                ""
+            }
+        }
+    }
+
+    suspend fun loadAllChapterContents(chapters: List<Chapter>): List<Chapter> {
+        return chapters.map { chapter ->
+            val content = loadChapterContent(chapter)
+            Chapter(
+                bookId = chapter.bookId,
+                chapterName = chapter.chapterName,
+                chapterContent = content,
+                lastAccessedLocation = chapter.lastAccessedLocation,
+                lastSentenceRead = 0
+            ).apply {
+                chapterId = chapter.chapterId
+            }
+        }
+    }
+
+    // to send to exact chapter text position
+    val scrollPosition = MutableStateFlow<Pair<Long, Int>?>(null)
+
+    fun setScrollPosition(chapterId: Long, position: Int) {
+        scrollPosition.value = Pair(chapterId, position)
+    }
+
+    fun selectChapterWithSearch(chapterId: Long, searchQuery: String, characterIndex: Int) {
+        viewModelScope.launch {
+            val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
+            if (chapter != null) {
+                currentChapter = chapter
+                searchQueryToHighlight.value = searchQuery
+                setScrollPosition(chapterId, characterIndex)
+            }
+        }
+    }
+
+    // get all chapters os a book
+    // used for the search
+    suspend fun getChaptersForBook(bookId: Long): List<Chapter> {
+        return try {
+            chapterRepository.allChaptersForBook(bookId).first()
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
 
     // initialized the repo for downloading book
     fun initBookRepository() {

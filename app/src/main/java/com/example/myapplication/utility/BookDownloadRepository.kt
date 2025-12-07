@@ -141,7 +141,8 @@ class BookDownloadRepository(private val context: Context) {
                 bookId = parsedBook.bookId,
                 chapterName = it.nameWithoutExtension,
                 chapterContent = it.absolutePath,
-                lastAccessedLocation = 0
+                lastAccessedLocation = 0,
+                lastSentenceRead = 0
             )
         }
 

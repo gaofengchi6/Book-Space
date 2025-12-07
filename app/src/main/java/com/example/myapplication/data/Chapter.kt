@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
 import androidx.room.ForeignKey
 import androidx.room.Entity
+import org.jsoup.nodes.Range.Position
 
 @Entity(
     tableName = "chapter",
@@ -30,12 +31,16 @@ class Chapter {
     @ColumnInfo(name = "lastAccessedLocation")
     var lastAccessedLocation: Int = 0
 
+    @ColumnInfo(name = "lastSentenceRead")
+    var lastSentenceRead: Int = 0
+
     constructor()
 
-    constructor(bookId: Long, chapterName: String, chapterContent: String, lastAccessedLocation: Int){
+    constructor(bookId: Long, chapterName: String, chapterContent: String, lastAccessedLocation: Int, lastSentenceRead: Int){
         this.bookId = bookId
         this.chapterName = chapterName
         this.chapterContent = chapterContent
         this.lastAccessedLocation = lastAccessedLocation
+        this.lastSentenceRead = lastSentenceRead
     }
 }

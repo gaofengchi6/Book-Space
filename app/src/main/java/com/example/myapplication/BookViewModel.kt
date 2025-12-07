@@ -237,5 +237,9 @@ class BookViewModel @Inject constructor(
         return currentChapter?.chapterContent
     }
 
-
+    fun updateLastViewedDate(book: Book){
+        viewModelScope.launch {
+            bookRepository.updateLastAccessed(book)
+        }
+    }
 }

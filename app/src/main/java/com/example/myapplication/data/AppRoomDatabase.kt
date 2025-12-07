@@ -18,7 +18,7 @@ abstract class AppRoomDatabase : RoomDatabase() {
                 if (instance == null) {
                     // uncomment below to delete the db and remake a new one
                     // ONLY use this for testing behaviour
-                    //context.deleteDatabase("books_database")
+//                    context.deleteDatabase("books_database")
                     instance = Room.databaseBuilder(
                         context.applicationContext,
                         AppRoomDatabase::class.java,

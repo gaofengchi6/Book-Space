@@ -74,7 +74,7 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
             val readingNavBar = listOf(
                 NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
                 NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
-                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents"),
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Chapters"),
                 NavBarButton(NavRoutes.Search, Icons.Filled.Search, "Search")
             )
 
@@ -91,7 +91,7 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
             val searchNavBar = listOf(
                 NavBarButton(NavRoutes.Home, Icons.Filled.Home, "Home"),
                 NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, "Download"),
-                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Table of contents")
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, "Chapters")
             )
             SearchScreen(
                 navController = navController,

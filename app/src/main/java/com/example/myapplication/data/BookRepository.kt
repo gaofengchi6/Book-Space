@@ -1,6 +1,7 @@
 package com.example.myapplication.data
 
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 import javax.inject.Inject
 
 class BookRepository @Inject constructor(
@@ -28,6 +29,15 @@ class BookRepository @Inject constructor(
      */
     suspend fun getAllBooksOnce(): List<Book> {
         return bookDao.getAllBooksOnce()
+    }
+
+    /***
+     * @param book
+     * Stores the last visited value
+     */
+    suspend fun updateLastAccessed(book: Book){
+        val currentDate = LocalDate.now().toString()
+        bookDao.updateLastAccessed(book.bookId, currentDate)
     }
 
 //    suspend fun deleteBook(title: String){

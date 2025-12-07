@@ -32,6 +32,14 @@ class ChapterRepository @Inject constructor(
         return chapterDao.updateLastAccessedLocation(chapterId, scrollY)
     }
 
+    /***
+     * @param chapterId
+     * @param index
+     * Stores the last sentence read
+     */
+    suspend fun updateLastReadSentence(chapterId: Long, index: Int){
+        return chapterDao.updateLastReadSentence(chapterId, index)
+    }
 //    fun findChapter(chapterId: Long): Flow<List<Chapter>>{
 //        return chapterDao.findChapter(chapterId)
 //    }

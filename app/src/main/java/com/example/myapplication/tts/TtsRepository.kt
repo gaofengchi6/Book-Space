@@ -42,8 +42,6 @@ class TtsRepository @Inject constructor(
     // Points to the index of the spoken sentence
     internal var currentSentenceIndex: Int = 0
 
-    private var currentChapterContent: String = ""
-
     // for testing
     internal fun setTextToSpeechForTesting(tts: TextToSpeech) {
         this.textToSpeech = tts
@@ -72,19 +70,24 @@ class TtsRepository @Inject constructor(
 
             override fun onStart(utteranceId: String?) {
                 _ttsState.value = TtsState.Playing
+                // show current sentence
+                val sentence = sentences.getOrNull(currentSentenceIndex)
+                _currentSentence.value = sentence
+                // Calculate progress based on sentence index
+                if (sentences.isNotEmpty()) {
+                    _progress.value = currentSentenceIndex.toFloat() / sentences.size
+                }
             }
 
             // Moves to the next sentence
             override fun onDone(utteranceId: String?) {
-                // Increments index to go to the following sentence
                 currentSentenceIndex++
-                // If there are more sentences; speak the next one
                 if(currentSentenceIndex < sentences.size){
                     val params = HashMap<String, String>()
                     params[TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID] = "$utteranceId"
                     speakNextSentence(params)
+                    _progress.value = currentSentenceIndex.toFloat() / sentences.size
                 }
-                // Otherwise; set TTS to complete
                 else {
                     _ttsState.value = TtsState.Completed
                     _currentSentence.value = null
@@ -102,12 +105,6 @@ class TtsRepository @Inject constructor(
                 end: Int,
                 frame: Int
             ) {
-                val word = currentText.substring(start, end)
-                _currentSentence.value = word
-                // Calculate progress
-                if (currentText.isNotEmpty()) {
-                    _progress.value = (start.toFloat() / currentText.length)
-                }
             }
         })
     }

@@ -136,6 +136,7 @@ class BookViewModel @Inject constructor(
                 parsingProgress = context?.getString(R.string.status_init_start) ?: "Initializing..."
                 parsingPercentage = 0
 
+
                 val success = withContext(Dispatchers.IO) {
                     bookDownloadRepo.downloadAndProcessBook(
                         url,
@@ -144,7 +145,6 @@ class BookViewModel @Inject constructor(
                             viewModelScope.launch {
                                 addBook(parsedBook, parsedChapterBook)
                             }
-                                   },
                         },
                     )
                 }
@@ -152,7 +152,7 @@ class BookViewModel @Inject constructor(
                 statusForDownload = if (success) {
                     context?.getString(R.string.status_download_success) ?: "Book downloaded and processed successfully!"
                 } else {
-                    context?.getString(R.string.status_download_fail) ?: "Failed to download and process boook"
+                    context?.getString(R.string.status_download_fail) ?: "Failed to download and process book"
                 }
 
             } catch (e: Exception) {
@@ -167,6 +167,7 @@ class BookViewModel @Inject constructor(
             }
         }
     }
+
 
     // currently chaptercontent return path
     // get content from the path

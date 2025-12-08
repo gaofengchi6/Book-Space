@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -34,10 +35,10 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
     NavHost(navController = navController, startDestination = NavRoutes.Home.route){
         composable(NavRoutes.TableOfContents.route) {
             val tableNavBar = listOf(
-                NavBarButton(NavRoutes.Home, Icons.Filled.Home, R.string.nav_home.toString()),
-                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, R.string.nav_download.toString()
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, stringResource(R.string.nav_home)),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, stringResource(R.string.nav_download)
                 ),
-                NavBarButton(NavRoutes.Search, Icons.Filled.Search, R.string.nav_search.toString())
+                NavBarButton(NavRoutes.Search, Icons.Filled.Search, stringResource(R.string.nav_search))
             )
 
             TableOfContentsScreen(
@@ -50,8 +51,8 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
 
         composable(NavRoutes.Home.route) {
             val homeNavBar = listOf(
-                NavBarButton(NavRoutes.Home, Icons.Filled.Home, R.string.nav_home.toString()),
-                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, R.string.nav_download.toString())
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, stringResource(R.string.nav_home).toString()),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, stringResource(R.string.nav_download).toString())
             )
 
             Home(
@@ -62,8 +63,8 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
         }
         composable(NavRoutes.Download.route) {
             val downloadNavBar = listOf(
-                NavBarButton(NavRoutes.Home, Icons.Filled.Home, R.string.nav_home.toString()),
-                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, R.string.nav_download.toString())
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, stringResource(R.string.nav_home).toString()),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, stringResource(R.string.nav_download).toString())
             )
 
             DownloadScreen(
@@ -74,10 +75,10 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
         }
         composable(NavRoutes.Reading.route) {
             val readingNavBar = listOf(
-                NavBarButton(NavRoutes.Home, Icons.Filled.Home, R.string.nav_home.toString()),
-                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, R.string.nav_download.toString()),
-                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, R.string.nav_table_of_contents.toString()),
-                NavBarButton(NavRoutes.Search, Icons.Filled.Search, R.string.nav_search.toString())
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, stringResource(R.string.nav_home).toString()),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, stringResource(R.string.nav_download).toString()),
+                NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown, stringResource(R.string.nav_table_of_contents).toString()),
+                NavBarButton(NavRoutes.Search, Icons.Filled.Search, stringResource(R.string.nav_search).toString())
             )
 
             ReadingScreen(
@@ -91,8 +92,8 @@ fun AppNavigation (modifier: Modifier = Modifier, navController: NavHostControll
 
         composable(NavRoutes.Search.route) {
             val searchNavBar = listOf(
-                NavBarButton(NavRoutes.Home, Icons.Filled.Home, R.string.nav_home.toString()),
-                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, R.string.nav_download.toString()),
+                NavBarButton(NavRoutes.Home, Icons.Filled.Home, stringResource(R.string.nav_home).toString()),
+                NavBarButton(NavRoutes.Download, Icons.Filled.ArrowDropDown, stringResource(R.string.nav_download).toString()),
                 NavBarButton(NavRoutes.TableOfContents, Icons.Filled.ArrowDropDown,
                     R.string.nav_table_of_contents.toString()
                 )

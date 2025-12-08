@@ -19,8 +19,8 @@ class SearchRepositoryTests {
     @Test
     fun searchQuery_findMatchingQueryInChapters() = runTest {
         val chapters = listOf(
-            Chapter(bookId = 1, chapterName = "Chapter 1", chapterContent = "The grey cat and the lazy fox", lastAccessedLocation = 0),
-            Chapter(bookId = 1, chapterName = "Chapter 2", chapterContent = "A lazy dog sleeps all day", lastAccessedLocation = 0)
+            Chapter(bookId = 1, chapterName = "Chapter 1", chapterContent = "The grey cat and the lazy fox", lastAccessedLocation = 0, 0),
+            Chapter(bookId = 1, chapterName = "Chapter 2", chapterContent = "A lazy dog sleeps all day", lastAccessedLocation = 0, 0)
         )
 
         val query = "lazy"
@@ -60,8 +60,8 @@ class SearchRepositoryTests {
     @Test
     fun searchQuery_returnEmptyList() = runTest {
         val chapters = listOf(
-            Chapter(bookId = 1, chapterName = "Chapter 1", chapterContent = "The grey cat and the lazy fox", lastAccessedLocation = 0),
-            Chapter(bookId = 1, chapterName = "Chapter 2", chapterContent = "A lazy dog sleeps all day", lastAccessedLocation = 0)
+            Chapter(bookId = 1, chapterName = "Chapter 1", chapterContent = "The grey cat and the lazy fox", lastAccessedLocation = 0, 0),
+            Chapter(bookId = 1, chapterName = "Chapter 2", chapterContent = "A lazy dog sleeps all day", lastAccessedLocation = 0, 0)
         )
         val result = searchRepository.searchQuery(chapters, "a")
         assertTrue(result.isEmpty())
@@ -71,7 +71,7 @@ class SearchRepositoryTests {
     @Test
     fun searchQuery_returnEmptyWhenShortQuery() = runTest {
         val chapters = listOf(
-            Chapter(bookId = 1L, chapterName = "Test", chapterContent = "Some content", lastAccessedLocation = 0)
+            Chapter(bookId = 1L, chapterName = "Test", chapterContent = "Some content", lastAccessedLocation = 0, 0)
         )
         val result = searchRepository.searchQuery(chapters, "a")
         assertTrue(result.isEmpty())

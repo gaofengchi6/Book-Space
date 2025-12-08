@@ -44,6 +44,7 @@ fun TtsControls(
     val progress by ttsViewModel.progress.collectAsState()
     val speechRate by ttsViewModel.speechRate.collectAsState()
     val pitch by ttsViewModel.pitch.collectAsState()
+    val isPaused by ttsViewModel.isPaused.collectAsState()
 
     var showSettings by remember { mutableStateOf(false) }
 
@@ -97,16 +98,16 @@ fun TtsControls(
                 }
             }
 
-            // Current sentence highlight
-            currentSentence?.let { sentence ->
-                Text(
-                    text = sentence,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+//            // Current sentence highlight
+//            currentSentence?.let { sentence ->
+//                Text(
+//                    text = sentence,
+//                    style = MaterialTheme.typography.bodyLarge,
+//                    color = MaterialTheme.colorScheme.primary,
+//                    maxLines = 2,
+//                    overflow = TextOverflow.Ellipsis
+//                )
+//            }
 
             // Progress bar
             LinearProgressIndicator(
@@ -125,6 +126,19 @@ fun TtsControls(
                         modifier = Modifier.padding(dimensionResource(R.dimen.small))
                     ) {
                         Icon(Icons.Default.Pause, contentDescription = stringResource(R.string.content_description_pause), tint = MaterialTheme.colorScheme.primary)
+                    }
+                    IconButton(
+                        onClick = { ttsViewModel.stop() },
+                        modifier = Modifier.padding(dimensionResource(R.dimen.small))
+                    ) {
+                        Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.content_description_stop), tint = MaterialTheme.colorScheme.error)
+                    }
+                } else if (isPaused){
+                    IconButton(
+                        onClick = { ttsViewModel.resume() },
+                        modifier = Modifier.padding(dimensionResource(R.dimen.small))
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.resume), tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(
                         onClick = { ttsViewModel.stop() },

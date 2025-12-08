@@ -21,4 +21,7 @@ interface BookDao {
 
     @Query("SELECT * FROM book")
     suspend fun getAllBooksOnce(): List<Book>
+
+    @Query("UPDATE book SET lastAccessed = :lastAccesed WHERE bookId = :id")
+    suspend fun updateLastAccessed(id: Long, lastAccesed: String)
 }

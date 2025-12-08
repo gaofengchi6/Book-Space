@@ -54,15 +54,13 @@ class BookViewModel @Inject constructor(
     lateinit var bookDownloadRepo: BookDownloadRepository
 
     init {
-        viewModelScope.launch {
-            bookRepository.allBooks.collect { books ->
-                _allBooks.value = books
+            viewModelScope.launch {
+                bookRepository.allBooks.collect { books ->
+                    _allBooks.value = books
+                }
             }
-        }
-        loadBooksFromStrings()
-        trackUserPosition()
-
-
+            loadBooksFromStrings()
+            trackUserPosition()
     }
 
     // Returns all the chapters of a book
@@ -105,7 +103,6 @@ class BookViewModel @Inject constructor(
         currentChapter = chapter
     }
 
-
     // ADD DOWNLOADED BOOK
     fun addBook(book: Book, chapters: List<Chapter>) {
         viewModelScope.launch {
@@ -121,7 +118,6 @@ class BookViewModel @Inject constructor(
             chapterRepository.insertChapter(chapter)
         }
     }
-
 
     // Parsing progress indicators
     var parsingProgress by mutableStateOf("")
@@ -191,7 +187,6 @@ class BookViewModel @Inject constructor(
         }
     }
 
-
     suspend fun loadAllChapterContents(chapters: List<Chapter>): List<Chapter> {
         return chapters.map { chapter ->
             val content = loadChapterContent(chapter)
@@ -199,7 +194,8 @@ class BookViewModel @Inject constructor(
                 bookId = chapter.bookId,
                 chapterName = chapter.chapterName,
                 chapterContent = content,
-                lastAccessedLocation = chapter.lastAccessedLocation
+                lastAccessedLocation = chapter.lastAccessedLocation,
+                lastSentenceRead = 0
             ).apply {
                 chapterId = chapter.chapterId
             }
@@ -224,7 +220,6 @@ class BookViewModel @Inject constructor(
         }
     }
 
-
     // get all chapters os a book
     // used for the search
     suspend fun getChaptersForBook(bookId: Long): List<Chapter> {
@@ -234,7 +229,6 @@ class BookViewModel @Inject constructor(
             emptyList()
         }
     }
-
 
     // initialized the repo for downloading book
     fun initBookRepository() {
@@ -288,5 +282,9 @@ class BookViewModel @Inject constructor(
         return currentChapter?.chapterContent
     }
 
-
+    fun updateLastViewedDate(book: Book){
+        viewModelScope.launch {
+            bookRepository.updateLastAccessed(book)
+        }
+    }
 }

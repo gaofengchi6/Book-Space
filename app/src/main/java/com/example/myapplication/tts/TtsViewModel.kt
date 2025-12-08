@@ -37,6 +37,9 @@ class TtsViewModel @Inject constructor(
     private val _pitch = MutableStateFlow(1.0f)
     val pitch: StateFlow<Float> = _pitch.asStateFlow()
 
+    private val _isPaused = MutableStateFlow(false)
+    val isPaused: StateFlow<Boolean> = _isPaused.asStateFlow()
+
     init {
         combine(
             ttsRepository.ttsState,
@@ -46,6 +49,7 @@ class TtsViewModel @Inject constructor(
             Triple(state, sentence, progress)
         }.onEach { (state, sentence, progress) ->
             _isPlaying.value = state is TtsState.Playing
+            _isPaused.value = state is TtsState.Paused
             _currentSentence.value = sentence
             _progress.value = progress
             when (state) {

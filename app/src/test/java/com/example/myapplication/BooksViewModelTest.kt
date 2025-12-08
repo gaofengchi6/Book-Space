@@ -46,7 +46,8 @@ class BooksViewModelTest {
             bookId = 1,
             chapterName = "Sample Chapter",
             chapterContent = "Sample text content",
-            lastAccessedLocation = 0
+            lastAccessedLocation = 0,
+            lastSentenceRead = 0
         )
         sampleBook = Book(
             title = "Sample Book",

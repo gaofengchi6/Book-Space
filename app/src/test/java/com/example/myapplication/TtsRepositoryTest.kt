@@ -51,8 +51,6 @@ class TtsRepositoryTest {
         assertTrue(result.contains("more text"))
     }
 
-
-
     @Test
     fun `speakChapter with empty content sets error state`() = runBlocking {
         val htmlContent = ""
@@ -60,6 +58,33 @@ class TtsRepositoryTest {
         val state = repository.ttsState.first()
         assertTrue(state is TtsState.Error)
         assertEquals("No text content found in chapter", (state as TtsState.Error).message)
+    }
+
+    @Test
+    fun `speakInChunks splits text into chunks`() = runBlocking {
+        val htmlContent = "Mobile Development. Final Project"
+        repository.speakChapter(htmlContent, "test_chapter")
+        assertEquals(2, repository.sentences.size)
+        assertEquals("Mobile Development.", repository.sentences[0])
+        assertEquals("Final Project", repository.sentences[1])
+    }
+
+    @Test
+    fun `speakNextSentence speaks one sentence at a time`() = runBlocking {
+        val htmlContent = "Mobile Development. Final Project"
+        every { mockTextToSpeech.isSpeaking }
+        repository.speakChapter(htmlContent, "test_chapter")
+        verify { mockTextToSpeech.speak(match {it.startsWith("Mobile Development") }, TextToSpeech.QUEUE_FLUSH, any()) }
+    }
+
+    @Test
+    fun `resume continues where the user left off`() = runBlocking {
+        repository._ttsState.value = TtsState.Paused
+        repository.currentSentenceIndex = 1
+        val htmlContent = "Mobile Development. Final Project"
+        repository.sentences = htmlContent.split(". ")
+        repository.resume()
+        verify { mockTextToSpeech.speak(match {it.startsWith("Final Project") }, any(), any()) }
     }
 
     @Test

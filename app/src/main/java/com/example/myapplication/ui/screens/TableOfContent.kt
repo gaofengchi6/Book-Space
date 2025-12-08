@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,6 +72,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                     .testTag("Column"),
                 horizontalAlignment  = Alignment.CenterHorizontally
             ){
+                Spacer(modifier = Modifier.padding(top = dimensionResource(R.dimen.small)))
                 Text(
                     text = book.title,
                     style = MaterialTheme.typography.titleLarge,

@@ -42,6 +42,7 @@ import com.example.myapplication.models.NavBarButton
 import com.example.myapplication.ui.navigation.AdaptNavigationBar
 import com.example.myapplication.ui.navigation.NavRoutes
 import java.time.LocalDate
+import androidx.compose.foundation.layout.Spacer
 
 /***
  * @param navController
@@ -194,8 +195,7 @@ fun BookCover(item: Book) {
 @Composable
 fun BookInformation(item: Book, navController: NavController, viewModel: BookViewModel){
     Column(
-        modifier = Modifier.fillMaxWidth().testTag("BookColumn"),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth().testTag("BookColumn")
     ) {
         Text(
             text = item.title,
@@ -205,12 +205,13 @@ fun BookInformation(item: Book, navController: NavController, viewModel: BookVie
                     viewModel.selectBook(item)
                     navController.navigate(NavRoutes.TableOfContents.route)
                     // https://www.baeldung.com/kotlin/dates
-                     item.lastAccessed = LocalDate.now().toString()
+                    viewModel.updateLastViewedDate(item)
                 }
                 .testTag("BookText"),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary
         )
+        Spacer(modifier = Modifier.padding(top = dimensionResource(R.dimen.small)))
         Text(
             text = item.lastAccessed,
             style = MaterialTheme.typography.labelMedium,

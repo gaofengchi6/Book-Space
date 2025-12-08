@@ -25,8 +25,8 @@ class RoomDatabaseTest {
 
     private val book1 = Book("BOOK #1", "MAHEK PATEL", "BOOK COVER PATH", "2025-11-05", "STORAGE BOOK", "MAHEK PATEL")
     private val book2 = Book("BOOK #2", "MAHEK PATEL","BOOK COVER PATH", "2025-11-05", "STORAGE BOOK", "MAHEK PATEL")
-    private val chapter1 = Chapter(1, "CHAPTER 1", "FIRST CHAPTER", 0)
-    private val chapter2 = Chapter(1, "CHAPTER 2", "SECOND CHAPTER", 0)
+    private val chapter1 = Chapter(1, "CHAPTER 1", "FIRST CHAPTER", 0, 0)
+    private val chapter2 = Chapter(1, "CHAPTER 2", "SECOND CHAPTER", 0, 0)
 
     @Before
     fun createDb(){

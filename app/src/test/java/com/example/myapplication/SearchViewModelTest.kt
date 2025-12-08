@@ -45,8 +45,8 @@ class SearchViewModelTest {
     @Test
     fun searchQuery_returnResults() = runTest {
         val chapters = listOf(
-            Chapter(bookId = 1, chapterName = "Chapter 1", chapterContent = "Test one", lastAccessedLocation = 0),
-            Chapter(bookId = 1, chapterName = "Chapter 2", chapterContent = "Test two", lastAccessedLocation = 0)
+            Chapter(bookId = 1, chapterName = "Chapter 1", chapterContent = "Test one", lastAccessedLocation = 0, 0),
+            Chapter(bookId = 1, chapterName = "Chapter 2", chapterContent = "Test two", lastAccessedLocation = 0, 0)
         )
         val expectedResults = listOf(
             SearchData(chapterId = 1, chapterTitle = "Chapter 1", snippet = "[start]Test[end] one", matchIndex = 0, index = 0),
@@ -92,7 +92,7 @@ class SearchViewModelTest {
     @Test
     fun search_returnEmpty() {
         val chapters = listOf(
-            Chapter(bookId = 1L, chapterName = "Test", chapterContent = "Content", lastAccessedLocation = 0)
+            Chapter(bookId = 1L, chapterName = "Test", chapterContent = "Content", lastAccessedLocation = 0, 0)
         )
 
         val initialResults = listOf(

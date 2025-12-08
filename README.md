@@ -1,7 +1,7 @@
 # Mobile-Dev-Project
 
 
-##  Booking Reading App for Android
+##  MY BOOKSPACE: Book Reading App
 
 
 ## Description 
@@ -17,6 +17,7 @@ The app possess currently 5 screens/activities:
 - a download (DownloadScreen.kt) which allow us to paste a link to download a book
 - a reading screen (ReadingScreen.kt) which allow us to read the book in immersive mode
   - An immersive screen that allows the user to horizontally scroll from one chapter to another
+  - Allows for text to speach to happen on the chapter content
 - a search screen (SearchScreen.kt) which allow us to look up a word and give all instance of it 
 - a table of content (TableOfContent.kt) which let us select a chapter in our chosen book
 
@@ -27,19 +28,20 @@ In navigation folder, there are:
 
 The models folder contains the data class for the creation of a book (Book.kt) and a navigation button (NavBarButton)
 
-Currently, we have a viewmodel called BookViewModel which will handle books in the future.
-
-While not fully utilized yet, we also have a working MainActivity.
-
 ## App Display
-![img.png](img.png)
-![img_1.png](img_1.png)
-![img_3.png](img_3.png)
-![img_4.png](img_4.png)
-![img_5.png](img_5.png)
+![img_6.png](img_6.png)
+![img_7.png](img_7.png)
+![img_8.png](img_8.png)
+![img_9.png](img_9.png)
+![img_10.png](img_10.png)
+![img_11.png](img_11.png)
+![img_12.png](img_12.png)
 
 ## Setup Instructions
-- I suggest to first delete the build folder, as it might cause compiler errors
+- The application can be ran on an AVD device or on a physical Android device 
+
+## Known Bugs
+- When running on a physical Android device, the chapters may be empty at first; but after some time the content will start to display
 
 ## Credits
 - Using border with shape: https://developer.android.com/reference/kotlin/androidx/tv/material3/Border

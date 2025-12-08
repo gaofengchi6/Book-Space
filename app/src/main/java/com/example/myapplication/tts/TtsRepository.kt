@@ -25,7 +25,7 @@ class TtsRepository @Inject constructor(
     private var textToSpeech: TextToSpeech? = null
     private var isInitialized = false
 
-    private val _ttsState = MutableStateFlow<TtsState>(TtsState.Idle)
+    internal val _ttsState = MutableStateFlow<TtsState>(TtsState.Idle)
     val ttsState: StateFlow<TtsState> = _ttsState.asStateFlow()
 
     private val _currentSentence = MutableStateFlow<String?>(null)
@@ -38,9 +38,9 @@ class TtsRepository @Inject constructor(
     private var utteranceId: String = ""
 
     // Stores sentences
-    private var sentences: List<String> = emptyList()
+    internal var sentences: List<String> = emptyList()
     // Points to the index of the spoken sentence
-    private var currentSentenceIndex: Int = 0
+    internal var currentSentenceIndex: Int = 0
 
     private var currentChapterContent: String = ""
 

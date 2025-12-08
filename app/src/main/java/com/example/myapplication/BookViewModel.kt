@@ -80,7 +80,7 @@ class BookViewModel @Inject constructor(
                 delay(300)
                 val currentPosition = scrollY.value
                 currentChapter?.let { chapter ->
-                withContext(Dispatchers.IO){
+                    withContext(Dispatchers.IO){
                         chapterRepository.updateLastAccessedLocation(chapter.chapterId, currentPosition)
                     }
                 }
@@ -145,6 +145,7 @@ class BookViewModel @Inject constructor(
                                 addBook(parsedBook, parsedChapterBook)
                             }
                                    },
+                        },
                     )
                 }
 
@@ -253,7 +254,7 @@ class BookViewModel @Inject constructor(
     }
 
     // initialized the books from strings.xml
-   private fun downloadBooksFromStrings() {
+    private fun downloadBooksFromStrings() {
         initBookRepository()
 
         val bookUrls = context?.resources?.getStringArray(R.array.book_urls) ?: emptyArray()

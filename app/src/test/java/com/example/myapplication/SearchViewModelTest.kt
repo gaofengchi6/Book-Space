@@ -5,7 +5,6 @@ import com.example.myapplication.models.SearchData
 import com.example.myapplication.utility.SearchRepository
 import io.mockk.coEvery
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -41,7 +40,7 @@ class SearchViewModelTest {
     }
 
 
-
+    // searchQuery return matching results to the queired word
     @Test
     fun searchQuery_returnResults() = runTest {
         val chapters = listOf(
@@ -64,8 +63,9 @@ class SearchViewModelTest {
         assertEquals("Chapter 2", results[1].chapterTitle)
     }
 
+    // the selected result/bar give us back the correct flow
     @Test
-    fun selectResult_retrunCorrectFlow() = runTest {
+    fun selectResult_returnCorrectFlow() = runTest {
         val testResult = SearchData(
             chapterId = 1L,
             chapterTitle = "Test Chapter",
@@ -82,6 +82,7 @@ class SearchViewModelTest {
         assertEquals("Test Chapter", selected?.chapterTitle)
     }
 
+    // nothing is slected/teh selection is null
     @Test
     fun selectedResult_null() = runTest {
         val selected = viewModel.selectedResult.first()
@@ -89,6 +90,7 @@ class SearchViewModelTest {
         assertNull(selected)
     }
 
+    // when found none matching --> return empty list
     @Test
     fun search_returnEmpty() {
         val chapters = listOf(

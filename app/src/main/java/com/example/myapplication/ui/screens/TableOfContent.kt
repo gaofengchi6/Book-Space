@@ -64,7 +64,7 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
             }
         }
     ) { innerPadding ->
-    currentBook?.let { book ->
+        currentBook?.let { book ->
             Column (
                 modifier = Modifier
                     .padding(innerPadding)
@@ -80,24 +80,24 @@ fun TableOfContentsScreen(navController: NavController, viewModel: BookViewModel
                     modifier = Modifier.testTag("TextBox1")
                 )
                 val chapters = viewModel.allChaptersForBook.collectAsState()
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(dimensionResource(R.dimen.small))
-                            .border(
-                                dimensionResource(R.dimen.micro),
-                                MaterialTheme.colorScheme.outlineVariant,
-                                RoundedCornerShape(dimensionResource(R.dimen.small))
-                            )
-                            .testTag("LazyColumn")
-                    ) {
-                        items(chapters.value.size) { index ->
-                            val chapter = chapters.value[index]
-                            Chapters(chapter, viewModel, navController)
-                        }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(dimensionResource(R.dimen.small))
+                        .border(
+                            dimensionResource(R.dimen.micro),
+                            MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(dimensionResource(R.dimen.small))
+                        )
+                        .testTag("LazyColumn")
+                ) {
+                    items(chapters.value.size) { index ->
+                        val chapter = chapters.value[index]
+                        Chapters(chapter, viewModel, navController)
                     }
+                }
             }
-    }?: Text(text = "No book selected", modifier = Modifier.testTag("TextBox3"))
+        }?: Text(text = "No book selected", modifier = Modifier.testTag("TextBox3"))
     }
 }
 
@@ -134,9 +134,9 @@ fun Chapters(chapter: Chapter, viewModel: BookViewModel, navController: NavContr
 @Composable
 fun formatChapterName(fileName: String): String {
     return fileName
-            .replace('_', ' ')
-            .split(' ')
-            .joinToString(" ") {
+        .replace('_', ' ')
+        .split(' ')
+        .joinToString(" ") {
                 word -> word.replaceFirstChar { it.uppercaseChar() }
-            }
+        }
 }

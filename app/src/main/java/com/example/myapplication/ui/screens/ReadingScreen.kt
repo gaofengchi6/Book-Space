@@ -234,7 +234,7 @@ fun HorizontalScroll(
                     // Automatically scrolls to where the user left of
                     //scrollTo(0, savedScroll)
                     setOnScrollChangeListener(){
-                        _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
+                            _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
                     }
 
                 }

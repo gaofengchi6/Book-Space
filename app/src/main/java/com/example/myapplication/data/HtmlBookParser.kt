@@ -328,7 +328,7 @@ class HtmlBookParser(private val context: Context) {
 
         return sb.toString().trim()
     }
-    
+
 
 
     /**

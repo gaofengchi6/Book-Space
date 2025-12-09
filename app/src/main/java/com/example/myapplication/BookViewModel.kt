@@ -187,6 +187,7 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    // to load the content of chapters
     suspend fun loadAllChapterContents(chapters: List<Chapter>): List<Chapter> {
         return chapters.map { chapter ->
             val content = loadChapterContent(chapter)
@@ -209,6 +210,7 @@ class BookViewModel @Inject constructor(
         scrollPosition.value = Pair(chapterId, position)
     }
 
+    // to create the one of the result "bar" when the searchQuery match
     fun selectChapterWithSearch(chapterId: Long, searchQuery: String, characterIndex: Int) {
         viewModelScope.launch {
             val chapter = allChaptersForBook.value.find { it.chapterId == chapterId }
@@ -242,11 +244,13 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    // to create update the parsing progress
     fun updateParsingProgress(message: String, percent: Int = 0) {
         parsingProgress = message
         parsingPercentage = percent
     }
 
+    // clear the parsing loading progress
     fun clearStatus() {
         statusForDownload = ""
         parsingProgress = ""
@@ -278,6 +282,8 @@ class BookViewModel @Inject constructor(
             }
         }
     }
+
+    // get the filepath to the chapter we are on
     fun getCurrentChapterFilePath(): String? {
         return currentChapter?.chapterContent
     }

@@ -2,8 +2,14 @@ package com.example.myapplication
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
+import com.example.myapplication.data.Book
+import com.example.myapplication.data.BookDao
+import com.example.myapplication.data.Chapter
+import com.example.myapplication.data.ChapterDao
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -17,9 +23,52 @@ class AppNavigationTest {
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+
+    @Inject
+    lateinit var bookDao: BookDao
+
+    @Inject
+    lateinit var chapterDao: ChapterDao
+
     @Before
     fun setUp() {
         hiltRule.inject()
+        runBlocking {
+            val book1Id = bookDao.insertBook(
+                Book(
+                    title = "Book 1",
+                    authorName = "Test",
+                    bookCover = "",
+                    lastAccessed = "",
+                    storageURL = "",
+                    sourceURL = ""
+                )
+            )
+
+            // Insert Book 2
+            bookDao.insertBook(
+                Book(
+                    title = "Book 2",
+                    authorName = "Test",
+                    bookCover = "",
+                    lastAccessed = "",
+                    storageURL = "",
+                    sourceURL = ""
+                )
+            )
+
+            // Insert Chapter for Book 1
+            chapterDao.insertChapter(
+                Chapter(
+                    bookId = book1Id,
+                    chapterName = "Chapter 1: The Beginning",
+                    chapterContent = "Test",
+                    lastAccessedLocation = 0,
+                    lastSentenceRead = 0
+                )
+            )
+        }
+
     }
 
     @Test
@@ -39,7 +88,12 @@ class AppNavigationTest {
     }
     @Test
     fun navigateToBookTableOfContentFromHome() {
-        composeRule.onNodeWithText("Book 2").performClick()
+        composeRule.onNode(
+            hasText("Book 2") and
+                    hasClickAction() and
+                    isEnabled()
+        ).performClick()
+
         composeRule.onNodeWithTag("MainScaffold")
             .performClick() // Exit full screen mode
         composeRule.onNodeWithContentDescription("Search", useUnmergedTree = true)

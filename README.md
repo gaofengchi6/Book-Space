@@ -42,6 +42,9 @@ The models folder contains the data class for the creation of a book (Book.kt) a
 
 ## Known Bugs
 - When running on a physical Android device, the chapters may be empty at first; but after some time the content will start to display
+- Horizontal Scroller does not work in two instances
+  - When it's being scrolled from the last position
+  - At any chapter, if you scroll back and forth you might end up having the content for the Gutenberg book
 
 ## Credits
 - Using border with shape: https://developer.android.com/reference/kotlin/androidx/tv/material3/Border

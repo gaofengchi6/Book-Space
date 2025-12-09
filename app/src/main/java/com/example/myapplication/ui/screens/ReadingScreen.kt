@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -116,7 +115,7 @@ fun HorizontalScroll(
     LaunchedEffect(currentChapter) {
         val newIndex = chapterList.value.indexOfFirst { it.chapterId == currentChapter?.chapterId }
         if (newIndex >= 0 && newIndex != pagerState.currentPage) {
-            pagerState.scrollToPage(0)
+            pagerState.scrollToPage(newIndex)
         }
     }
 
@@ -127,32 +126,30 @@ fun HorizontalScroll(
             .testTag("HorizontalPager")
     ) { page ->
         val chapter = chapterList.value[page]
-        // https://medium.com/@shaurabhkumar2121/forcing-recomposition-in-jetpack-compose-using-key-the-right-way-39680a5b5a17
-        key(chapter.chapterId) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable { immersiveController.toggleImmersive() }
-                    .padding(dimensionResource(R.dimen.medium))
-                    .testTag("Column")
-            ) {
-                val filePath = chapter.chapterContent
-                val savedScroll = viewModel.getLastUserPosition(chapter.chapterId)
-                AndroidView(factory = { context ->
-                    WebView(context).apply {
-                        webViewClient = object: WebViewClient(){
-                            override fun onPageFinished(view: WebView?, url: String?) {
-                                super.onPageFinished(view, url)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable { immersiveController.toggleImmersive() }
+                .padding(dimensionResource(R.dimen.medium))
+                .testTag("Column")
+        ) {
+            val filePath = chapter.chapterContent
+            val savedScroll = viewModel.getLastUserPosition(chapter.chapterId)
+            AndroidView(factory = { context ->
+                WebView(context).apply {
+                    webViewClient = object: WebViewClient(){
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
 
-                                // check if correct chapter
-                                if (scrollPosition.value?.first == chapter.chapterId) {
+                            // check if correct chapter
+                            if (scrollPosition.value?.first == chapter.chapterId) {
 
-                                    // If valid query, use javascript
-                                    if (searchQuery.value != null) {
-                                        val query = searchQuery.value!!.replace("'", "\\'")
-                                        val occurrenceNumber = scrollPosition.value?.second ?: 0
+                                // If valid query, use javascript
+                                if (searchQuery.value != null) {
+                                    val query = searchQuery.value!!.replace("'", "\\'")
+                                    val occurrenceNumber = scrollPosition.value?.second ?: 0
 
-                                        val js = """
+                                    val js = """
                                         (function() {
                                             var searchText = '$query';
                                             var targetOccurrence = $occurrenceNumber;
@@ -213,37 +210,35 @@ fun HorizontalScroll(
                                         })();
                                     """.trimIndent()
 
-                                        view?.evaluateJavascript(js, null)
-                                    } else {
-                                        // No search query, just scroll to position
-                                        val scrollY = scrollPosition.value?.second ?: 0
-                                        view?.scrollTo(0, scrollY)
-                                    }
-
-                                    // Clear values after using them
-                                    viewModel.searchQueryToHighlight.value = null
-                                    viewModel.scrollPosition.value = null
+                                    view?.evaluateJavascript(js, null)
                                 } else {
-                                    // Normal scroll to saved position (not from search)
-                                    view?.scrollTo(0, savedScroll)
+                                    // No search query, just scroll to position
+                                    val scrollY = scrollPosition.value?.second ?: 0
+                                    view?.scrollTo(0, scrollY)
                                 }
+
+                                // Clear values after using them
+                                viewModel.searchQueryToHighlight.value = null
+                                viewModel.scrollPosition.value = null
+                            } else {
+                                // Normal scroll to saved position (not from search)
+                                view?.scrollTo(0, savedScroll)
                             }
                         }
-                        settings.allowFileAccess = true
-                        settings.domStorageEnabled = true
-                        settings.javaScriptEnabled = true
-                        loadUrl("file://$filePath")
-
-                        // Automatically scrolls to where the user left of
-                        //scrollTo(0, savedScroll)
-                        setOnScrollChangeListener(){
-                                _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
-                        }
-
                     }
-                })
-            }
-        }
+                    settings.allowFileAccess = true
+                    settings.domStorageEnabled = true
+                    settings.javaScriptEnabled = true
+                    loadUrl("file://$filePath")
 
+                    // Automatically scrolls to where the user left of
+                    //scrollTo(0, savedScroll)
+                    setOnScrollChangeListener(){
+                            _, _, scrollY, _, _ -> viewModel.scrollY.value = scrollY
+                    }
+
+                }
+            })
+        }
     }
 }

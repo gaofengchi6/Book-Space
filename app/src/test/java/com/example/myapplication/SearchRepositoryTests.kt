@@ -16,6 +16,7 @@ class SearchRepositoryTests {
         searchRepository = SearchRepository()
     }
 
+    // the searchquery function find us every instance of the queried word in various chapters
     @Test
     fun searchQuery_findMatchingQueryInChapters() = runTest {
         val chapters = listOf(
@@ -31,6 +32,7 @@ class SearchRepositoryTests {
         assertTrue(result.all { it.chapterTitle.contains("Chapter") })
     }
 
+    // find the the number of time the query happen and give index back
     @Test
     fun findMatchesInstance_FindAllOccurences() {
         val text = "hello hello hello"
@@ -38,6 +40,7 @@ class SearchRepositoryTests {
         assertEquals(listOf(0, 6, 12), result)
     }
 
+    // create a snippet for the a search result and highlight the query word in it
     @Test
     fun createSnippet_createCorrectHighlight() {
         val text = "This is a test string for testing"
@@ -50,6 +53,7 @@ class SearchRepositoryTests {
         assertTrue(result.length > query.length)
     }
 
+    // the getSnippetMatchIndex function gives us back the correct index where the word is found
     @Test
     fun getSnippetMatchIndex_returnCorrectIndex() {
         assertEquals(0, searchRepository.getSnippetMatchIndex(0))
@@ -57,6 +61,7 @@ class SearchRepositoryTests {
         assertEquals(15, searchRepository.getSnippetMatchIndex(15))
     }
 
+    // if query word not found --> return empty list
     @Test
     fun searchQuery_returnEmptyList() = runTest {
         val chapters = listOf(

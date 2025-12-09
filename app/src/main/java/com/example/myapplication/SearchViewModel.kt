@@ -18,6 +18,7 @@ class SearchViewModel @Inject constructor(
     val searchResults = MutableStateFlow<List<SearchData>>(emptyList())
     val selectedResult = MutableStateFlow<SearchData?>(null)
 
+    // search in our chapters all instance of the query word
     fun search(query: String, chapters: List<Chapter>) {
         if (query.isBlank()) {
             searchResults.value = emptyList()

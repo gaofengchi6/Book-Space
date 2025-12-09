@@ -25,10 +25,11 @@ class SearchRepository @Inject constructor(){
     }
 
     //  create the list of all matching instances inside a chapter and return it
+    // query is the word we are searching for and chapter is the chapter we are looking inside of for the word
     fun searchQueryChapter(chapter: Chapter, query: String): List<SearchData> {
         val matches = findMatchesInstance(chapter.chapterContent, query)
 
-
+        // return a bunch of SearchData objects which are all instance where the word appeared
         return matches.map { index ->
             SearchData(
                 chapterId = chapter.chapterId,
@@ -88,7 +89,7 @@ class SearchRepository @Inject constructor(){
 
             stringBuilder.append(snippet.substring(endLine, matchingWord.start()))
 
-           // highlight
+           // find word and create "tag" for highlight
             stringBuilder.append("[start]")
             stringBuilder.append(snippet.substring(matchingWord.start(), matchingWord.end()))
             stringBuilder.append("[end]")

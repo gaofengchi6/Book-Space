@@ -18,6 +18,8 @@ class BookDownloadRepository(private val context: Context) {
     fun setProgressCallback(callback: (String, Int) -> Unit) {
         progressCallback = callback
     }
+
+    // download a book and create the process message along it
     suspend fun downloadAndProcessBook(
         url: String,
         bookName: String,
@@ -56,7 +58,7 @@ class BookDownloadRepository(private val context: Context) {
     }
 
     /**
-     *  Bok Download
+     *  Book Download
      * */
     private fun downloadBook(url: String, bookName: String): File? {
         progressCallback?.invoke(context.getString(R.string.msg_downloading_book), 0)

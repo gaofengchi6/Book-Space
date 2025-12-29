@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mon Application</string>
+    <string name="download_book">Télécharger le livre</string>
+    <string name="download_button">Télécharger</string>
+    <string name="home_navigation">Accueil</string>
+    <string name="table_of_content_navigation">Table des matières</string>
+    <string name="no_chapter_selected">Aucun chapitre sélectionné</string>
+    <string name="search_word">Rechercher un ou des mot(s) dans le livre</string>
+
+    <string name="msg_downloading_book">Téléchargement du livre…</string>
+    <string name="msg_extracting_files">Extraction des fichiers…</string>
+    <string name="msg_parsing_content">Analyse du contenu…</string>
+    <string name="msg_parsing_completed">Analyse terminée</string>
+    <string name="msg_failed_to_parse">Échec de l\'analyse : %1$s</string>
+    <string name="msg_parsed_chapters">%1$d chapitres analysés pour "%2$s"</string>
+    <string name="msg_parsing_progress">Analyse… %1$d%%</string>
+
+    <string name="msg_search">Rechercher un terme</string>
+    <string name="no_results_found">Aucun résultat trouvé pour \"%1$s\"</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_download">Télécharger</string>
+    <string name="nav_table_of_contents">Table des matières</string>
+    <string name="nav_search">Recherche</string>
+
+    <string name="msg_starting_parsing">Commencement de l\'analyze…</string>
+    <string name="msg_parsing_main_file">Analyse du document principal: %1$s</string>
+    <string name="msg_found_book">Livre Trouver: %1$s par %2$s</string>
+    <string name="msg_found_chapters">Trouver %1$d chapitres</string>
+    <string name="msg_creating_single_chapter">Créer un seul chapitre…</string>
+    <string name="msg_processing_chapter">Traitement du chapitre %1$d/%2$d: %3$s…</string>
+
+    <string name="enter_book_url">Entrer le lien du livre</string>
+    <string name="unknown_error">Erreur durant l\'analyze: %1$s</string>
+    <string name="status_download_success">Le livre a été downloader et analyzer avec succès!</string>
+    <string name="status_download_fail">Le livre n\'a pas pu être downloader et analyzer</string>
+    <string name="status_download_error">Erreur: %1$s</string>
+    <string name="status_download_start">Commencement du download…</string>
+    <string name="status_init_start">Initialisation…</string>
+
+    <string-array name="book_urls">
+        <item>https://www.gutenberg.org/cache/epub/863/pg863-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/168/pg168-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
+    </string-array>
+    <string name="content_description_tts">Synthèse vocale</string>
+    <string name="content_description_tts_settings">Paramètres TTS</string>
+    <string name="content_description_pause">Pause</string>
+    <string name="content_description_stop">Arrêter</string>
+    <string name="content_description_play">Lecture</string>
+    <string name="label_text_to_speech">Synthèse vocale</string>
+    <string name="label_speech_rate">Débit de parole: %1$.1fx</string>
+    <string name="label_pitch">Tonalité: %1$.1f</string>
+</resources>
